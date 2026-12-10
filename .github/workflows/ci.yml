@@ -136,7 +136,6 @@ jobs:
           python3 tools/gen_db_schema.py --init-bundle
           python3 tools/canon_orchestrator.py --all
           python3 scripts/gen_api_docs.py
-          python3 tools/gen_guard_roster.py
           python3 tools/gen_migration_ledger.py
           cp canon.secrets.example.yaml canon.secrets.yaml
 
@@ -152,6 +151,9 @@ jobs:
             rm -rf "$d/node_modules/@app/common"
             cp -R packages/common "$d/node_modules/@app/common"
           done
+
+      - name: Refresh guard roster
+        run: python3 tools/gen_guard_roster.py
 
       - name: Run full local CI
         run: bash scripts/ci.sh
