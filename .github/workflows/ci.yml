@@ -115,12 +115,8 @@ jobs:
       - name: Configure server environment
         run: |
           cp server/.env.example server/.env
-          echo "DB_HOST=127.0.0.1" >> server/.env
-          echo "DB_PORT=3306" >> server/.env
-          echo "DB_NAME=app_dev" >> server/.env
-          echo "DB_USER=root" >> server/.env
-          echo "DB_PASSWORD=root" >> server/.env
-          echo "APP_KEY=$(openssl rand -hex 32)" >> server/.env
+          # read_env_value takes the first match. Replace template values in place.
+          sed -i 's|^DB_HOST=.*|DB_HOST=127.0.0.1|; s|^DB_PORT=.*|DB_PORT=3306|; s|^DB_NAME=.*|DB_NAME=app_dev|; s|^DB_USER=.*|DB_USER=root|; s|^DB_PASSWORD=.*|DB_PASSWORD=root|; s|^APP_KEY=.*|APP_KEY=ci-only-key-not-a-real-secret|' server/.env
 
       - name: Install dependencies for three apps
         run: |

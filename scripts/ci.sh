@@ -150,7 +150,7 @@ if [ "$LIST" = "1" ]; then
   echo "  5. Server test and lint: npm run test; npm run lint"
   echo "  6. Admin-web type-check, test and lint"
   echo "  7. Miniprogram typecheck and lint"
-  echo "  8. Root pytest: python -m pytest tests/ -q"
+  echo "  8. Refresh guard roster and run root pytest: python tools/gen_guard_roster.py; python -m pytest tests/ -q"
   echo "  9. Brand and hardcoded residue scan: git grep -nE"
   exit 0
 fi
@@ -200,6 +200,9 @@ _step "miniprogram lint" "(cd miniprogram && npm run lint)" \
 if [ "$STATIC" = "1" ]; then
   echo "[ci]   [skip] root pytest (needs MySQL)"
 else
+  # Japa tests may rewrite tracked inputs. Regenerate the roster after Japa finishes.
+  _step "refresh guard roster" "$PY tools/gen_guard_roster.py" \
+    "$PY" tools/gen_guard_roster.py
   _step "root pytest" "$PY -m pytest tests/ -q" \
     "$PY" -m pytest tests/ -q
 fi
