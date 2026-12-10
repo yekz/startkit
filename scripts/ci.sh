@@ -144,9 +144,9 @@ _brand_scan() {
 if [ "$LIST" = "1" ]; then
   echo "[ci] Full local CI. Platform: $PLATFORM"
   echo "  1. Secret scan: python scripts/secret_scan.py"
-  echo "  2. Docs lint: python scripts/docs_lint.py"
-  echo "  3. Change linkage: python scripts/check_change_linkage.py --warn-only"
-  echo "  4. Canon recompile: python tools/canon_orchestrator.py --all"
+  echo "  2. Canon and API doc generation: python tools/canon_orchestrator.py --all; python scripts/gen_api_docs.py"
+  echo "  3. Docs lint: python scripts/docs_lint.py"
+  echo "  4. Change linkage: python scripts/check_change_linkage.py --warn-only"
   echo "  5. Server test and lint: npm run test; npm run lint"
   echo "  6. Admin-web type-check, test and lint"
   echo "  7. Miniprogram typecheck and lint"
@@ -163,14 +163,14 @@ fi
 _step "secret scan" "$PY scripts/secret_scan.py" \
   "$PY" scripts/secret_scan.py
 
+_step "canon and API doc generation" "$PY tools/canon_orchestrator.py --all; $PY scripts/gen_api_docs.py" \
+  bash -c "'$PY' tools/canon_orchestrator.py --all && '$PY' scripts/gen_api_docs.py"
+
 _step "docs lint" "$PY scripts/docs_lint.py" \
   "$PY" scripts/docs_lint.py
 
 _step "change linkage (warn-only)" "$PY scripts/check_change_linkage.py --warn-only" \
   "$PY" scripts/check_change_linkage.py --warn-only
-
-_step "canon recompile (--all)" "$PY tools/canon_orchestrator.py --all" \
-  "$PY" tools/canon_orchestrator.py --all
 
 if [ "$STATIC" = "1" ]; then
   echo "[ci]   [skip] server test (needs MySQL)"
