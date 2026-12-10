@@ -1,0 +1,37 @@
+/* 启动品牌闪屏：品牌居中 + loading 转圈（与登录页同主题：亮底 var(--bg-canvas) / 品牌红 var(--brand) / 深字 var(--text)） */
+.splash {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-canvas);
+}
+
+.brand-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  width: 160rpx;
+  height: 160rpx;
+  margin-bottom: var(--sp-md);
+}
+
+.brand {
+  font-size: var(--font-4xl);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 8rpx;
+}
+
+.slogan { font-size: var(--font-xs);
+  letter-spacing: 4rpx;
+  color: var(--text-secondary);
+  margin-top: var(--sp-xs2);
+}
+
+.splash-spinner { margin-top: 40rpx; }

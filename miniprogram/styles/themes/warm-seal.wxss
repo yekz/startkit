@@ -1,0 +1,45 @@
+/* ===== 主题：warm-seal（N3 · 暖雾绯章）=====
+   来源：docs/design/品牌色方案--红管信息.md -N3
+   说明：红管信息克制版——环境暖米白 #FDF9F3 + 暖棕深字 #3A241C（暖色仪式感）；
+        待审批实心红胶囊；黑=导航/筛选/操作。 */
+
+.theme-warm-seal {
+  --paper: #FDF9F3;
+  --bg-canvas: #FDF9F3;
+  --bg-surface: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F6F0E8;
+  --row-bg: #FBF6EE;
+  /* 快捷入口四色轮转（s-quick-grid）：红浅档四阶，贴合暖印主题（修「常用区不随主题」） */
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --ink: #3A241C;
+  --text: #3A241C;
+  --muted: #6B5A4C;
+  --text-secondary: #6B5A4C;
+  --text-muted: #7D6F62;
+  --line: #F0E3D8;
+  --border: #F0E3D8;
+  --border-control: #B0A096;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #A7242D;
+  --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 0rpx;
+  --chrome: #1A1919;
+  --chrome-weak: rgba(26, 25, 25, 0.06);
+  --nav-bg: #FFFFFF;
+  --nav-fg: #3A241C;
+  --nav-sub: rgba(58, 36, 28, 0.6);
+  --nav-line: #3A241C;
+  --unread: #EF3340;
+  --dot-active: #1A1919;
+  --td-brand-color: #EF3340;
+}

@@ -1,0 +1,7 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-progress"/>
+<view class="s-progress {{brand ? 's-progress-brand' : ''}} {{thin ? 's-progress-thin' : ''}} {{chrome ? 's-progress-chrome' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-progress-track">
+    <view class="s-progress-fill" style="width: {{clampedValue}}%"></view>
+  </view>
+  <text class="s-progress-label" wx:if="{{showLabel}}">{{clampedValue}}%</text>
+</view>

@@ -1,0 +1,61 @@
+<s-watermark />
+<view class="qa-page {{themeClass}}">
+  <!-- 沉浸式导航（全屏铺开）：返回按钮；tab 页无返回 -->
+  <s-navbar show-back="true" edge="{{false}}" fixed="{{false}}" />
+  <scroll-view scroll-y class="chat" scroll-into-view="{{scrollToView}}" bindscrolltoupper="loadMoreHistory" upper-threshold="50">
+    <!-- 加载更早（上滑触发 / 点击） -->
+    <view wx:if="{{hasMoreHistory || loadingHistory}}" class="load-more" bindtap="loadMoreHistory">
+      <text wx:if="{{loadingHistory}}">加载中…</text>
+      <text wx:else>加载更早 ↓</text>
+    </view>
+
+    <!-- 历史消息 -->
+    <view wx:for="{{historyMessages}}" wx:key="index" class="msg {{item.role === 'user' ? 'user' : 'assistant'}}">
+      <view class="bubble {{item.role === 'user' ? 'user-bubble' : 'assistant-bubble'}}">
+        <!-- 助手回答：服务端 blocks 两层渲染（markdown 基础格式 + 实体可点 ref）；
+             无 blocks（用户消息 / 老响应）回落纯文本 -->
+        <s-md-view
+          wx:if="{{item.role === 'assistant' && item.blocks && item.blocks.length}}"
+          blocks="{{item.blocks}}"
+          bind:reftap="onRefTap"
+        />
+        <text wx:else>{{item.content}}</text>
+      </view>
+    </view>
+
+    <!-- 历史对话 分割线（仅当有历史消息时显示） -->
+    <s-divider wx:if="{{historyMessages.length > 0}}" text="历史对话"></s-divider>
+
+    <!-- 试试问（始终显示）：s-chip 统一「可点快捷标签」表达，与工作台浮窗同源 -->
+    <view class="examples">
+      <view class="text-muted mb16">试试问：</view>
+      <s-chip wx:for="{{examples}}" wx:key="*this" text="{{item}}" bind:tap="useExample" data-q="{{item}}" />
+    </view>
+
+    <!-- 当前对话消息 -->
+    <view wx:for="{{messages}}" wx:key="index" class="msg {{item.role === 'user' ? 'user' : 'assistant'}}">
+      <view class="bubble {{item.role === 'user' ? 'user-bubble' : 'assistant-bubble'}}">
+        <s-md-view
+          wx:if="{{item.role === 'assistant' && item.blocks && item.blocks.length}}"
+          blocks="{{item.blocks}}"
+          bind:reftap="onRefTap"
+        />
+        <text wx:else>{{item.content}}</text>
+      </view>
+    </view>
+    <view wx:if="{{asking}}" class="msg assistant">
+      <view class="bubble assistant-bubble thinking">
+        <view class="thinking-spin"></view>
+        <text class="thinking-text">思考中…</text>
+      </view>
+    </view>
+    <view id="bottom-anchor"></view>
+  </scroll-view>
+
+  <view class="input-bar {{kbBottomPx ? 'lifted' : ''}}" style="bottom:{{kbBottomPx}}px;">
+    <s-search placeholder="问小明，如：鸡蛋还剩几个？" value="{{question}}" buttonText="发送" confirm-type="send"
+      adjust-position="{{false}}" bind:input="onQuestion" bind:search="send"
+      bind:focus="onInputFocus" bind:blur="onInputBlur" />
+  </view>
+</view>
+<s-toast id="s-toast"/>

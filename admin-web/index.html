@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <title>示例项目 · 管理后台</title>
+    <!-- CSP 兜底（U-P2-16 / DEBT-E14）：nginx 已下发安全响应头，此处覆盖不经 nginx 的场景
+         （本地 dev、静态预览/发布应用）。同样先 Report-Only，不阻断渲染；
+         观察期结束后与 nginx 侧一并改为 Content-Security-Policy 转强制。
+         注：meta 形式不支持 frame-ancestors / sandbox，这两项只由 nginx 头生效。 -->
+    <meta
+      http-equiv="Content-Security-Policy-Report-Only"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss: https://api.example.com; object-src 'none'; base-uri 'self'"
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-close"/>
+<!-- 关闭单元：36rpx 玻璃圆壳（与弹层标题视觉等重），64rpx 热区由透明 ::after 外扩承载。
+     catchtap 断冒泡：关闭点击不得连带触发宿主卡片/行的 tap（如嵌在可点卡片头部时）。 -->
+<view
+  class="s-close {{_sDebugOn ? 's-debug-ring' : ''}}"
+  catchtap="onTap"
+  hover-class="hover-scale"
+  aria-role="button"
+  aria-label="关闭"
+>
+  <view class="s-close-x">
+    <view class="s-close-bar s-close-bar-a"></view>
+    <view class="s-close-bar s-close-bar-b"></view>
+  </view>
+</view>

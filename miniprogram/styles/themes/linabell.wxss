@@ -1,0 +1,58 @@
+/* ===== 主题：linabell（玲娜贝儿 · 紫罗兰）=====
+   来源：迪士尼顶流 · 薰衣草紫（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-linabell {
+  --ink: #2E2540;
+  --text: #2E2540;
+  --muted: #635A78;
+  --text-secondary: #635A78;
+  --text-muted: #6F6680;
+  --paper: #F6F0FA;
+  --bg-canvas: #F6F0FA;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F2E9F8;
+  --row-bg: #F2E9F8;
+  --line: #E6D4F2;
+  --border: #E6D4F2;
+  --border-control: #A697B4;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #6C3E96;
+  --brand-strong: #552F78;
+  --brand-ink: #412258;
+  --brand-weak: rgba(108,62,150, 0.08);
+  --brand-glow: rgba(181,126,220, 0.14);
+  --brand-light: #F2E9F8;
+  --brand-night: #412258;
+  --brand-on-dark: #B57EDC;
+  --blue: #EDE2F7;
+  --lavender: #F0E4F7;
+  --mint: #E7F2EB;
+  --butter: #F6EDD8;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F6DEEA;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #2E2540;
+  --nav-sub: #635A78;
+  --nav-line: #B57EDC;
+  --dot-active: #6C3E96;
+  --top-round: #F2E9F8;
+  --unread: #EF3340;
+  --intro-glow: rgba(181,126,220, 0.10);
+  --dark-glow: rgba(181,126,220, 0.16);
+  --progress-end: #B57EDC;
+  --td-brand-color: #6C3E96;
+  --shadow-2: 0 16rpx 48rpx rgba(94,58,134, 0.10), 0 0 0 0.5px rgba(230,212,242, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(94,58,134, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(94,58,134, 0.12), 0 0 0 0.5px rgba(230,212,242, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(94,58,134, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(94,58,134, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(46,37,64, 0.10);
+}

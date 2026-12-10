@@ -1,0 +1,136 @@
+/* ===== 主题：black-red（墨夜信号）=====
+   基调：纯黑 OLED 基底 ＋ 主题红；品牌名由系统设置 `system.project_name` 提供，主题里不写品牌字面量；
+        边框走 admin 同款硬朗风（去模糊阴影、深灰实线描边），结构 token 对齐 admin。
+   说明：TabBar/导航遵守功能色铁律不铺红（选中=白），红只做信息/信号层
+        （未读点/导航下划线/品牌操作/审批实心底 #C92B36 白字 ≥4.5 铁律不动）。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-black-red {
+  /* === 环境层：纯黑亮度梯度 === */
+  --ink: #FFFFFF;
+  --text: #FFFFFF;
+  --muted: #9C9CA1;
+  --text-secondary: #9C9CA1;
+  --text-muted: #8E8E93;
+  --paper: #0A0A0A;
+  --bg-canvas: #0A0A0A;
+  --bg-surface: #141416;
+  --bg-control: #1F1F22;
+  --white: #FFFFFF;
+  --soft: #1F1F22;
+  --row-bg: #161618;
+  --line: #3A3A3E;            /* 偏亮深灰实线：黑底上可见的硬边框 */
+  --border: #3A3A3E;
+  --border-control: #7F7F82;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --blue: #1F1F22;
+  --lavender: #26262A;
+  --mint: #1F1F22;
+  --butter: #26262A;
+  /* 头像底通道：分类色中性收敛后对卡面/行底仅 1.10~1.23:1（圆底隐约），
+     改给中性灰阶梯——对卡面 2.02 / 行底 1.98 起，白字 ≥5.07 */
+  --avatar-bg-0: #48484A;
+  --avatar-bg-1: #525257;
+  --avatar-bg-2: #606065;
+  --avatar-bg-3: #6E6E73;
+  --rose: #FF375F;
+
+  /* === 品牌红三级（主题红，信息强调层）=== */
+  --brand: #EF3340;           /* on #0A0A0A ≈5.5 / on 卡 ≈4.9 PASS */
+  --brand-strong: #C92B36;    /* 实心底白字 ≥4.5 铁律 */
+  --brand-ink: #FF7A82;       /* 深底红字 */
+  --brand-glow: rgba(239, 51, 64, 0.18);
+  --brand-on-dark: #FF7A82;
+  --brand-weak: rgba(239, 51, 64, 0.14);
+  --brand-light: #2A1A1C;     /* 深色档品牌浅底（s-week-calendar 人流日格等表面消费）：暗红实底，--text 16.63 / --text-muted 5.10 PASS */
+  --nav-bg: #000000;
+  --nav-fg: #FFFFFF;
+  --nav-sub: #9C9CA1;
+  --nav-line: #EF3340;        /* 导航下划线=信号红保留 */
+  /* 导航胶囊：深底 + 浅灰描边（微信深色模式口径） */
+  --nav-cap-bg: rgba(20, 20, 22, 0.62);
+  --nav-cap-border: rgba(255, 255, 255, 0.24);
+  --nav-cap-fg: #FFFFFF;
+  /* === 液态玻璃（深色档）=== 基准组定义在 _base.wxss 的 page 块 = 浅色白玻璃。
+     本主题画布 #0A0A0A 是深底：缺本组覆盖时弹层面板/导航条会落成白玻璃，而 --text 恒白
+     → 白字压白玻璃不可读，输入控件（--glass-control）更是白底白字。
+     深色档 = 同色相压暗 + 收敛内高光（inset 白线只留 0.10/0.05 的弱折射）。 */
+  --glass-panel: linear-gradient(180deg, rgba(38, 38, 42, 0.80) 0%, rgba(20, 20, 22, 0.62) 46%, rgba(30, 30, 34, 0.72) 100%);
+  --glass-inner: rgba(255, 255, 255, 0.08);
+  --glass-control: rgba(58, 58, 62, 0.66);
+  --glass-nav: rgba(0, 0, 0, 0.72);
+  --glass-nav-line: rgba(255, 255, 255, 0.10);
+  --glass-mask: rgba(0, 0, 0, 0.55);
+  --glass-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.70), inset 0 0.5px 0 rgba(255, 255, 255, 0.10), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow-up: 0 -18rpx 60rpx rgba(0, 0, 0, 0.70), inset 0 0.5px 0 rgba(255, 255, 255, 0.10), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+  --dot-active: #FFFFFF;      /* TabBar 选中遵 chrome 去红铁律 */
+  --top-round: #141416;
+  --unread: #EF3340;          /* 未读红点=信号层 */
+  --cal-cell-fg: #FF7A82;
+  /* 金额金覆写：基色 #8A5A00 on 黑底 FAIL，深底亮金 #E8C56A（on #0A0A0A 实测 11.90:1 PASS） */
+  --amount-gold: #E8C56A;
+  --intro-glow: rgba(239, 51, 64, 0.12);
+  --dark-glow: rgba(239, 51, 64, 0.2);
+  --progress-end: #EF3340;
+
+  /* === 组件 token 兼容层 === */
+  --td-brand-color: #EF3340;
+
+  /* === 硬朗风阴影：无模糊投影，仅深灰实线描边环 === */
+  --shadow-2: 0 0 0 0.5px rgba(58, 58, 62, 0.95);
+  --shadow-3: 0 0 0 0.5px rgba(58, 58, 62, 0.95);
+  --shadow-4: 0 0 0 0.5px rgba(58, 58, 62, 0.95);
+  --shadow-up: 0 -0.5px 0 0 rgba(58, 58, 62, 0.95);
+  --shadow-badge: 0 2rpx 5rpx rgba(201, 43, 54, 0.35);
+  --shadow-1: none;
+  --shadow-inset: inset 0 0 0 0.5px rgba(58, 58, 62, 0.60);
+
+  /* === 结构 token 对齐 admin-web（与 olive 同口径）=== */
+  --radius: 16rpx;
+  --radius-sm: 12rpx;
+  --radius-xs: 8rpx;
+  --radius-lg: 16rpx;
+  --font-xl: 36rpx;
+  --font-lg: 32rpx;
+  --font-md: 28rpx;
+  --font-sm: 24rpx;
+  --font-xs: 22rpx;
+  --font-tiny: 20rpx;
+  --font-2xs: 18rpx;
+  --sp-card-pad-y: 32rpx;
+  --sp-card-pad-x: 32rpx;
+  --sp-card-gap: 16rpx;
+
+  /* === 四态（fg on bg ≥4.5 铁律）=== */
+  --review-fg: #FFC2C6;
+  --review-bg: #451C22;
+  --review-line: #7A4049;
+  --pending-fg: #FFC2C6;
+  --pending-bg: #332229;
+  --pending-line: #6E4858;
+  --done-fg: #7ED99A;
+  --done-bg: #14361F;
+  --done-line: #2E6B42;
+  --rejected-fg: #FF9B95;
+  --rejected-bg: #431A1C;
+  --rejected-line: #8C3A3E;
+
+  /* === signal 语义分层 === */
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #FF7A82;
+  --signal-weak: rgba(239, 51, 64, 0.14);
+  --warn-weak: rgba(240, 192, 90, 0.16);
+  /* 文字档（加深文字档裁定）：深底上基色即亮档——#F0C05A on #0A0A0A/#141416
+     = 11.68/10.86 PASS，#22c55e = 8.69/8.07 PASS，ink 直接桥接基色 */
+  --warn-ink: var(--warn);
+  --success-ink: var(--success);
+  --danger-weak: rgba(239, 51, 64, 0.18);
+  /* danger 族用途档（2026-09-逐主题给档）：暗底上按本主题 danger-red 239,51,64 换三通道，
+     tint 随 --danger-weak 提浓档给 2 倍基档；mask 压图实底、恒定抢眼度 0.75 不降 */
+  --danger-mask: rgba(239, 51, 64, 0.75);
+  --danger-glow: rgba(239, 51, 64, 0.22);
+  --danger-tint: rgba(239, 51, 64, 0.24);
+  --chrome: #FFFFFF;
+  --chrome-weak: rgba(255, 255, 255, 0.12);
+  --press: rgba(255, 255, 255, 0.08);
+}

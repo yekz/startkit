@@ -1,0 +1,14 @@
+<s-watermark />
+<view class="c-home {{themeClass}}">
+  <s-navbar show-back="{{false}}" edge="{{false}}" fixed="{{false}}" />
+
+  <s-card class="c-user-card">
+    <s-user userId="" name="{{nickname}}" fallback="C 端用户" size="md" />
+    <view class="text-secondary">已登录（C 端独立会话）</view>
+  </s-card>
+
+  <s-button type="ghost" block text="退出登录" bind:tap="onLogout" />
+
+  <!-- 底栏形态待老板裁定（§十.2）：本阶段不走 tabBar，导航用页面内入口 -->
+</view>
+<s-toast id="s-toast" />

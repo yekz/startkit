@@ -1,0 +1,4 @@
+{
+  "_说明": "wx 未落桩 API 棘轮基线（scripts/check_wx_stub_coverage.mjs 生成，tests/test_wx_stub_coverage.py 消费）。键＝wx API 名，值＝该产品码里落进 harness Proxy 兜底的调用位点数。兜底自 2026-10-17 起会按真机语义发回调，但回的是万能空读数而非该接口的真实形状，故本表仍只降不升；补桩或调用消失后跑 --snapshot 下压。",
+  "apis": {}
+}

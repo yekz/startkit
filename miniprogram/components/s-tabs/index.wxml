@@ -1,0 +1,21 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-tabs"/>
+<view class="s-tabs {{compact ? 's-tabs-compact' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="index"
+    class="s-tab {{index === active ? 's-tab-active' : ''}}"
+    bind:tap="onTap"
+    data-index="{{index}}"
+  >
+    <view class="s-tab-inner">
+      <text>{{item.label}}</text>
+      <!-- 角标外套本组件自有节点定位层：.s-badge 是 s-badge 组件影内节点，父组件
+           选择器不吃样式隔离，直接给 .s-badge 写绝对定位不生效、角标落回文档流按
+           基线排（与文字不居中）。定位挂包裹层，口径同 custom-tab-bar .tab-badge-wrap。 -->
+      <view class="s-tab-badge" wx:if="{{item.count || item.dot}}">
+        <s-badge wx:if="{{item.count}}" count="{{item.count}}" size="sm"></s-badge>
+        <s-badge wx:elif="{{item.dot}}" dot size="sm"></s-badge>
+      </view>
+    </view>
+  </view>
+</view>

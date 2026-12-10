@@ -1,0 +1,131 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-input： 输入框
+   盒模型与 s-select 逐项同源（内边距 --sp-md / 描边 --border-control / 圆角 --radius-sm /
+   底 --bg-control / 字号 --ctl-fs / 行盒 --ctl-line-h），高度由 _base.wxss 的 --ctl-h 契约保证
+   与选择框一致。禁在此单独声明 height 或 font-size——两侧各自声明即「input 与 select 不等高」的根因。 */
+.s-input {
+  box-sizing: border-box;
+  padding: var(--sp-md); /* 12px × 2 */
+  border: 0.5px solid var(--border-control); /* 控件边框档：输入框描边比发丝分隔线重一档 */
+  border-radius: var(--radius-sm); /*  对齐 component-demo .input */
+  background: var(--bg-control); /*  对齐 component-demo .input */
+}
+
+.s-input-full {
+  grid-column: 1 / -1;
+}
+
+.s-input-error {
+  border-color: var(--danger);
+}
+
+/* 禁用 / 只读回显态：按视觉规范 §3.9 交互状态口径
+   「透明度 --disabled-opacity + 禁止点击」，与 .s-button-disabled 同源。
+   禁止点击由原生 <input disabled> 保证，此处只落视觉。
+   用途：只读值回显（如「主属店铺（不可修改）」「出借位置」）——取代原全局 .input
+   ＋页面级 .input-disabled 手写虚线框（该虚线框系一次性变体，已撤）。 */
+.s-input-disabled {
+  opacity: var(--disabled-opacity, 0.34);
+}
+
+/* 聚焦高亮（对齐 html-demo 输入框 focus 态）：描边与光晕均取主题 token，
+   光晕用 --brand-glow（品牌光晕取色位），异色主题随 --brand-strong 同步换色。 */
+.s-input-focused {
+  border-color: var(--brand-strong);
+  box-shadow: 0 0 0 2rpx var(--brand-glow);
+}
+
+.s-input-label {
+  display: block;
+  font-size: 22rpx; /* 11px × 2 */
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-xs);
+}
+
+.s-input-control {
+  width: 100%;
+  /* 行盒显式化：单行输入的高度不再依赖微信 <input> 的隐式行高，
+     改为与 s-select 取值文本取同一 --ctl-line-h，两侧盒高才可确定地相等。 */
+  height: var(--ctl-line-h);
+  line-height: var(--ctl-line-h);
+  font-size: var(--ctl-fs); /* 13px × 2 */
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.s-input-textarea {
+  /* 多行变体：解除 .s-input-control 的单行行盒约束，回到内容驱动高度 */
+  height: auto;
+  line-height: 1.5;
+  min-height: 144rpx; /* 72px × 2 */
+}
+
+.s-input-placeholder {
+  color: var(--text-muted);
+}
+
+/* 框内清空 X（opt-in，见 index.ts 文件头）。
+   定位基准取 :host（上方已 position:relative），**不给 .s-input 加 relative**——
+   s-input 开了 styleIsolation: apply-shared，页面布局类可穿透到组件内部；给控件盒本身新建定位上下文
+   会把页面里已有的 absolute 子节点一并改锚，属无谓风险面。:host 与 .s-input 底边重合（无 margin），
+   两者坐标等价。
+   热区显式 88rpx×88rpx = 44px×44px（视觉规范 §3.10，禁靠 padding 凑）；控件行中心在
+   「下内边距 --sp-md + 半行盒 --ctl-line-h/2」处，故 bottom 取该中心再上抬半个热区（44rpx）。
+   ✕ 几何与 s-search 完全同款（外接 30rpx、杆长 42rpx=30×√2、笔画 3rpx）。
+   前景 --text-secondary 而非 --text-muted：muted 是「仅大字」档，作可点字形部分主题不足 4.5:1
+   （口径同守卫）。 */
+.s-input-clearable {
+  /* 右内边距让位给 X 命中盒（4rpx 起、宽 88rpx → 占到框内右侧 92rpx），文字截止 100rpx */
+  padding-right: calc(var(--sp-md) + 76rpx);
+}
+
+.s-input-clear {
+  position: absolute;
+  right: 4rpx;
+  bottom: calc(var(--sp-md) + var(--ctl-line-h) / 2 - 44rpx);
+  display: grid;
+  place-items: center;
+  width: 88rpx;
+  height: 88rpx;
+  box-sizing: border-box;
+  color: var(--text-secondary);
+}
+
+.s-input-clear-x {
+  position: relative;
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.s-input-clear-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42rpx;
+  height: 3rpx;
+  margin-left: -21rpx;
+  margin-top: -1.5rpx;
+  border-radius: 1.5rpx;
+  background: currentColor;
+}
+
+.s-input-clear-bar-a {
+  transform: rotate(45deg);
+}
+
+.s-input-clear-bar-b {
+  transform: rotate(-45deg);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

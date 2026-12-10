@@ -1,0 +1,20 @@
+{
+  "usingComponents": {
+    "form-submission-view": "/components/form-submission-view/index",
+    "s-approval-card": "/components/s-approval-card/index",
+    "s-amount": "/components/s-amount/index",
+    "s-button": "/components/s-button/index",
+    "s-cell-group": "/components/s-cell-group/index",
+    "s-comment-list": "/components/s-comment-list/index",
+    "s-dialog": "/components/s-dialog/index",
+    "s-empty": "/components/s-empty/index",
+    "s-loading": "/components/s-loading/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-photo-grid": "/components/s-photo-grid/index",
+    "s-steps": "/components/s-steps/index",
+    "s-toast": "/components/s-toast/index",
+    "s-user": "/components/s-user/index",
+    "s-watermark": "/components/s-watermark/index"
+  },
+  "navigationStyle": "custom"
+}

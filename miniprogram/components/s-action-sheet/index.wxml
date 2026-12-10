@@ -1,0 +1,21 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-action-sheet"/>
+<s-sheet visible="{{visible}}" title="{{title}}" bind:close="onClose" class="{{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-action-sheet sheet-content">
+    <!-- 选项组：组内以 --line 分隔线分列（对齐设计稿 component-demo .action-sheet-item），
+         组底 --soft 与弹层底 --bg-surface 拉开层次——同 token 会白压白致选项不可见 -->
+    <view class="s-action-sheet-group">
+      <view
+        wx:for="{{actions}}"
+        wx:key="index"
+        class="s-action-sheet-item {{item.danger ? 's-action-sheet-danger' : ''}}"
+        bindtap="onActionTap"
+        data-index="{{index}}"
+      >
+        <text>{{item.text}}</text>
+      </view>
+    </view>
+    <view class="s-action-sheet-cancel" bindtap="onClose">
+      <text>取消</text>
+    </view>
+  </view>
+</s-sheet>

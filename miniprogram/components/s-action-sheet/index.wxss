@@ -1,0 +1,66 @@
+@import "../../styles/sheet-content.wxss";
+
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-action-sheet： 底部操作面板（设计稿：选项组以分隔线分列、取消项独立成块）
+   水平 24 归 .sheet-content（组块与取消整体缩到内容线，项文字居中不受项 padding 影响） */
+.s-action-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 选项组：圆角与裁切归组容器，项自身无底色——项底若取 --bg-surface 会与弹层底同色而不可见。
+   玻璃态：组底取 --glass-inner（比面板更透一档），透出更多暗背景而与玻璃面板拉开层次——
+   沿用不透明 --soft 会在玻璃上糊出一块实心灰，玻璃的透光感被切断。 */
+.s-action-sheet-group {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--glass-inner);
+}
+
+.s-action-sheet-item {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx; /* 44px × 2 */
+  padding: var(--sp-sm2);
+  border-bottom: 0.5px solid var(--border);
+  font-size: 28rpx; /* 14px × 2 */
+  font-weight: 500;
+  color: var(--text);
+  transition: transform var(--dur-fast, .16s ease);
+}
+
+.s-action-sheet-item:last-child {
+  border-bottom: none;
+}
+
+.s-action-sheet-item:active {
+  transform: scale(0.98);
+}
+
+.s-action-sheet-danger {
+  color: var(--danger);
+}
+
+.s-action-sheet-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  margin-top: var(--sp-sm);
+  border-radius: var(--radius);
+  background: var(--glass-inner); /* 与选项组同材质（玻璃态） */
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

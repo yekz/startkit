@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+
+/* form-mount-panel：表单挂载容器—— 容器层样式，具体表单样式复用 schema-form token */
+
+.form-mount-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* card 模式：自带卡片外观（对齐 s-section），task-detail 等页面免套 s-section */
+.form-mount-panel--card {
+  margin: 28rpx 0;
+  padding: var(--sp-card-pad-y, 40rpx) var(--sp-card-pad-x, 34rpx);
+  border-radius: var(--radius, 32rpx);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-2, 0 16rpx 48rpx rgba(94, 88, 84, 0.10));
+  color: var(--text);
+}
+
+.form-mount-panel-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-bottom: var(--sp-lg, 32rpx);
+}
+
+.form-mount-panel-card-title {
+  font-size: var(--font-lg, 40rpx);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.form-mount-panel-card-subtitle {
+  font-size: var(--font-xs, 24rpx);
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+.form-mount-panel-slot {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-mount-panel-slot-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12rpx;
+}
+
+/* 多挂载全渲染（丙）：同一 slot 的第二条及以后挂载加分隔线，
+   避免两张清单读成一张。单挂载（mountIndex = 0）不带该类 → 排版与旧口径逐像素一致。
+   宿主间距靠容器 .form-mount-panel 的 flex gap，不在此加垂直 margin（host 已声明 block）。 */
+.form-mount-panel--mount-divided {
+  margin-top: 8rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--line, rgba(94, 88, 84, 0.12));
+}
+
+.form-mount-panel-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 0;
+  color: var(--text-muted);
+  font-size: 26rpx;
+}
+
+.form-mount-panel-empty {
+  padding: 48rpx 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 26rpx;
+}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>备份与设置 · SAMPLE APP</title>
+<link rel="stylesheet" href="css.css">
+</head>
+<body data-page="settings">
+
+<!-- ================= 顶部导航 ================= -->
+<nav class="topnav"><div class="nav-in">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>示例应用<em>SAMPLE APP</em></span>
+  <div class="nav-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input placeholder="搜索…"></div>
+  <span class="nav-user"><span class="avatar">王</span>王老板 · 老板</span>
+</div></nav>
+
+<div class="layout">
+  <!-- ================= 侧栏 ================= -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <div class="sn-h">工作台</div>
+      <a class="side-link" data-page="index" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>库存总览<span class="cnt">128</span></a>
+      <a class="side-link" data-page="review" href="review.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>审核中心<span class="cnt alert">3</span></a>
+      <a class="side-link" data-page="reports" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>统计报表</a>
+      <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>审计日志</a>
+      <a class="side-link" data-page="settings" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>备份与设置</a>
+    </nav>
+    <div class="sn-h">设置分区</div>
+    <div class="ft-new" style="border:none;font-size:12px;cursor:default"><span style="line-height:1.7">备份 · 恢复 · 成员<br>团队 · 审核规则</span></div>
+  </aside>
+
+  <!-- ================= 主内容 ================= -->
+  <main class="main">
+    <div class="page-title">备份与设置</div>
+    <div class="page-sub">三层备份（L1 平台 / L2 每日 JSON / L3 手动）+ 组织与审核规则管理</div>
+
+    <!-- 备份状态卡 -->
+    <div class="backup-card">
+      <div>
+        <div class="b-big green">今日 02:00 备份成功</div>
+        <div class="b-meta">最近备份：<b>2026-08-11 02:00</b> · 连续成功 <b>30</b> 天 · 保留策略：<b>L2 每日导出 90 天</b></div>
+        <div class="b-meta" style="margin-top:4px">L1 平台自动备份 30 天 · 正常 · 图片异地复制 · 正常 · 上次恢复演练：2026-08-01（季度）</div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnExport"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>一键导出 JSON（全量）</button>
+        <button class="btn btn-danger" id="btnImport"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复</button>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <!-- 成员管理 -->
+      <div class="settings-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>成员管理</h4>
+        <div class="tbl-wrap" style="border:none">
+          <table class="tbl" style="min-width:100%">
+            <thead><tr><th>姓名</th><th>角色</th><th>团队</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="memberBody"><!-- JS --></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm" style="margin-top:10px">邀请成员</button>
+      </div>
+
+      <!-- 团队管理 -->
+      <div class="settings-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M3 9h18M9 21v-6h6v6"/></svg>团队管理</h4>
+        <div class="tbl-wrap" style="border:none">
+          <table class="tbl" style="min-width:100%">
+            <thead><tr><th>团队</th><th>地址</th><th>状态</th><th>物品数</th></tr></thead>
+            <tbody id="teamBody"><!-- JS --></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm" style="margin-top:10px">新增团队</button>
+      </div>
+
+      <!-- 审核规则 -->
+      <div class="settings-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>审核规则配置</h4>
+        <div class="rule-row"><span class="k">店长可审核本店申请</span><span class="switch on" data-on="1"></span></div>
+        <div class="rule-row"><span class="k">店员数量调整需审核</span><span class="switch on" data-on="1"></span></div>
+        <div class="rule-row"><span class="k">借出登记需审核</span><span class="switch" data-on="0"></span></div>
+        <div class="rule-row"><span class="k">单次变动 ≥ N 件才需审核</span><span><select style="min-width:80px"><option>3 件</option><option>5 件</option><option>10 件</option></select></span></div>
+        <div class="rule-row"><span class="k">需审核的操作类型</span><span><select style="min-width:150px"><option>丢失/报废/删除</option><option>丢失/报废/删除/大额调整</option><option>全部写操作</option></select></span></div>
+      </div>
+
+      <!-- 备份记录 -->
+      <div class="settings-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>备份任务记录</h4>
+        <div class="rule-row"><span class="k">08-11 02:00 L2 全量导出</span><span class="tag tag-green">成功 · 3.2MB · MD5 校验通过</span></div>
+        <div class="rule-row"><span class="k">08-10 02:00 L2 全量导出</span><span class="tag tag-green">成功 · 3.1MB</span></div>
+        <div class="rule-row"><span class="k">08-09 02:00 L2 全量导出</span><span class="tag tag-green">成功 · 3.0MB</span></div>
+        <div class="rule-row"><span class="k">08-01 季度恢复演练</span><span class="tag tag-green">通过 · 文档数校验一致</span></div>
+        <div class="hint" style="margin-top:10px">连续 2 天备份失败自动飞书告警；导出/恢复/快照均写审计日志</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+
+  $('memberBody').innerHTML = MOCK.members.map(function (m) {
+    return '<tr><td>' + esc(m.name) + '</td><td>' + roleTag(m.role) + '</td><td>' + esc(m.team) +
+      '</td><td><span class="tag tag-green">' + esc(m.status) + '</span></td>' +
+      '<td><button class="btn btn-sm" style="padding:3px 9px;font-size:11.5px">调整</button></td></tr>';
+  }).join('');
+
+  $('teamBody').innerHTML = MOCK.teams.map(function (s) {
+    const st = s.status === '营业中' ? '<span class="tag tag-green">营业中</span>' : '<span class="tag tag-orange">筹备中</span>';
+    return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.addr) + '</td><td>' + st + '</td><td>' + s.items + '</td></tr>';
+  }).join('');
+
+  document.querySelectorAll('.switch').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      sw.classList.toggle('on');
+      sw.dataset.on = sw.classList.contains('on') ? '1' : '0';
+    });
+  });
+
+  $('btnExport').addEventListener('click', function () {
+    confirmModal('导出备份', '将导出全量数据 JSON（含物品/审核/审计/设置）。导出动作写入审计日志。', function () {
+      alert('导出已触发（原型占位：工程版生成 JSON 文件下载）');
+    });
+  });
+  $('btnImport').addEventListener('click', function () {
+    confirmModal('导入恢复（危险）', '恢复前将自动备份当前状态。恢复为事务化全量执行，失败自动回滚。确认继续？', function () {
+      alert('恢复流程（原型占位：工程版支持选择备份文件 + 校验 + 恢复）');
+    });
+  });
+})();
+</script>
+</body>
+</html>

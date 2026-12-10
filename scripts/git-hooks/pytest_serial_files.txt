@@ -1,0 +1,42 @@
+# 篡改型测试文件清单（xdist 两阶段并行的「串行组」）
+#
+# 用途：pre-commit 的 pytest FULL 场景默认拆两阶段（PRE_COMMIT_PYTEST_XDIST=0 可关）：
+#   阶段 1（串行）：本清单内文件——它们会篡改真实仓库文件（canon.d/*.yaml、生成物、
+#                  miniprogram 源码等，try/finally 还原），跨进程并行会让其他 worker
+#                  在篡改窗口期读到脏数据（canon 是全局单一事实源）→ 必须单进程串行。
+#   阶段 2（并行）：其余 tests/test_*.py 用 `-n ${PYTEST_N:-auto} --dist loadfile` 并行
+#                  （用例只写 tmp_path），worker 数默认 auto=逻辑核数。
+#
+# 维护规则（重要）：
+#   - 新增测试文件默认进「并行组」（安全：新用例大概率只写 tmp_path）。
+#   - 若新用例篡改真实仓库文件（写 canon.d/、server/app/**/canon-*.generated.*、
+#     docs/ 生成物、miniprogram 源码、admin-web 源码等），**必须**加入本清单，
+#     否则开启 xdist 后会出现跨 worker 竞态 flaky。
+#   - 判定基准：tests/test_scope_guard.py 无直接关系；以「是否写仓库跟踪文件」为准。
+#   - 2026-09-20 A17①：入本清单即须同批登记 canon.d/stability.yaml controlled
+#     （篡改真实仓库文件 = 治理敏感层），漏登由
+#     tests/test_tamper_lists_sync.py::test_serial_all_in_controlled 判红。
+#   - 2026-10-02 效率审计 P2 甲（老板裁「单件试点、不推全」）：
+#     coverage 族（并档前为 tests/test_coverage_ratchet.py）出本组——它的「守卫的守卫」探针原样伪造
+#     canon.d/guards.yaml 上限后 finally 还原，现改为在 pytest tmp_path 的整目录副本上
+#     伪造（load_guards 运行时读模块级 GUARDS_PATH，用 monkeypatch 指向副本），
+#     并断言真实 guards.yaml 全程字节不变 ⇒ 本文件对仓库跟踪文件只读，可进并行组。
+#     同形态改造已扩至 tests/test_structural_governance.py（G-2① 生成物探针改 tmp_path 副本；
+#     G-2④ 整包 migration 探针改 copytree 目录副本 + monkeypatch MIGRATIONS_DIR / MODELS_DIR）。
+#   - 2026-10-10 效率批（老板裁「1 2 3」＝推全）：以下 5 件同形态改造出组——
+#     test_us_list_fresh / test_rbac_matrix_fresh（篡改落点改 tmp_path 副本，判据本体不变）、
+#     test_coverage_fresh（2026-11-08 并入 test_coverage_family；进程内加载生成器 + monkeypatch 其模块级 OUT 指向副本）、
+#     test_rules_registry（monkeypatch 模块级 RULES_GEN 指向副本）、
+#     test_seed_canon_contract（MINI 顶层 .js 复制到 tmp_path 副本 + monkeypatch MINI）。
+#     tests/test_test_db_naming_convention.py 同批清除一处 O(n²) 死循环（写面本就只在 tmp_path）。
+#     ⇒ 本清单对仓库跟踪文件只读的文件一律出组。
+#     仍在组的文件＝本清单下方条目，均写真实仓库文件、try/finally 还原：
+#       test_design_canon 的探针落仓库根（同盘 relpath 约束 + 不在跳过清单内），
+#
+#     - 2026-10-11 效率批（老板裁「都做」）：test_wxml_handlers.py 出组——它的两个反证用例
+#       原靠真写 miniprogram 源码塞幽灵 handler，现改 `--ghost=` **内存注入**
+#       （tools/check_wxml_handlers.py 透传给 scripts/check-wxml-handlers.js，在
+#       fs.readFileSync 之后追加同一行字节），对仓库全程只读 ⇒ 按上方「对仓库跟踪文件
+#       只读的文件一律出组」的既定规则出组。守卫判据不变（仍真读真扫描真比对），
+#       且新增「红了必须点名注入的 handler」这条更强的断言。
+tests/test_design_canon.py

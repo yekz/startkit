@@ -1,0 +1,196 @@
+# US 故事/状态唯一事实源（SSOT）
+# 派生视图：docs/prd/US-清单.md（编号/标题/状态）+ docs/testing/RBAC-矩阵总览.md 表1（含测试落点）
+# 维护纪律：改故事/状态 → 跑 `python tools/canon_orchestrator.py --all` → 新鲜度守卫
+#           tests/test_us_list_fresh.py / tests/test_rbac_matrix_fresh.py 放行
+# 字段：id=编号（域字母 + 域内序号，如 US-A1）· description=产品叙事（标题+场景，A.1 表「标题」列渲染此字段）
+#       domain=所属域字母 · status=状态（✅ 已实现有测试 / ⚠️ 已实现无测试有缺口 / 🏷️ 纯决策工程运维项）
+#       test_loc=测试落点列表（相对 ROOT 的文件路径+可选:行号，由 tests/test_us_coverage.py 守卫）
+#       seed_scene=测试种子场景（对应 test_canon/<scene> 的 fixture 目录，辅助定位测试数据来源）
+  # ---------- 域 A · 团队、成员与授权 ----------
+- id: "US-A1"
+  description: "微信一键登录，账号名下首个团队由基线播种建出；开箱即用"
+  domain: "A"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/page-driven-auth.test.js"
+  - "tests/miniprogram/coverage-auth.test.js"
+  - "server/tests/auth.spec.ts"
+  seed_scene: ["store", "auth"]
+- id: "US-A2"
+  description: "作为管理员，我想维护平台级角色库（角色=纯权限模板，增删改仅 owner），以便统一权限配置"
+  domain: "A"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-role.test.js"
+  seed_scene: ["role"]
+- id: "US-A3"
+  description: "作为管理员，我想给成员授予角色并指定作用团队范围（空=全部团队），以便「给人授角色+指定团队范围」"
+  domain: "A"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-role.test.js"
+  - "tests/miniprogram/page-driven-team-member.test.js"
+  - "tests/miniprogram/page-driven-join.test.js"
+  seed_scene: ["role", "member"]
+- id: "US-A4"
+  description: "作为用户，我想只看到授权推导出的可见团队数据（viewer=只读查询），以便跨团队协作数据安全"
+  domain: "A"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/page-driven-auth.test.js"
+  - "tests/miniprogram/page-render-team-member.test.js"
+  seed_scene: ["auth", "store"]
+- id: "US-A5"
+  description: "作为成员，我的越权请求一律 403，矩阵测试兜底（身兼多角色 / 跨店授权场景）"
+  domain: "A"
+  status: "✅"
+  test_loc:
+  - "server/tests/team_scope_batch2.spec.ts"
+  - "server/tests/p4_risk_guards.spec.ts"
+  seed_scene: ["role", "auth"]
+  # ---------- 域 E · AI 能力 ----------
+- id: "US-E1"
+  description: "拍照提交 → AI 按自然语言规则核验 → 通过归档 / 不通过显示问题清单退回重做（规则 textarea，改规则不改代码）"
+  domain: "E"
+  status: "⚠️"
+  test_loc:
+  - "tests/miniprogram/coverage-task.test.js"
+  - "tests/miniprogram/page-driven-task.test.js"
+  - "tests/miniprogram/us-e2e-task-render.test.js"
+  seed_scene: ["task", "ai"]
+- id: "US-E2"
+  description: "AI 识别失败 → 降级人工核验（后台核验中心手动通过/驳回），不阻塞流程"
+  domain: "E"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-task.test.js"
+  seed_scene: ["task", "ai"]
+  # ---------- 域 G · 表单引擎 ----------
+- id: "US-G1"
+  description: "管理员在后台表单库编辑表单要填哪些东西（八种字段类型）并发布版本；在挂载配置器为业务 slot 下拉选定「哪个表单的哪个版本」（钉死，手动升级）；图片支持 AI 审核"
+  domain: "G"
+  status: "⚠️"
+  test_loc:
+  - "server/tests/form_mount.spec.ts"
+  - "tests/miniprogram/form-submission-action.test.js"
+  - "tests/miniprogram/page-driven-form-data.test.js"
+  seed_scene: ["form", "schema"]
+  # ---------- 域 H · 循环任务与智能巡查 ----------
+- id: "US-H1"
+  description: "后台配置循环任务（每天/每周几/每月几号 + 时间 + 指定人员 + AI 核验开关 + 自然语言规则；scope=global 全店模板）"
+  domain: "H"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-task.test.js"
+  - "tests/miniprogram/us-e2e-task.test.js"
+  seed_scene: ["task"]
+- id: "US-H2"
+  description: "00:10 cron 自动生成当日实例 + 到期前 30 分钟模板消息提醒到人（未到可完成时刻不提醒）"
+  domain: "H"
+  status: "⚠️"
+  test_loc: []
+  seed_scene: ["task"]
+  # cron 外部依赖豁免，单测覆盖数据侧
+- id: "US-H3"
+  description: "超时/超拒自动升级本店管理员"
+  domain: "H"
+  status: "⚠️"
+  test_loc: []
+  seed_scene: ["task"]
+- id: "US-H4"
+  description: "整改闭环（不通过→重做→复核通过）在任务实例状态机中成立"
+  domain: "H"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-task.test.js"
+  - "tests/miniprogram/page-driven-task.test.js"
+  seed_scene: ["task"]
+  # ---------- 域 I · Web 后台管理 ----------
+- id: "US-I1"
+  description: "后台审计导出 CSV"
+  domain: "I"
+  status: "✅"
+  test_loc:
+  - "tests/e2e/admin.spec.ts"
+  - "tests/miniprogram/coverage-admin.test.js"
+  seed_scene: ["audit", "admin"]
+- id: "US-I2"
+  description: "后台新增：任务/核验/角色/审批流/表单/审计/设置 页面"
+  domain: "I"
+  status: "✅"
+  test_loc:
+  - "tests/e2e/admin.spec.ts"
+  seed_scene: ["admin"]
+  # ---------- 域 J · 备份与运维 ----------
+- id: "US-J1"
+  description: "三层备份（L1 平台/每日 02:10 JSON+MD5+L2-files 图片备份/L3 手动消费版）+ 一键导出/导入恢复（恢复前自动再备份+校验+事务化+失败回滚）；备份保留 7 天"
+  domain: "J"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-admin.test.js"
+  - "tests/e2e/admin.spec.ts"
+  seed_scene: ["backup"]
+- id: "US-J2"
+  description: "后台备份与设置页（一键导出/导入恢复 + 角色与配置管理）"
+  domain: "J"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/coverage-admin.test.js"
+  - "tests/e2e/admin.spec.ts"
+  seed_scene: ["backup"]
+- id: "US-J3"
+  description: "灰度上线 + 一键回滚（发布运维）"
+  domain: "J"
+  status: "🏷️"
+  test_loc: []
+  seed_scene: []
+  # 运维项，E2E 不覆盖
+- id: "US-J4"
+  description: "灰度 10→50→100 上线 + 一键回滚 + 应急响应；有章可循（工程纪律）"
+  domain: "J"
+  status: "🏷️"
+  test_loc: []
+  seed_scene: []
+  # 运维项，同 US-J3
+  # ---------- 域 K · 越权与数据隔离 ----------
+- id: "US-K1"
+  description: "作为用户，我的每个请求都被限制在授权推导的可见/可操作域（人-角色-团队 × 权限点）内，越权请求一律 403"
+  domain: "K"
+  status: "✅"
+  test_loc:
+  - "tests/miniprogram/page-driven-auth.test.js"
+  - "server/tests/auth.spec.ts"
+  seed_scene: ["auth", "role"]
+- id: "US-K2"
+  description: "越权矩阵测试全绿 + 单测/守卫全绿（发布前排雷）"
+  domain: "K"
+  status: "✅"
+  test_loc:
+  - "server/tests/team_scope_batch2.spec.ts"
+  - "server/tests/p4_risk_guards.spec.ts"
+  seed_scene: ["auth"]
+  # ---------- 域 L · 工程基线（US-L1..L3） ----------
+- id: "US-L1"
+  description: "克隆后按 README + docs 规范零交接开工"
+  domain: "L"
+  status: "🏷️"
+  test_loc: []
+  seed_scene: []
+  # 工程纪律项，scripts/docs_lint.py 承担文档可用性机器检查
+- id: "US-L2"
+  description: "提交前按改动域自觉跑回归：根守卫 pytest + 各端 lint／typecheck／test + E2E 契约守卫，红灯即停线"
+  domain: "L"
+  status: "🏷️"
+  test_loc:
+  - "tests/test_structural_governance.py"
+  - "tests/test_ssot_completeness.py"
+  - "tests/miniprogram/pages.test.js"
+  seed_scene: []
+  # 工程基线项
+- id: "US-L3"
+  description: "状态源 = git log（commit message 为权威变更记录）+ docs/system/待办.md（当前待办）+ canon.d/deploy.yaml（部署版本）"
+  domain: "L"
+  status: "🏷️"
+  test_loc:
+  - "tests/test_architecture.py"
+  seed_scene: []

@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

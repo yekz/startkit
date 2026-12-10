@@ -1,0 +1,58 @@
+/* ===== 主题：doraemon（哆啦A梦 · 天空蓝）=====
+   来源：哆啦蓝 · 铃铛黄（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-doraemon {
+  --ink: #1A2A33;
+  --text: #1A2A33;
+  --muted: #4F6570;
+  --text-secondary: #4F6570;
+  --text-muted: #5D717D;
+  --paper: #EAF6FD;
+  --bg-canvas: #EAF6FD;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F0F9FE;
+  --row-bg: #F0F9FE;
+  --line: #C7E6F7;
+  --border: #C7E6F7;
+  --border-control: #8AA4B2;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #0B5E8A;
+  --brand-strong: #084B70;
+  --brand-ink: #063D57;
+  --brand-weak: rgba(11,94,138, 0.08);
+  --brand-glow: rgba(23,159,230, 0.14);
+  --brand-light: #F0F9FE;
+  --brand-night: #063D57;
+  --brand-on-dark: #179FE6;
+  --blue: #D6EEFA;
+  --lavender: #E8E8F7;
+  --mint: #E6F5EC;
+  --butter: #FFF3D0;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #FBE3E6;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #1A2A33;
+  --nav-sub: #4F6570;
+  --nav-line: #179FE6;
+  --dot-active: #0B5E8A;
+  --top-round: #F0F9FE;
+  --unread: #EF3340;
+  --intro-glow: rgba(23,159,230, 0.10);
+  --dark-glow: rgba(23,159,230, 0.16);
+  --progress-end: #179FE6;
+  --td-brand-color: #0B5E8A;
+  --shadow-2: 0 16rpx 48rpx rgba(10,94,138, 0.10), 0 0 0 0.5px rgba(199,230,247, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(10,94,138, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(10,94,138, 0.12), 0 0 0 0.5px rgba(199,230,247, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(10,94,138, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(10,94,138, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(26,42,51, 0.10);
+}

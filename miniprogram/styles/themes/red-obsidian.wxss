@@ -1,0 +1,131 @@
+/* ===== 主题：red-obsidian（E2 · 绯夜黑曜）=====
+   来源：docs/design/品牌色方案-v3-红黑双质.md -E2
+   =====v2 · iOS 夜间模式配色重构（UI 设计师推导）=====
+   依据：iOS 13+ HIG Dark Mode 官方系统色板
+   - 层级：中性灰梯度承载（#000 页面底 → #1C1C1E 卡片 → #2C2C2E 输入/行），
+     纯黑 OLED 沉浸 + 亮度差分层，替代「阴影+颜色」表达
+   - 文字：label #FFF → gray2 #AEAEB2 两级阶梯（9.5/7.69:1 PASS）
+   - 品牌红：systemRed dark #FF453A（信息有限：只做文字/描边/选中/未读/CTA 信号点，
+     不铺陈大面积红；实心底保持 #C92B36 白字 5.41 PASS 铁律）
+   - 分隔线：separator rgba(84,84,88,.6)（合成 #323236，中性不抢层级）
+   - 分类色：iOS dark 系统色（rose=#FF375F pink 等）
+   - 保留基础原则：四态（review/pending/done/rejected）对比度铁律不动、
+     signal 语义分层（strong 实心底/ink 文字）不动、chrome 反白不动
+   未覆盖变量继承默认主题（page 块 signal-ink 全量）。 */
+
+.theme-red-obsidian {
+  /* === 环境层：iOS 背景亮度梯度（systemBackground 体系）=== */
+  --ink: #FFFFFF;            /* iOS label */
+  --text: #FFFFFF;
+  --muted: #AEAEB2;          /* iOS systemGray2（on #000 9.50:1 PASS） */
+  --text-secondary: #AEAEB2;
+  --text-muted: #AEAEB2;
+  --paper: #000000;          /* iOS systemBackground（纯黑 OLED） */
+  --bg-canvas: #000000;
+  --bg-surface: #1C1C1E;        /* iOS secondarySystemBackground */
+  --bg-control: #2C2C2E;       /* iOS tertiarySystemBackground */
+  --white: #FFFFFF;
+  --soft: #2C2C2E;
+  --row-bg: #2C2C2E;
+  --line: rgba(84, 84, 88, 0.60);   /* iOS separator（合成 #323236） */
+  --border: rgba(84, 84, 88, 0.60);
+  --border-control: rgba(144, 144, 146, 0.85);  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  /* 分类卡片底：中性收敛（信息有限），识别靠前景亮色 */
+  --blue: #1C1C1E;
+  --lavender: #2C2C2E;
+  --mint: #1C1C1E;
+  --butter: #2C2C2E;
+  /* 头像底通道：分类色已中性收敛（--blue=#1C1C1E 即卡面本体、--lavender=#2C2C2E
+     即行底，圆底 1.00~1.23:1 隐形），改给中性灰阶梯——对卡面 1.86 / 行底 1.53 起，白字 ≥5.07 */
+  --avatar-bg-0: #48484A;
+  --avatar-bg-1: #525257;
+  --avatar-bg-2: #606065;
+  --avatar-bg-3: #6E6E73;
+  --rose: #FF375F;           /* iOS systemPink dark（on 卡 4.83 PASS） */
+
+  /* === 品牌红：iOS systemRed dark（信息有限，只做信号点）=== */
+  --brand: #FF453A;          /* iOS systemRed dark（on #000 6.16 / on 卡 4.99 PASS） */
+  --brand-strong: #C92B36;   /* 保持：实心底白字 5.41 PASS 铁律 */
+  --brand-ink: #FF8A92;      /* 深底红字（on 卡 7.54 PASS，比旧 #FFC2C6 更红更克制） */
+  --brand-glow: rgba(255, 69, 58, 0.16);
+  --brand-on-dark: #FF8A92;
+  --brand-weak: rgba(255, 69, 58, 0.12);   /* iOS red 弱底（收敛透明度） */
+  --brand-light: #4A2A2E;    /* 深色档品牌浅底（s-week-calendar 人流日格等表面消费）：暗红实底，--text 12.64 / --text-muted 5.71 PASS */
+  --nav-bg: #000000;
+  --nav-fg: #FFFFFF;         /* 导航文字白（红收敛，信息有限） */
+  --nav-sub: #AEAEB2;
+  --nav-line: #FF453A;       /* 导航下划线=信号点保留红 */
+  /* 导航胶囊（深色差异覆盖：半透明深底 + 浅灰描边，复刻微信深色模式胶囊） */
+  --nav-cap-bg: rgba(28, 28, 30, 0.62);
+  --nav-cap-border: rgba(255, 255, 255, 0.25);
+  --nav-cap-fg: #FFFFFF;
+  /* === 液态玻璃（深色档）=== 基准组定义在 _base.wxss 的 page 块 = 浅色白玻璃。
+     本主题画布 #000000 是深底：缺本组覆盖时弹层面板/导航条会落成白玻璃，而 --text 恒白
+     → 白字压白玻璃不可读，输入控件（--glass-control）更是白底白字。
+     深色档 = iOS 中性灰梯度压暗（与 --bg-surface/--bg-control 同族色相）+ 收敛内高光。 */
+  --glass-panel: linear-gradient(180deg, rgba(44, 44, 46, 0.82) 0%, rgba(26, 26, 28, 0.64) 46%, rgba(36, 36, 38, 0.74) 100%);
+  --glass-inner: rgba(255, 255, 255, 0.08);
+  --glass-control: rgba(58, 58, 60, 0.68);
+  --glass-nav: rgba(0, 0, 0, 0.72);
+  --glass-nav-line: rgba(255, 255, 255, 0.10);
+  --glass-mask: rgba(0, 0, 0, 0.58);
+  --glass-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.72), inset 0 0.5px 0 rgba(255, 255, 255, 0.10), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow-up: 0 -18rpx 60rpx rgba(0, 0, 0, 0.72), inset 0 0.5px 0 rgba(255, 255, 255, 0.10), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+  --dot-active: #FF453A;     /* 选中点=信号点保留红 */
+  --top-round: #2C2C2E;
+  --unread: #FF453A;         /* 未读红点=信号点保留红 */
+  /* 排班历周末格：--butter=#2C2C2E 深灰底，表头/班次文字统一亮红（#FF8A92 on #2C2C2E ≈6.1:1 PASS；
+     默认 --cal-cell-fg=--brand-strong=#C92B36 on 深灰 ≈1.7:1 FAIL，必须覆盖） */
+  --cal-cell-fg: #FF8A92;
+  /* 金额金覆写：基色 #8A5A00 on 纯黑 FAIL，深底亮金 #E8C56A（on #000000 实测 12.63:1 PASS） */
+  --amount-gold: #E8C56A;
+  --intro-glow: rgba(255, 69, 58, 0.12);
+  --dark-glow: rgba(255, 69, 58, 0.18);
+  --progress-end: #FF375F;
+
+  /* === 组件 token 兼容层（品牌色桥接，iOS 化同步）=== */
+  --td-brand-color: #FF453A;
+
+  /* === 阴影：iOS 深色惯例（更黑更沉，无白边噪点）=== */
+  --shadow-2: 0 16rpx 48rpx rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --shadow-3: 0 8rpx 30rpx rgba(0, 0, 0, 0.6);
+  --shadow-4: 0 28rpx 90rpx rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --shadow-up: 0 -18rpx 50rpx rgba(0, 0, 0, 0.7);
+  --shadow-badge: 0 4rpx 10rpx rgba(255, 69, 58, 0.35);
+  --shadow-1: 0 4rpx 10rpx rgba(0, 0, 0, 0.6);
+  --shadow-inset: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+
+  /* === 四态（保留基础原则：验证 fg on bg ≥4.5 铁律不动）=== */
+  --review-fg: #FFC2C6;
+  --review-bg: #4A1D24;
+  --review-line: #7A4A52;
+  --pending-fg: #FFC2C6;
+  --pending-bg: #33222B;
+  --pending-line: #6E4A5C;
+  --done-fg: #7ED99A;
+  --done-bg: #14361F;
+  --done-line: #2E6B42;
+  --rejected-fg: #FF9B95;
+  --rejected-bg: #461A1C;
+  --rejected-line: #8C3A3E;
+
+  /* === signal 语义分层（strong 实心底/ink 文字，iOS red 化）=== */
+  --signal: #FF453A;
+  --signal-strong: #C92B36;
+  --signal-ink: #FF8A92;
+  --signal-weak: rgba(255, 69, 58, 0.12);
+  --warn-weak: rgba(255, 214, 10, 0.16);   /* iOS yellow 弱底 */
+  /* 文字档（加深文字档裁定）：纯黑画布上基色即亮档——#F0C05A on #000/#1C1C1E
+     = 12.39/10.04 PASS，#22c55e = 9.22/7.47 PASS，ink 直接桥接基色 */
+  --warn-ink: var(--warn);
+  --success-ink: var(--success);
+  --danger-weak: rgba(255, 69, 58, 0.16);
+  /* danger 族用途档（2026-09-逐主题给档）：暗底上按本主题 danger-red 255,69,58 换三通道，
+     tint 随 --danger-weak 提浓档给 2 倍基档；mask 压图实底、恒定抢眼度 0.75 不降 */
+  --danger-mask: rgba(255, 69, 58, 0.75);
+  --danger-glow: rgba(255, 69, 58, 0.22);
+  --danger-tint: rgba(255, 69, 58, 0.24);
+  --chrome: #FFFFFF;
+  --chrome-weak: rgba(255, 255, 255, 0.12);
+  --press: rgba(255, 255, 255, 0.08);
+}

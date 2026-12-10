@@ -1,0 +1,17 @@
+{
+  "navigationBarTitleText": "成员管理",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "s-avatar": "/components/s-avatar/index",
+    "s-button": "/components/s-button/index",
+    "s-card": "/components/s-card/index",
+    "s-empty": "/components/s-empty/index",
+    "s-loading": "/components/s-loading/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-picker": "/components/s-picker/index",
+    "s-select": "/components/s-select/index",
+    "s-tag": "/components/s-tag/index",
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

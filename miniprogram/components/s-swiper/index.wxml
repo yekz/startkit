@@ -1,0 +1,30 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-swiper"/>
+<view class="s-swiper {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <scroll-view
+    class="s-swiper-track"
+    scroll-x
+    scroll-with-animation
+    scroll-into-view="slide-{{currentIndex}}"
+    bindscroll="onScroll"
+  >
+    <view
+      wx:for="{{slides}}"
+      wx:key="index"
+      id="slide-{{index}}"
+      class="s-swiper-slide"
+    >
+      <view>
+        <text class="s-swiper-kicker" wx:if="{{item.kicker}}">{{item.kicker}}</text>
+        <text class="s-swiper-title">{{item.title}}</text>
+        <text class="s-swiper-cta" wx:if="{{item.cta}}">{{item.cta}}</text>
+      </view>
+    </view>
+  </scroll-view>
+  <view class="s-swiper-dots">
+    <view
+      wx:for="{{slides}}"
+      wx:key="index"
+      class="s-swiper-dot {{index === currentIndex ? 's-swiper-dot-active' : ''}}"
+    ></view>
+  </view>
+</view>

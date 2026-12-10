@@ -1,0 +1,17 @@
+# G-AUDT-1 写侧审计覆盖基线（tests/test_audit_coverage_guard.py 消费）
+# 条目格式：`类别|action|归因`。类别二选一：
+#   · exempt＝该写腿不需要落 audit_logs，归因即理由（老板 2026-10-18 裁「乙」口径：
+#     按 handler 源码是否含 audit( 反查，差额逐枚归因后冻结，禁按 action 名动词分类）；
+#   · gap＝真缺口，已入 docs/system/待办.md 另批补 audit()，补上后必须删条目并随批提交。
+# 语义＝「当前写侧无审计的 action 存量清单」，不是豁免申请：
+#   · 基线外的新写侧无审计 action ⇒ 判红（补 audit( 或按判据口径给理由入基线）；
+#   · 基线内条目已落 audit( ⇒ 判红（棘轮只进不退，必须删条目）。
+# 判据来源＝静态扫 server/app/api/registry.ts 的 ACTION_META 全集 → handler 源码体
+# （聚合出口按 re-export 追真身）。已知局限：写信号靠 DB 原语正则，
+# 转手三层以上服务腿或经通用仓储写入的 handler 可能判成「无写信号」而漏网——
+# 本闸只执法「源码可见的直接写腿」，漏网面由待办「审计覆盖全量收口」行跟进。
+exempt|admin.checkLoginQr|扫码登录二维码状态推进（AdminLoginQrs 一次性凭据行，未登录态无 actor 可记）
+exempt|admin.loginQr|同上：二维码生成与过期清理属登录握手技术态，非租户业务数据变更
+exempt|ai.ask|AI 会话与消息流水（AiConversations/AiMessages 为用户自用记录，非业务实体变更）
+exempt|client.error.report|客户端错误上报落 ErrorLog，本就是技术留痕表
+exempt|user.prefs.set|个人偏好写入 UserPrefs，仅本人可见的设备级设置

@@ -1,0 +1,12 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-select"/>
+<view
+  class="s-select {{full ? 's-select-full' : ''}} {{error ? 's-select-error' : ''}} {{readonly ? 's-select-readonly' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}"
+  hover-class="{{readonly ? '' : 's-select-hover'}}"
+  hover-stay-time="60"
+>
+  <view class="s-select-body">
+    <text wx:if="{{value}}" class="s-select-value">{{value}}</text>
+    <text wx:else class="s-select-placeholder">{{placeholder}}</text>
+  </view>
+  <text wx:if="{{arrow}}" class="s-select-caret">▾</text>
+</view>

@@ -1,0 +1,13 @@
+{
+  "navigationBarTitleText": "通知中心",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "s-button": "/components/s-button/index",
+    "s-card": "/components/s-card/index",
+    "s-empty": "/components/s-empty/index",
+    "s-loading": "/components/s-loading/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

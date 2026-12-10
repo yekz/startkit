@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "登录",
+  "usingComponents": {
+    "s-button": "/components/s-button/index",
+    "s-form-item": "/components/s-form-item/index",
+    "s-input": "/components/s-input/index",
+    "s-loading": "/components/s-loading/index",
+    "s-tag": "/components/s-tag/index",
+    "s-toast": "/components/s-toast/index"
+  }
+}

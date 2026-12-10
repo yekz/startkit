@@ -1,0 +1,16 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-timeline-item"/>
+<view class="timeline-item item-{{state}} {{type ? 'tl-' + type : ''}}" bindtap="onTap">
+  <!-- 左列：时刻（主视觉，状态色） -->
+  <view class="timeline-rail">
+    <text class="timeline-time">{{timeText}}</text>
+  </view>
+  <!-- 中列：状态节点 + 贯穿竖线（末项不画线） -->
+  <view class="timeline-axis">
+    <view class="timeline-node">
+      <text wx:if="{{nodeDone}}" class="timeline-node-done">✓</text>
+    </view>
+    <view wx:if="{{!last}}" class="timeline-line"></view>
+  </view>
+  <!-- 右列卡片壳：内容走 slot（页面作用域，样式留 app.wxss 全局 .tl-*） -->
+  <view class="timeline-card"><slot /></view>
+</view>

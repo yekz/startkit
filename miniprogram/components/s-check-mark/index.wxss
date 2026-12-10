@@ -1,0 +1,22 @@
+:host {
+  position: relative;
+  display: inline;
+}
+
+/* s-check-mark： 勾选标记
+   勾形用 s-icon 绘制（Material check SVG替换字体 ✓ 字形）；
+   本类只负责品牌实底圆（--brand-strong 为白字 ≥4.5:1 的实底色档，随 20+ 主题） */
+.s-check-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 44rpx; /* 22px × 2 */
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--brand-strong);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

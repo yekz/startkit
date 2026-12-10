@@ -1,0 +1,103 @@
+/* 宿主即布局盒：条目占满一行（列表容器 .timeline/.timeline-view 留页面侧 app.wxss） */
+:host {
+  display: block;
+}
+
+/* —— 骨架（自 app.wxss 半组件化族收口，视觉逐字等值）—— */
+.timeline-item {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+
+/* 左列：时刻（收窄节点让位右列卡片：rail 84、字号 md、右距 xs，固定列总宽 136rpx） */
+.timeline-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  width: 84rpx;
+  padding-top: var(--sp-xs);
+  margin-right: var(--sp-xs);
+}
+.timeline-time {
+  font-size: var(--font-md);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+/* 三态时刻色：当前=品牌红 / 逾期=驳回红 / 完成=完成绿（类名契约 item-current/item-overdue/item-done） */
+.timeline-item.item-current .timeline-time { color: var(--brand-strong); }
+.timeline-item.item-overdue .timeline-time { color: var(--rejected-fg); }
+.timeline-item.item-done .timeline-time { color: var(--done-fg); }
+
+/* 中列：状态节点 + 贯穿竖线 */
+.timeline-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 36rpx;
+  margin-right: var(--sp-xs);
+}
+.timeline-node {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  margin-top: var(--sp-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  /* 节点三态：current（品牌红实心）/ overdue（驳回语义）/ done（完成语义） */
+  background: var(--brand-strong);
+  border: 2rpx solid var(--brand-strong);
+}
+.timeline-item.item-overdue .timeline-node {
+  background: var(--rejected-bg);
+  border: 2rpx solid var(--rejected-line);
+}
+.timeline-item.item-done .timeline-node {
+  background: var(--done-bg);
+  border: 2rpx solid var(--done-line);
+}
+.timeline-node-done {
+  font-size: var(--font-2xs);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--done-fg);
+}
+/* 贯穿竖线（除末项外，项与项之间连载） */
+.timeline-line {
+  width: 4rpx;
+  flex: 1;
+  min-height: 24rpx;
+  margin: 4rpx 0;
+  background-color: var(--chrome-weak);
+  border-radius: var(--radius-pill);
+}
+
+/* 右列任务卡壳（轻量自绘卡：白底 + 极淡描边 + 圆角） */
+.timeline-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-sm2) var(--sp-md);
+  margin-bottom: var(--sp-sm);
+  box-shadow: var(--shadow-1);
+}
+.timeline-card:active { background: var(--soft); }
+
+/* 卡内负责人行收紧（slot 内容属页面作用域，经变量桥下发：s-assignee-line 组件消费 --tl-assignee-mt） */
+.timeline-card { --tl-assignee-mt: 0; }
+
+/* 原「售后卡整卡强化」（.timeline-item.tl-aftersale 暗卡变体）
+   随售后域删除一并注销——tl-aftersale 宿主页面（pages/aftersale/**）已删，存活 wxml 无引用。
+   历史样式见 git；--tl-kicker-aftersale-* 变量桥消费面（app.wxss .tl-kicker.aftersale）同批注销。 */

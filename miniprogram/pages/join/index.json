@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "加入店铺",
+  "usingComponents": {
+    "s-button": "/components/s-button/index",
+    "s-card": "/components/s-card/index",
+    "s-input": "/components/s-input/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

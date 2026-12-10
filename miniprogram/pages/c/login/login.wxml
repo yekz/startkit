@@ -1,0 +1,19 @@
+<s-watermark />
+<view class="c-login {{themeClass}}">
+  <s-navbar show-back="{{false}}" edge="{{false}}" fixed="{{false}}" />
+
+  <view class="c-hero">
+    <image class="c-logo" src="/assets/logo.png" mode="aspectFit" />
+    <view class="c-greeting">欢迎使用</view>
+    <view class="text-secondary c-sub">C 端用户入口</view>
+  </view>
+
+  <s-card wx:if="{{failed}}" class="c-fail">
+    <view class="text-secondary">{{failMsg}}</view>
+  </s-card>
+
+  <s-button type="primary" block text="微信一键登录" loading="{{loading}}" bind:tap="onLogin" />
+
+  <!-- 底栏形态待老板裁定（§十.2）：本阶段不走 tabBar，导航用页面内入口 -->
+</view>
+<s-toast id="s-toast" />

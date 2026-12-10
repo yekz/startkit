@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "s-loading": "/components/s-loading/index",
+    "s-toast": "/components/s-toast/index"
+  }
+}

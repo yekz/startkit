@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-form-item": "../s-form-item/index",
+    "s-input": "../s-input/index",
+    "s-select": "../s-select/index",
+    "s-picker": "../s-picker/index"
+  }
+}

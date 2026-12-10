@@ -1,0 +1,5 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-loading"/>
+<view class="s-loading {{size === 'small' ? 's-loading--small' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-loading-spinner"></view>
+  <text wx:if="{{text}}" class="s-loading-text">{{text}}</text>
+</view>

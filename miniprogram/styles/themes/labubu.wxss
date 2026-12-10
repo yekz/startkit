@@ -1,0 +1,58 @@
+/* ===== 主题：labubu（拉布布 · 薄荷绿）=====
+   来源：泡泡玛特顶流 · 抹茶薄荷（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-labubu {
+  --ink: #2E3A33;
+  --text: #2E3A33;
+  --muted: #5A6A60;
+  --text-secondary: #5A6A60;
+  --text-muted: #637266;
+  --paper: #EFF7F1;
+  --bg-canvas: #EFF7F1;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #EAF4EE;
+  --row-bg: #EAF4EE;
+  --line: #CFE8DC;
+  --border: #CFE8DC;
+  --border-control: #97ABA1;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #35704F;
+  --brand-strong: #2C5944;
+  --brand-ink: #214536;
+  --brand-weak: rgba(53,112,79, 0.08);
+  --brand-glow: rgba(111,184,154, 0.14);
+  --brand-light: #EAF4EE;
+  --brand-night: #214536;
+  --brand-on-dark: #6FB89A;
+  --blue: #DDEEE5;
+  --lavender: #EAE8F0;
+  --mint: #D8ECD9;
+  --butter: #F5EDD8;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F6DEE3;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #2E3A33;
+  --nav-sub: #5A6A60;
+  --nav-line: #6FB89A;
+  --dot-active: #35704F;
+  --top-round: #EAF4EE;
+  --unread: #EF3340;
+  --intro-glow: rgba(111,184,154, 0.10);
+  --dark-glow: rgba(111,184,154, 0.16);
+  --progress-end: #6FB89A;
+  --td-brand-color: #35704F;
+  --shadow-2: 0 16rpx 48rpx rgba(46,106,80, 0.10), 0 0 0 0.5px rgba(207,232,220, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(46,106,80, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(46,106,80, 0.12), 0 0 0 0.5px rgba(207,232,220, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(46,106,80, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(46,106,80, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(46,58,51, 0.10);
+}

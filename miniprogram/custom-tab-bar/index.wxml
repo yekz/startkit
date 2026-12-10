@@ -1,0 +1,19 @@
+<view class="tabbar-card {{themeClass}} {{hidden ? 'tabbar-hidden' : ''}}">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tab-item {{selected === index ? 'active' : ''}}"
+    data-path="{{item.pagePath}}"
+    data-index="{{index}}"
+    bindtap="onTap"
+  >
+    <view class="tab-icon-wrap">
+      <image class="tab-icon" src="{{item.icon}}" webp mode="aspectFit" data-index="{{index}}" bind:error="onIconError" />
+      <view class="tab-badge-wrap" wx:if="{{item.count || item.dot}}">
+        <s-badge wx:if="{{item.count && !item.dot}}" count="{{item.count}}" size="sm"></s-badge>
+        <s-badge wx:elif="{{item.dot}}" dot size="sm"></s-badge>
+      </view>
+    </view>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

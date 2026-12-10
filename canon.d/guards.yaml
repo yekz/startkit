@@ -1,0 +1,276 @@
+# ===== 守卫配置单一事实源（SSOT）=====
+# 收录守卫的豁免清单、阈值与扫描配置。消费方＝tools/canon_schema.py::load_guards()，由
+# validate_canon / validate_design / check_ssot / check_ghost_tokens / coverage_ratchet 读取；
+# 守卫工具不得再各自硬编码。
+# 治理规则：
+#   - 每个 exempt／清单类别必须带 note（load_guards 结构强制，缺 note 直接抛错）；note 只写「为何豁免」。
+#   - 清单增删由 tests/test_guards_ratchet.py 的 sha256 指纹快照检测：改了必见，增加豁免须附理由。
+#   - 本文件只记当前登记；增删沿革见 git log。
+#   - 改完本文件跑：python tools/validate_canon.py && python tools/check_ssot.py
+# 本文件进 git（公开配置，非机密）；不参与 canon.yaml 的 Pydantic 强模型校验（守卫元数据非领域事实）。
+
+version: 1
+
+canon_drift:                          # validate_canon.py 漂移扫描配置
+  code_exts: [".ts", ".wxml", ".js", ".vue", ".tsx", ".jsx"]
+  code_skip_dirs: ["node_modules", "miniprogram_npm", "dist", ".build", "outputs", "archive"]
+
+  dup_warn_exclude_dirs:
+    note: "重复副本 WARN 的目录级豁免。当前为空——collect_md_files 按目录名剪枝生成目录与 archive 留档"
+    values: []
+
+  known_historical:
+    note: "历史白名单：迁移记录里合法提及的旧值（作废旧 AppID 等），不判漂移"
+    values: ["wx4e97876803a05a05"]
+
+  historical_context_words:
+    note: "行级历史/复盘语境豁免词：该行含这些词的旧值不判漂移（声称当前事实仍会被抓）"
+    values: [canon-allow, 曾, 历史, 旧, 作废, 迁移前, 撞号, 重传, 原为, 废弃, 此前, 先前,
+             previous, deprecated, legacy, 已上传, upload]
+
+  design_ver_exclude_dirs:
+    note: "设计版本「现行声明」扫描豁免：历史探索稿里「现行 V2.1」指的是当时基准，非当前声明"
+    values: ["docs/方案/品牌色探索"]
+
+  facts:                              # build_facts 表驱动：canon 里有什么值，守卫就扫什么
+    # ⚠️ path 必须指向 canon 现存字段——真值源删除后仍登记 = validate_canon 直接 KeyError
+    - name: AppID
+      pattern: "wx[a-f0-9]{16}"
+      path: project.appId
+      dup_warn: true                  # 唯一标识类：文档直写而无 canon.yaml 指针 → 重复副本 WARN
+    - name: 体验版号
+      # 泛 semver 三段式＋数字/点边界锚定：边界防 IP 这类长数字串里的片段被切成版本号误判
+      pattern: "(?<![\\d.])\\d+\\.\\d+\\.\\d+(?![\\d.])"
+      path: deploy.currentExperienceVersion
+      version_fact: true              # 单调版本号：旧值仅当被当前/现行/最新等声明词括定才判漂移
+    - name: owner openid
+      pattern: "o_[A-Z_]+|o_[a-zA-Z0-9]{10,}"
+      path: env.ownerOpenids          # 集合判定：出现值必须 ∈ canon.env.ownerOpenids 的 values
+      collection: true
+
+rendering:                            # 渲染层边界守卫（scripts/check-wxml-render.js，L4 补闸）
+  simulate_fail_exempt:
+    note: "simulate（Node require）渲染失败的页面登记为「已知边界」（非生产 bug），靠 L4 真机抽检清单人工点验；未登记即 FAIL，ratchet 只进不退。当前为空＝无存活边界豁免"
+    values: []
+
+drive_exempt_pages:                   # 前端 handler 驱动率分母豁免（tools/gen_handler_drive.py 消费）
+  note: "驱动率分母豁免页：组件演示页/非业务功能页无业务价值，混入分母会系统性压低驱动率指标；仍计入 L1 boot／渲染守卫的真实覆盖。新增须附理由"
+  values: ["pages/demo/index"]
+
+coverage:                             # 覆盖率 ratchet 闸（tools/coverage_ratchet.py，第 4 层守卫）
+  ratchet:
+    # 四层欠账均已清零，五项上限硬零；新增未覆盖或未驱动即判红。
+    note: "覆盖欠账上限（只减不增）：五层欠账现值均为 0，上限硬零。加功能必须同步补测，新增未覆盖即红。expires 到期 fail-closed，强制重新审视下界"
+    expires: "2027-12-31"
+    max_l1_unbooted_pages: 0
+    max_l2_backend_uncovered: 0
+    max_l2_frontend_uncovered: 0
+    max_l3_uncovered_flows: 0
+    max_undriven_handlers: 0
+
+node_ratchet:                         # ARCH-19：node 侧 action 覆盖 ratchet（tests/test_action_routes_guard.py）
+  baseline:
+    note: "已注册但零覆盖的 action 基线（只减不增）：未覆盖 action 必须登记，补测后移除。覆盖口径＝tests/miniprogram/*.test.js 的 call ∪ server/tests/**/*.spec.ts 真 dispatch（后台专属 action 结构上不可能被小程序 call）。确需新增豁免须显式附理由并同步指纹快照"
+    values: []
+
+expected_unregistered_actions:        # ARCH-16 / ARCH-01：「本就应当未注册」的 action
+  # 单一事实源，三处消费方统一读取：test_action_routes_guard.py（静默 404 风险）、
+  # gen_action_index.py（文档标注）、test_structural_governance.py（ARCH-01 手改残留）。
+  # 防开洞硬断：条目须「调用点后 15 行内存在 404 断言」且「确实未被注册」，否则红。
+  actions:
+    note: "刻意未注册的 action 清单：admin.login 的直登入口已移除（SEC-1 安全收敛），测试直打新后端断言 dispatch 404。新增条目须写明安全/业务理由并同步指纹快照"
+    values: ["admin.login"]
+
+no_team_fence_actions:                # 店围栏豁免动作台账（tests/test_no_team_fence_actions.py）
+  # 防开洞硬断：① 每条须存在于 ACTION_META（防僵尸豁免）；② 台账动作 auth 禁含
+  # team/owner/owned/perm（回归＝全店模式 400「缺少店铺 ID」复发）；③ 反向完备——ACTION_META
+  # 里 auth 含 anyteamperm 的动作必须全在台账内。
+  actions:
+    note: "不吃店围栏步（不要求 data.team_id）的动作台账；全局资源的他租户隔离由服务层归属闸兜底。当前清零，后续新增须同步指纹快照并写明租户隔离兜底落点"
+    values: []
+
+write_action_perms:                   # 写类 action 无 RBAC 权限点豁免台账（tests/test_write_action_perms_guard.py）
+  # 判据＝registry.ts 的 ACTION_META 中「名字末段属写类动词且无 perms」全集，按 note 的 6 个
+  # 兜底通道分组定性；要收紧须改 auth 步或补 perms，不是从台账删条目。
+  # 防开洞硬断：A 台账自洽（在册／仍无 perms／仍属写类）；B 反向完备（现查全集 ⊆ 台账）；
+  # C 权限步闭合（挂权限步却没 perms＝运行时 500）；D 解析下限（防正则腐化集体空转）。
+  # 棘轮＝只降不升：补了 perms 或改名出写类面，条目须删。
+  actions:
+    note: "写类 action（名字末段命中写类动词）未注册 RBAC 权限点的豁免台账，按兜底通道分 6 组：①公开入口（auth 空，值序 1-7）②owner 专属配置面（handler/service 内 assertAnyTeamOwner/isAnyTeamOwner，8-22）③本人面（行级 actor.id 归属闸，23-28；invitation.accept 例外为「码行归属＋同租户＋状态机」——actee 是持码人，闸在 InvitationService.acceptInvitation）④店围栏业务流（team/owner/owned/primary ＋服务层角色闸，29-40）⑤服务层角色闸（auth 仅 user，闸全在 service，41-50）⑥已废弃端点（410，当前无条目）。新增须写明兜底闸落点并同步指纹快照；补了 perms 或改名出写类面须下压本台账"
+    values: [admin.loginQr, auth.inviteLogin, auth.login, client.error.report,
+             admin.selectTenant, admin.switchTenant, auth.cLogin,
+             admin.exportAll, audit.export, form_mount.delete, form_mount.save, form_schema.del,
+             form_schema.disable, form_schema.publish, form_schema.revertDraft, form_schema.save,
+             notify_channel.del, notify_channel.save, notify_channel.testSend, notify_channel.toggle,
+             notify_point.save, team.updatePerfReview,
+             admin.logout, ai.ask, auth.setTheme, notification.read,
+             notification.wechat_subscription.report, user.prefs.set,
+             invitation.accept,
+             form_mount.resolve, form_submission.resolveForRef, form_submission.submit,
+             task.assignee.add, task.assignee.remove, task.comment.add, task.complete, task.create,
+             task.delete, task.restart, task.submit, task.update,
+             approval_flow.create_custom, approval_flow.reset_to_global, approval_flow.rollback,
+             approval_flow.update, task.list.create, task.list.customField.upsert, task.list.delete,
+             task.list.update, task.template.disable, task.template.upsert]
+
+fixture_literal_allow:                # ARCH-08：tests/miniprogram/ 裸 fixture 字面量守卫的文件级白名单
+  files:
+    note: "tests/miniprogram/ 整文件豁免（须附理由）：仅用于业务字符串密集、逐行 fixture-allow 不可维护的文件；优先行内豁免（// fixture-allow: <值>）。当前为空"
+    values: []
+
+design:                               # validate_design.py 设计契约反查配置
+  page_title_suffixes: ["title", "head", "header"]
+  page_title_exempt:
+    note: "⑦ 页面 wxss 已登记的非卡片容器标题类（弹层/页面 intro/表格头/行级标签）；卡片容器标题须走组件 title 或全局 .section-title"
+    values: [qa-title, ask-title, ask-hint-title, theme-group-title, issue-title, list-group-head,
+             cd-item-head, ask-head, demo-category-title, demo-section-title, demo-subsection-title,
+             demo-section-head, fd-head, deny-title]
+
+  card_container_rules:               # ⑪ 页面自造卡片容器判据参数
+    # 判据：同块命中「容器底色」＋「圆角 ≥ min_radius_rpx 或 内距首值 ≥ min_padding_rpx」
+    # → 疑似卡片容器，再过 card_container_exempt / card_container_legacy 两清单。
+    # 排除：display 为 inline-* 的行内控件、类名命中 widget_suffixes 的控件/弹层类、s-* 组件类。
+    note: "⑪ 页面自造卡片容器判据参数（阈值单位 rpx；与 _base.wxss 的 --radius-sm/--sp-md 同档）"
+    widget_suffixes: [chip, tag, badge, btn, button, pill, dot, input, textarea, fab, option,
+                      picker, bar, panel, modal, sheet, mask, avatar, indicator, mark]
+    pill_radius: ["--radius-pill", "999rpx", "50%"]
+    min_radius_rpx: 24                # --radius-sm：≥ 此值视为卡片圆角（--radius-xs 多为小控件）
+    min_padding_rpx: 24               # --sp-md：≥ 此值视为卡级内距（与圆角分支取「或」）
+    container_bg_prefix: ["--bg-", "--soft", "--press"]   # 容器底色（派生自 _base 语义 token 族）
+    container_bg_suffix: ["-weak", "-bg"]                 # 弱底/状态底（--brand-weak / --rejected-bg …）
+
+  card_container_legacy:
+    note: "⑪ 存量自造卡片容器（确属内容卡，待迁 s-card）——只减不增：整改一条删一条，新增一律 FAIL。变动须同步指纹快照并说明理由。登记口径：文件相对路径 :: 类名 :: 理由"
+    values: []
+
+  card_container_exempt:
+    note: "⑪ 非卡片豁免（形态命中判据但语义不是内容卡，永久豁免）——每条须写清「为什么不是卡」；实为内容卡应移入 card_container_legacy。登记口径：文件相对路径 :: 类名 :: 理由"
+    values:
+      - "miniprogram/pages/demo/index.wxss::demo-card::demo 展示页：刻意复刻各种形态做 token/组件演示，非业务内容卡"
+      - "miniprogram/pages/demo/index.wxss::demo-category::demo 展示页分类块：形态演示件，非内容卡"
+      - "miniprogram/pages/demo/index.wxss::demo-token-card::demo 展示页 token 演示卡：形态演示件，非内容卡"
+      - "miniprogram/pages/mine/mine.wxss::theme-card::主题磁贴：网格选择器项（需选中态），s-card 无选中能力"
+      - "miniprogram/pages/task-detail/index.wxss::tk-status::任务状态条：单行信息条（含逾期/待我完成等多态底色），非内容卡"
+      - "miniprogram/pages/task/index/index.wxss::member-line::成员行：chip 换行容器（min-height 48rpx 的行结构）"
+      - "miniprogram/pages/workbench/workbench.wxss::tl-appr-item::时间线条目：12/16rpx 小尺寸条目，行结构非内容卡"
+      - "miniprogram/pages/workbench/workbench.wxss::verify-item::待核验区块条目：小尺寸行，宿主已是 s-card，条目本身是行结构非内容卡"
+      - "miniprogram/pages/task-detail/index.wxss::issues::驳回问题警示块：--danger-weak 状态弱底，s-card 无状态底色能力（非通用内容卡）"
+
+  # ⑫ 页面层 WXML 组件对齐（消费方 check_page_wxml_alignment）：裸 <input>、原生 <picker> selector、
+  # 全局 .card 类名、自造 *empty* 类名四类绕过命中；input/picker=硬零，card/empty=存量只减不增，
+  # 条目空转即 FAIL。picker 的 date/time/multiSelector 属明文例外（s-picker 仅单列），登记 allowed_raw。
+  wxml_input_exempt:
+    note: "⑫ 裸 <input> 豁免表（页面 wxml 层）＝硬零守卫；新增须 owner 批准并写明为何 s-input 不满足（先例判据＝平台强制 open-type，见 wxml_allowed_raw）"
+    values: []
+  wxml_picker_legacy:
+    note: "⑫ 原生 <picker> selector 存量挂账＝硬零守卫，新增 selector 一律 FAIL 且不可豁免；date/time/multiSelector 维持原生，明文登记 wxml_allowed_raw。token = mode 属性值；无 mode 属性 = selector"
+    values: []
+  wxml_card_legacy:
+    note: "⑫ 页面 wxml 全局 .card 存量挂账＝硬零守卫，新增一律 FAIL 且不可豁免；卡片唯一入口 = s-card（app.json 全局注册）"
+    values: []
+  wxml_empty_legacy:
+    note: "⑫ 页面自造空态类名存量挂账，只减不增：token 从该文件消失即删行，新增 empty 类名一律 FAIL；空态唯一入口 = <s-empty>。登记口径：文件 :: 类名 :: 理由"
+    values: []
+  wxml_control_shell_exempt:
+    note: "⑫-e 手写控件壳豁免表（页面 wxml 层）＝硬零守卫：控件唯一口径为可编辑 <s-input>、选择触发器 <s-select>（只读回显 <s-input disabled>）；新增须 owner 批准并写明为何组件不满足。控件几何单源 = styles/themes/_base.wxss 的 --ctl-* 段"
+    values: []
+  wxml_allowed_raw:
+    note: "⑫ 配套例外台账：已确认合规的既有原生结构（⑫ 不扫，登记理由防下轮审计重复报）。picker-mode 条目（date/time/multiSelector）具豁免力、不设只减不增；selector 永不可豁免"
+    values:
+      - "miniprogram/pages/mine/mine.wxml::button-open-type::微信平台强制 open-type=chooseAvatar，s-button 暂不支持透传"
+      - "miniprogram/pages/task/index/index.wxml::date::截止时间日期滚轮：s-picker 仅单列无 date 模式"
+      - "miniprogram/pages/task/index/index.wxml::time::截止时间时间滚轮：s-picker 仅单列无 time 模式"
+  page_primitive_legacy:
+    note: "⑨ 页面 wxss 整体重定义全局原语的存量挂账（受保护集由 app.wxss 的 PRIMITIVE-GROUP 锚点段派生）。登记口径：文件 :: 选择器 :: 理由。只减不增，条目空转即 FAIL。当前清零，新增违例不得再入此表"
+    values: []
+  toast_direct_exempt:
+    note: "⑬ 允许直调 wx.showToast 的文件白名单＝封装层自身回退路径；页面/组件一律走 utils/toast。整改完成即删行并同步指纹快照"
+    values:
+      - "miniprogram/utils/toast.ts::Toast 唯一入口封装层：取不到页面 s-toast 实例时回退原生，全仓唯一合法直调点"
+  clipboard_direct_exempt:
+    note: "⑭ 允许直调 wx.setClipboardData 的文件白名单＝封装层自身实现（压制微信原生「内容已复制」toast 后发主题气泡，防双弹）；页面/组件一律走 utils/clipboard。整改完成即删行并同步指纹快照"
+    values:
+      - "miniprogram/utils/clipboard.ts::剪贴板唯一入口封装层：压制原生 toast 后发主题气泡，全仓唯一合法直调点"
+  debt_value_ratchet:
+    note: "⑮ 页面层 token 裸值基线（metric::基线，消费方 tools/check_design_debt.py）：裸 hex / 裸 rgba / 裸字号 / 裸间距须落 var(--*)。只进不退——real > decl 即 FAIL，real < decl 同样 FAIL（强制同步下压基线）；下压须同批改数字与指纹快照"
+    values: ["hex::0", "rgba::0", "font_size::0", "spacing::0"]
+  debt_near_color_ledger:
+    note: "⑮ 近亲色（#e5484d / #e53935 / #e34d59，--danger 的近亲）**硬零**：任何页面命中一律 FAIL、不可豁免；本表禁再登记行"
+    values: []
+  theme_literal_ledger:
+    note: "⑱ 主题色字面量挂账（消费方 check_design_debt.check_theme_literal_leak，补 ⑮ 的计数盲区）：跨主题可变 token 的 RGB 三通道裸字面量反查（忽略 alpha），扫描 components/** + pages/** + custom-tab-bar/，豁免 demo 页。键 = 文件::归一化色值::条数::理由（不写行号，防行号漂移假红）；实测 > 挂账 FAIL，条目空转 FAIL"
+    values: []
+
+  theme_literal_exempt:
+    note: "⑱ 永久误报豁免（消费方 check_design_debt.check_theme_literal_leak）：形态命中 RGB 反查判据但语义与本规则无关（白字压实底、恒暗浮层、调试恒红等），不可迁 token 的存量误报。行格式同 theme_literal_ledger＝文件::归一化色值::条数::理由；ledger 与 exempt 两表相加为允许量，新增命中一律 FAIL，条目空转 FAIL。与 ledger 分账，ledger 清零后判据仍有效"
+    values:
+      - "miniprogram/components/form-submission-view/index.wxss::rgba(0,0,0,0.04)::1::永久误报·消色值巧合：卡片极浅投影，投影方向恒暗不随主题反转（未接 --shadow-* 属另一类债，不在 ⑱ 口径）"
+      - "miniprogram/components/s-button/index.wxss::rgba(255,255,255,0.12)::1::永久误报·值巧合且无对应 token：实底按钮顶部提亮高光，与 --chrome-weak 暗档同值但语义相反——该 token 亮档为近黑 6%，改过去会在 24 个浅色主题把高光翻成暗边"
+      - "miniprogram/components/s-button/index.wxss::rgba(255,255,255,0.14)::4::永久误报·同上：四个变体的顶部提亮高光；实底 --brand-strong 各主题均偏深，白高光全主题方向正确"
+      - "miniprogram/components/s-debug-badge/index.wxss::#ef3340::1::有意为之：调试徽标恒红（组件注释明写），非主题色消费点"
+      - "miniprogram/components/s-debug-badge/index.wxss::#ffffff::1::永久误报·消色值巧合：白字压上行恒红实底，对比度需求"
+      - "miniprogram/components/s-filter/index.wxss::rgba(255,255,255,0.25)::1::永久误报·消色值巧合：白 25% 覆盖层压品牌实底，同规则 color 已用 var(--white)"
+      - "miniprogram/components/s-page-intro/index.wxss::rgba(255,255,255,0.7)::1::永久误报：选择器 .s-page-intro-black 已限定黑底变体，白字恒正确"
+      - "miniprogram/components/s-toast/index.wxss::rgba(0,0,0,0.84)::1::永久误报·消色值巧合：全局浮层恒暗底（跨平台惯例），文字已用 var(--white)"
+      - "miniprogram/components/s-upload/index.wxss::rgba(26,25,25,0.55)::1::永久误报：遮罩压用户图片，图片内容不随主题变化，恒暗遮罩合理"
+      - "miniprogram/components/s-upload/index.wxss::rgba(26,25,25,0.62)::1::永久误报·同上：删除按钮圆底压图片"
+      - "miniprogram/components/schema-form/index.wxss::rgba(0,0,0,0.6)::1::永久误报·同上：图片删除按钮圆底压图片"
+      - "miniprogram/components/schema-form/index.wxss::#ffffff::1::永久误报·消色值巧合：白字压上行 rgba(0,0,0,0.6) 恒暗底，对比度需求"
+
+route:                                # tools/ssot_route.py 精确路由配置
+  themes_dir: miniprogram/styles/themes
+  drift_exts: [".md", ".ts", ".wxml", ".js", ".vue", ".tsx", ".jsx", ".wxss"]
+  skip_frag: ["node_modules", "miniprogram_npm", "dist/"]
+
+ghost:                                # tools/check_ghost_tokens.py 幽灵 token 配置
+  skip_dirs: ["node_modules", "miniprogram_npm"]
+
+  public_api_vars:
+    note: "有意由消费方注入、全仓无默认声明的 CSS 自定义属性（形态同幽灵 token，语义是组件 API 契约，只能显式登记）。新增须附理由——其实该有默认值的应进主题文件，防在此夹带真幽灵"
+    values: [--nav-cap-h, --action-group-mt, --tl-name-color, --tl-assignee-mt, --s-user-name-color,
+             --btn-min-h, --btn-pad-x, --btn-font-size,
+             --dialog-w, --dialog-pad-y, --dialog-pad-x, --dialog-title-font, --dialog-body-font,
+             --toast-bottom, --toast-pad-y, --toast-pad-x, --toast-font-size]
+
+  forbidden_vars:
+    note: "WXSS 禁止消费的废弃别名 token：var() 在声明处（page 元素）解析，主题覆盖不可达，恒为基层浅色值。消费点一律直用对应角色语义 token"
+    values: ["--bg-page", "--bg-card", "--bg-input"]
+
+completeness:                         # tools/check_ssot_completeness.py 形态库（C1 易变事实形态）
+  # 结构规则（tests/test_ssot_completeness.py C-A2 机器强制）：covered_by 非空＝已有守门人，
+  # 不得自带 pattern（两份形态正则必漂移）；covered_by 为空＝待收归，必须自带 pattern。
+  forms:
+    - {name: version, note: "版本号形态（三段式 semver）——守门人 = canon_drift.facts「体验版号」", covered_by: 体验版号}
+    - {name: app_id, note: "微信 AppID 形态（wx+16hex）——守门人 = canon_drift.facts「AppID」", covered_by: AppID}
+    - {name: model, note: "AI 模型名形态（qwen-*）——canon ai.vlModel/turboModel 已登记，代码经 process.env.QWEN_* 兜底", covered_by: "AI 模型名（canon ai.vlModel/turboModel）"}
+    - {name: ai_host, note: "AI host 形态（dashscope.aliyuncs.com）——canon ai.host 已登记，代码经 process.env.QWEN_HOST 兜底", covered_by: "AI host（canon ai.host）"}
+    - {name: threshold, note: "阈值数字弱信号（临期/预警/超时 N 天）——data.business 已登记，文档叙事命中为预期，不视为未收归", covered_by: "临期/备份阈值（canon data.business expiryAlertDays/expiryBuckets）"}
+
+doc_guards:                           # 文档面守卫登记表（消费方 scripts/git-hooks/run_doc_guards.py）
+  paths:
+    note: "「只改文档就能破」的 pytest 守卫清单：md-only 改动必须整份跑一遍，否则这些守卫在纯文档提交场景零约束。只读代码/canon 的守卫不入表。新增文档面守卫须同步登记，由 tests/test_structural_governance.py 的 丙①② 段做下限钉与自证。"
+    values: ["tests/test_architecture.py::test_no_bulk_add_ratchet",
+             "tests/test_cron_task_doc_sync.py", "tests/test_us_list_fresh.py",
+             "tests/test_rbac_matrix_fresh.py", "tests/test_generator_path_truth.py",
+             "tests/test_gen_api_docs.py::test_d_committed_products_are_fresh",
+             "tests/test_structural_governance.py::test_g2_generated_field_doc_is_fresh",
+             "tests/test_structural_governance.py::test_g2_no_handwritten_field_tables_in_doc",
+             "tests/test_structural_governance.py::test_g2_doc_prose_fields_subset_of_registry",
+             "tests/test_structural_governance.py::test_g2_catches_stale_generated_doc",
+             "tests/test_structural_governance.py::test_arch01_action_index_doc_is_fresh",
+             "tests/test_structural_governance.py::test_arch01_catches_stale_action_index_doc"]
+
+slot_projection_legacy:               # G-SLOT-PROJ 默认槽结构性投影弱闸（tests/test_slot_projection_gate.py）
+  # 背景：渲染基座（miniprogram-simulate + j-component + miniprogram-exparser + jsdom）在四因子
+  # 同时成立时首插即抛 NotFoundError：① 接收方默认 slot 前有条件兄弟；② 投影内容根节点是结构性
+  # 节点（wx:if/elif/else/for，只认形状不认真假）；③ 三层组件链且 owner 被另一组件渲染（页面直挂
+  # 免疫）；④ 首帧后还有经绑定链抵达接收方的属性更新（运行期因子，静态不可判）。
+  # 判据与守卫文件模块头注逐字同源，改判据须两处同改；口径＝现查 ①∧② 站点的 (宿主模板 → 接收方)。
+  # 宿主范围只取组件模板（页面宿主按因子 ③ 结构性免疫）。
+  # 防开洞硬断：A 真仓新增直投即红；B 防空壳（认不出已知 ① 组件即红）；C 条目空转即红；
+  # D 模板不闭合 fail-closed；E 篡改自证（tmp 最小树：破损形状必红、四种合规形状必绿）。
+  # 后来人豁免口径＝不往本表塞条目：新增投影给内容包一层无条件 wrapper（先例＝s-picker 的
+  # <view class="sheet-content">）；确需长期挂账须 owner 批准并同步指纹快照。
+  pairs:
+    note: "①∧② 现查站点台账（渲染基座 slot 缺陷形状的存量豁免）——只减不增，整改一条删一条，空转即 FAIL。登记口径：宿主模板相对路径 :: 接收方组件名 :: 理由（行号不写进本表，现查跑该档看输出）"
+    values: []

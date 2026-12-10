@@ -1,0 +1,1960 @@
+admin_login_qrs:
+  team_scoped: false
+  backup: false
+  business_export: false
+  indexes:
+  - columns: [code]
+    unique: true
+    name: uk_alq_code
+  # U-P1-20：code 加唯一索引。checkLoginQr 用 `.where('code', code).first()`
+  #   取行，无唯一约束时同码多行会取到任意一行 → 扫码确认落到错误设备（表现为 other_device
+  #   或登录态错配），且故障难以复现。码空间 = 32 字符表^8 位 ≈ 1.1e12，实测碰撞可忽略，
+  #   故唯一索引不会给 loginQr 引入新的插入失败面。
+  fields:
+  - name: code
+    nullable: false
+    type: string
+    desc: 登录码，大写
+  - name: status
+    type: string
+    enum: admin_login_qr_status
+    nullable: false
+  - name: user_id
+    type: integer
+    nullable: true
+    desc: 可空（登录码未消费时无用户）
+  - name: expires_at
+    nullable: true
+    type: datetime
+  - name: device_id
+    type: string
+    nullable: false
+    desc: 设备标识
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: 创建时间
+  - name: consumed_at
+    type: datetime
+    nullable: true
+    desc: 扫码消费时间
+admin_sessions:
+  team_scoped: false
+  backup: false
+  business_export: false
+  # Tier 0 唯一约束：token_hash 全局唯一登录凭据
+  indexes:
+  - columns: [token_hash]
+    unique: true
+    name: uk_token_hash
+  fields:
+  - name: user_id
+    type: integer
+    nullable: false
+  - name: token_hash
+    type: string?
+    nullable: false
+    desc: sha256 存储（071 迁移净效果；登录必有）
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: expires_at
+    nullable: true
+    type: datetime
+    desc: 7 天有效
+  - name: source
+    type: string
+    nullable: false
+    default: normal
+    desc: 登录来源（normal=正常登录 / invite=邀请口令快速登录）；改 invite_code 时自动 sweep invite token 强制下线
+ai_conversations:
+  team_scoped: true
+  backup: true
+  business_export: true
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: genId('ai')
+  - name: team_id
+    type: integer
+    nullable: true
+    desc: 可空：NULL 表示全局 AI 对话模式（不绑定店铺）
+  - name: user_id
+    type: integer
+    desc: 归属用户 user_id
+    nullable: false
+  - name: title
+    nullable: false
+    type: string
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: ISO 8601 +08:00
+  - name: updated_at
+    nullable: false
+    type: datetime
+ai_messages:
+  team_scoped: false
+  backup: true
+  business_export: true
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+  - name: conversation_id
+    nullable: true
+    type: integer
+  - name: team_id
+    type: integer
+    nullable: true
+    desc: null = 全局归并会话
+  - name: user_id
+    type: integer
+    nullable: true
+    desc: 发言用户 user_id
+  - name: role
+    nullable: false
+    type: string
+    enum: ai_message_role
+  - name: content
+    nullable: true
+    type: string
+  - name: entities
+    nullable: true
+    type: object[]
+    desc: array?
+  - name: created_at
+    nullable: false
+    type: datetime
+audit_logs:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # 普通索引（迁移合并回 100；102_drop_audit_logs_fk 语义：不建 FK 但
+  # 保留索引保证按 team/user 过滤审计日志的查询性能）
+  indexes:
+  - columns: [team_id]
+    name: audit_logs_store_id_index
+  - columns: [user_id]
+    name: audit_logs_user_id_index
+  fields:
+  - name: team_id
+    nullable: true
+    type: integer
+  - name: user_id
+    nullable: true
+    type: integer
+  - name: on_behalf_of
+    nullable: true
+    type: integer
+    desc: 模拟登录态的真实发起人 id（非模拟态为 null；审计追溯「谁以谁的名义操作」B5）
+  - name: action
+    nullable: false
+    type: string
+    desc: item.create/item.update/review.approve/…
+  - name: target_type
+    nullable: true
+    type: string
+  - name: target_id
+    nullable: true
+    type: integer
+  - name: before
+    nullable: true
+    type: object
+  - name: after
+    nullable: true
+    type: object
+  - name: created_at
+    nullable: false
+    type: datetime
+backup_logs:
+  team_scoped: false
+  backup: false
+  business_export: false
+  fields:
+  - name: type
+    type: string
+    enum: backup_type
+    nullable: false
+  - name: file
+    nullable: false
+    type: string
+    desc: 备份文件路径
+  - name: size
+    nullable: false
+    type: bigint
+    desc: 备份文件大小（字节；默认 0）
+  - name: doc_count
+    nullable: false
+    type: integer
+    desc: 备份文件总数（默认 0；L2 单文件备份）
+  - name: checksum
+    nullable: true
+    type: string
+    desc: MD5（失败/跳过时可空）
+  - name: status
+    type: string
+    enum: backup_status
+    nullable: false
+  - name: file_id
+    type: string?
+    desc: L2 单文件备份的 fileID（云存储）；L2-files 用 file_ids
+    nullable: true
+  - name: file_ids
+    nullable: true
+    type: array
+    desc: L2-files 备份保存的文件 ID 列表（旧 cron retain 清理过期文件用）
+  - name: error
+    type: string?
+    desc: 备份失败原因（status=failed/missing 时）
+    nullable: true
+  - name: count
+    type: integer?
+    desc: 成功备份文件数（默认 0）
+    nullable: false
+  - name: total
+    type: integer?
+    desc: 应备份总数（默认 0）
+    nullable: false
+  - name: missing
+    type: integer?
+    desc: 缺失/失败文件数（默认 0）
+    nullable: false
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: 创建时间
+error_log:
+  team_scoped: true
+  backup: true
+  business_export: false
+  # PD-09-A：后台错误日志列表默认
+  # 「ORDER BY created_at DESC ＋ 分页」，可选 date_from／date_to 也落在 created_at
+  # （`controllers/admin-config.ts` 的 errorLogList）；本表除 PK 与两枚 FK 自带索引外没有任何二级索引
+  # ⇒ 每次打开列表全表扫 ＋ filesort。该读侧无 team_id 谓词，
+  # 故 (team_id, created_at) 组合无消费方、本批不建（宁缺毋滥：索引是要付写成本的）。
+  indexes:
+  - columns: [created_at]
+    name: idx_elog_created_at
+  fields:
+  - name: team_id
+    nullable: true
+    type: integer
+  - name: openid
+    nullable: true
+    type: string
+  - name: action
+    nullable: false
+    type: string
+  - name: req_id
+    nullable: true
+    type: integer
+  - name: message
+    nullable: true
+    type: string
+    db_type: longtext
+    desc: 错误摘要（ClientController MAX_MESSAGE=500，服务端 5xx 报文亦入库，longtext 避免溢出）
+  - name: stack
+    nullable: true
+    type: string
+    db_type: longtext
+    desc: 调用栈（ClientController MAX_STACK=2000，真实 MP 调用栈常 >255 字符，longtext 避免溢出）
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: source
+    type: string
+    nullable: true
+    enum: error_log_source
+  - name: client_source
+    type: string
+    nullable: true
+  - name: kind
+    type: string
+    nullable: false
+    enum: error_log_kind
+  - name: client_type
+    type: string
+    nullable: true
+  - name: page
+    type: string
+    nullable: true
+  - name: user_id
+    type: integer
+    nullable: true
+global_config:
+  team_scoped: false
+  backup: true
+  business_export: true
+  # Tier 0 唯一约束：key 业务键全局唯一
+  indexes:
+  - columns: [key]
+    unique: true
+    name: uk_config_key
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: string，固定键
+  - name: value
+    nullable: true
+    type: object
+    desc: any
+  - name: updated_by
+    type: integer?
+    nullable: true
+  - name: updated_at
+    nullable: false
+    type: datetime
+  - name: key
+    type: string
+    nullable: false
+    desc: 业务键（唯一索引）
+impersonation_sessions:
+  team_scoped: true
+  backup: false
+  business_export: false
+  # Tier 0 唯一约束：token 会话令牌全局唯一
+  indexes:
+  - columns: [token]
+    unique: true
+    name: uk_imp_token
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: =token（genId('imp')）
+  - name: team_id
+    type: integer
+    nullable: false
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: expires_at
+    nullable: true
+    type: datetime
+    desc: 12h
+  - name: token
+    type: string
+    nullable: false
+    desc: 会话令牌（唯一索引）
+  - name: impersonator_id
+    type: integer
+    nullable: true
+  - name: user_id
+    type: integer
+    nullable: true
+  - name: revoked
+    type: boolean
+    nullable: false
+    desc: 软删标记
+invitations:
+  team_scoped: true
+  backup: false
+  business_export: false
+  indexes:
+  - columns: [code]
+    unique: true
+    name: uk_invitations_code
+  - columns: [team_id, status]
+    unique: false
+    name: idx_invitations_team_status
+  fields:
+  - name: team_id
+    type: integer
+    desc: 目标租户
+  - name: code
+    type: string
+    desc: 邀请口令（入伙前的一次性凭据）
+  - name: role_id
+    type: integer
+    desc: 入伙后授予的角色（指向 roles.id）
+  - name: nickname_hint
+    type: string
+    nullable: true
+    desc: 邀请时填的提示名（被邀请人尚未设置昵称时的占位）
+  - name: status
+    type: string
+    enum: invitation_status
+    desc: 邀请状态（pending/accepted/expired/revoked）
+  - name: invited_by
+    type: integer
+    nullable: true
+    desc: 邀请人（members.id）
+  - name: expires_at
+    type: datetime
+    nullable: true
+    desc: 过期时间
+  - name: accepted_member_id
+    type: integer
+    nullable: true
+    desc: 接受后落成的成员行（members.id）；发放与接受必须同租户，服务层断言
+  - name: accepted_at
+    type: datetime
+    nullable: true
+    desc: 接受时间
+  - name: created_at
+    type: datetime
+    desc: 创建时间
+
+members:
+  team_scoped: true
+  backup: true
+  business_export: false
+  indexes:
+  - columns: [openid, team_id]
+    unique: true
+    name: uk_members_openid_team
+  - columns: [team_id, status]
+    unique: false
+    name: idx_members_team_status
+  # 绑定码可反查占位身份行，同码多行会绑到他人账号，故码空间全局唯一；
+  #   列可空（用后置 NULL），MySQL 唯一索引允许多个 NULL，不影响「未发码／已绑定」两种空态。
+  - columns: [bind_code]
+    unique: true
+    name: uk_members_bind_code
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键；业务表的人员外键一律引用本列（一行＝一个微信在一个租户里的身份）
+  - name: team_id
+    type: integer
+    desc: 所属租户（作用域即本行，不再另存一张角色作用域表）
+  - name: openid
+    type: string
+    desc: 微信 openid；唯一键是 (openid, team_id)，同一微信在两个租户是两行
+  - name: role_id
+    type: integer
+    desc: 本租户内的角色（指向 roles.id，权限模板单源）
+  - name: status
+    type: string
+    enum: member_status
+    desc: 成员状态（active/pending/left/removed）
+  - name: nickname
+    type: string
+    nullable: true
+    desc: 本人设置的昵称（提示名，未绑微信时也可有）
+  - name: display_name
+    type: string
+    nullable: true
+    desc: 展示名（微信昵称回落由服务端出网时决定）
+  - name: avatar_url
+    type: string
+    nullable: true
+    desc: 头像地址
+  - name: phone
+    type: string
+    nullable: true
+    desc: 手机号（本租户内独立，不跨租户合并）
+  - name: theme
+    type: string
+    nullable: true
+    desc: 主题（同一微信在两个租户各记各的，互不影响；判据 auth.js DEFAULT_THEME / THEME_WHITELIST）
+  - name: feishu_open_id
+    type: string
+    nullable: true
+    desc: 飞书自建应用 open_id（ou_xxx），用于应用消息定向发送；群 webhook 作为回落
+  - name: perf_review_enabled
+    type: boolean
+    nullable: false
+    default: true
+    desc: 是否参与业绩考核（人级，租户内一档）：false＝本人不计入考核口径，业绩卡仍照常显示其当日业绩
+  - name: bind_code
+    type: string
+    nullable: true
+    desc: 绑定码（未绑微信的占位身份行绑定真实微信用，6 位数字，用后置 NULL）
+  - name: bind_expire_at
+    type: datetime
+    nullable: true
+    desc: 绑定码过期时间
+  - name: invited_by
+    type: integer
+    nullable: true
+    desc: 邀请人（members.id）
+  - name: invited_at
+    type: datetime
+    nullable: true
+    desc: 邀请时间
+  - name: joined_at
+    type: datetime
+    nullable: true
+    desc: 入伙时间
+  - name: left_at
+    type: datetime
+    nullable: true
+    desc: 本人离职时间（status=left 时写入）
+  - name: removed_at
+    type: datetime
+    nullable: true
+    desc: 移除时间
+  - name: created_at
+    type: datetime
+    desc: 创建时间
+  - name: last_login_at
+    type: datetime
+    nullable: true
+    desc: 本租户身份最近一次登录时间
+  - name: updated_at
+    type: datetime
+    nullable: true
+    desc: 更新时间
+
+platform_admins:
+  team_scoped: false
+  backup: true
+  business_export: false
+  indexes: []
+  fields:
+  - name: openid
+    type: string
+    unique: true
+    desc: 平台账号的微信 openid（唯一；平台账号不隶属任何租户）
+  - name: role_id
+    type: integer
+    desc: 平台角色（指向 roles.id，scope=platform）
+  - name: nickname
+    type: string
+    nullable: true
+    desc: 昵称
+  - name: display_name
+    type: string
+    nullable: true
+    desc: 展示名
+  - name: avatar_url
+    type: string
+    nullable: true
+    desc: 头像地址
+  - name: status
+    type: string
+    enum: user_status
+    desc: 账号状态
+  - name: created_at
+    type: datetime
+    desc: 创建时间
+  - name: last_login_at
+    type: datetime
+    nullable: true
+    desc: 平台后台最近一次登录时间
+  - name: updated_at
+    type: datetime
+    nullable: true
+    desc: 更新时间
+
+tenant_configs:
+  team_scoped: true
+  backup: true
+  business_export: false
+  # 租户级配置覆盖层：平台级值（global_config/canon 默认）为上、租户覆盖为下。
+  # 仅 canon.d/config.yaml 中 scope: tenant 的键允许写入本表（写侧由 ConfigService 校验）。
+  # 同一租户同一 key 至多一行：先查后插的并发双写会各插一行 → 覆盖值随机，
+  # 故 team_id + config_key 建唯一索引。
+  indexes:
+  - columns: [team_id, config_key]
+    unique: true
+    name: uk_tenant_configs_team_key
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 租户配置覆盖行 ID
+  - name: team_id
+    nullable: false
+    type: integer
+    desc: 租户 ID（teams.id）
+  - name: config_key
+    nullable: false
+    type: string
+    desc: 配置 key（须在 canon.d/config.yaml 注册且 scope=tenant）
+  - name: value
+    nullable: false
+    type: object
+    desc: 租户覆盖值（同 global_config.value 形态，按 canon type 解析）
+  - name: updated_by
+    nullable: true
+    type: integer
+    desc: 最后修改者（members.id；平台代改时可为平台账号 ID）
+  - name: updated_at
+    nullable: false
+    type: datetime
+    desc: 最后修改时间
+roles:
+  team_scoped: false
+  backup: true
+  business_export: false
+  fields:
+  - name: id
+    nullable: false
+    type: integer
+    enum: role_builtin
+    desc: 预置固定角色 ID（自定义角色用 genId('role')）
+  - name: name
+    type: string
+    desc: 角色名，≤20 字，全局唯一
+    nullable: false
+  - name: permissions
+    nullable: true
+    type: string[]
+    desc: 权限点清单（取值 = canon.d/data.rbac.yaml 的 all_perms；单一事实源，不在此枚举，避免双源漂移）
+  - name: scope
+    type: string
+    enum: role_scope
+    desc: 准入分层（platform=平台后台／tenant=租户后台／c=C 端一律拒登后台）
+  - name: builtin
+    nullable: false
+    type: bool
+    desc: 预置标记（老板/店长/店员）；builtin 可改名改权限不可删（默认 true）
+  - name: desc
+    type: string?
+    desc: 说明
+    nullable: true
+  - name: created_by
+    nullable: true
+    type: integer
+    desc: 审计
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: 审计
+  - name: updated_at
+    nullable: false
+    type: datetime
+    desc: 审计
+  - name: version
+    type: integer
+    desc: 乐观锁版本号（初始 1；每次 update +1；update 必须携带传入 version 校验，不一致返回 409）
+    nullable: false
+serial_counters:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # Phase 1.2 Tier 1 唯一约束：每店每日唯一计数器行
+  indexes:
+  - columns: [team_id, day]
+    unique: true
+    name: uk_serial_counter_team_day
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: genId 或 `${team_id}:${YYYYMMDD}`（幂等键）
+  - name: team_id
+    type: integer
+    nullable: false
+  - name: day
+    nullable: true
+    type: string
+    desc: YYYYMMDD（当天序号前缀）
+  - name: seq
+    nullable: true
+    type: integer
+    desc: 当天已用序号（原子 inc 递增）
+  - name: updated_at
+    nullable: false
+    type: datetime
+
+teams:
+  team_scoped: true
+  backup: true
+  business_export: true
+  indexes: []
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 如 `st_xxx`
+  - name: name
+    type: string
+    desc: 店铺名称
+    nullable: false
+  - name: address
+    nullable: true
+    type: string
+    desc: 地址 / 描述
+  - name: description
+    nullable: true
+    type: string
+    desc: 地址 / 描述
+  - name: logo_url
+    nullable: true
+    type: string
+    desc: 云存储 logo 路径
+  - name: status
+    type: string
+    enum: team_status
+    desc: 店铺生命周期（状态机）
+    nullable: false
+  - name: pre_delete_status
+    type: string
+    enum: team_status
+    desc: 软删前的店铺状态（destroy 时快照，restore 时回原态；A-可空）
+    nullable: true
+  - name: plan
+    type: string
+    enum: tenant_plan
+    desc: 租户套餐位（计费与配额入口，配额数值不落在本列）
+  - name: settings.perf_review_enabled
+    nullable: false
+    type: boolean
+    default: true
+    desc: 业绩考核总开关（店级）：true＝本店业绩卡画考核刻度线；
+      false＝不画刻度线（下面两键仍照存，关掉即不生效）。本开关只作用于业绩卡刻度口径
+  - name: settings.perf_review_min
+    nullable: false
+    type: decimal(12,2)
+    default: 1000
+    desc: 日业绩最低标准（元，店级）：单人当日业绩低于此值即不达标。
+      0＝不考核最低（业绩卡不画最低刻度线）。本键只作用于业绩卡刻度口径
+  - name: settings.perf_review_reward
+    nullable: false
+    type: decimal(12,2)
+    default: 3000
+    desc: 日业绩奖励标准（元，店级）：单人当日业绩大于等于此值即达标。
+      0＝不考核奖励（业绩卡不画奖励刻度线）。两键都 >0 时禁止倒置（奖励 < 最低即同一人同日既罚又奖），
+      写入口 `team.update` 拒收并报「奖励标准不得低于最低标准」。本键只作用于业绩卡刻度口径
+  - name: deleted_at
+    nullable: true
+    type: datetime
+    desc: 软删时间（可空）
+  - name: remind_log
+    nullable: true
+    type: object
+    desc: '临期提醒去重记录（如 {expiry: ''''}，cron 当日去重用，M1 实现补充）'
+  - name: version
+    type: integer
+    desc: 乐观锁
+    nullable: false
+  - name: created_by
+    type: integer
+    desc: 审计字段
+    nullable: false
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: 审计字段
+  - name: updated_at
+    nullable: false
+    type: datetime
+    desc: 审计字段
+  - name: sort_order
+    nullable: false
+    type: integer
+    desc: 店铺显示排序（后台拖拽设置，全局生效；缺省 999 排尾；team.list 返回前按此升序）
+comments:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # Phase 1.3 P0 核心索引：多态关联评论查询
+  indexes:
+  - columns: [module_type, module_id]
+    name: idx_comment_module
+  # Phase 1.3 P2 排序索引：评论列表按创建时间排序
+  - columns: [team_id, created_at]
+    name: idx_cmt_team_created
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: genId('tc')
+  - name: team_id
+    type: integer
+    nullable: false
+  - name: module_type
+    nullable: false
+    type: string?
+    enum: module_type
+    desc: 多态关联类型（task/leave/expense/swap；唯一口径）
+  - name: module_id
+    nullable: false
+    type: integer?
+    desc: 多态关联目标 id（与 module_type 配对）
+  - name: user_id
+    type: integer
+    nullable: false
+  - name: content
+    nullable: false
+    type: string?
+    db_type: text
+    desc: ≤500（与 images 至少一项非空，服务端强制；varchar(255) 装不下，用 TEXT）
+  - name: images
+    type: array
+    nullable: true
+    desc: 评论图片（/uploads/... 相对路径数组，≤6）
+  - name: reply_to
+    nullable: true
+    type: string
+    desc: string?
+  - name: created_at
+    nullable: false
+    type: datetime
+task_instances:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # Phase 1.3 P0 核心索引：任务中心过滤 + 我的待办
+  indexes:
+  - columns: [team_id, status]
+    name: idx_ti_team_status
+  - columns: [team_id, assignee_id, status]
+    name: idx_ti_team_assignee_status
+  # Phase 1.3 P1 索引：到期任务查询
+  - columns: [team_id, due_at]
+    name: idx_ti_team_due
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: genId('ti')
+  - name: team_id
+    type: integer
+    desc: 归属店
+    nullable: false
+  - name: template_id
+    nullable: true
+    type: integer
+    desc: 来源模板；手动任务（origin='manual'）无模板 = NULL（无模板为 NULL；见迁移 130）
+  # 但本表是通用任务表、创建路径有 cron/手动/清单/父任务/审批 5 处，故两列均 nullable
+  # （照抄 approval 的 NOT NULL 会打断既有全部写入点）。交接链路必成对写入，由代码保证。
+  # 多态关联不建物理 FK（MySQL 不支持），与 approval_tasks 一致。
+  - name: business_type
+    nullable: true
+    type: string
+    desc: 关联业务类型（交接链路写 handover；既有任务为 null）
+  - name: business_id
+    nullable: true
+    type: integer
+    desc: 关联业务表主键（handover → form_submissions.id）
+  - name: name
+    type: string
+    desc: 模板快照
+    nullable: false
+  - name: rule_text
+    nullable: true
+    type: string
+    desc: 模板快照
+  - name: threshold
+    nullable: true
+    type: integer
+    desc: 模板快照
+  - name: description
+    nullable: true
+    type: string
+    desc: 描述（≤500）
+  - name: assignee_id
+    nullable: true
+    type: integer
+    desc: 责任人 user_id（M7 前字段，兼容保留）
+  - name: assignee_ids
+    nullable: true
+    type: string[]
+    desc: 责任人列表（M7 权威字段；与 assignee_id 并存，cron task_gen 生成 `[assignee]`）
+  - name: available_at
+    nullable: true
+    type: datetime
+    desc: 最早可完成时间 ISO +08:00（由模板 available_time + 日期算出；punch 类由当日排班算出；null = 不限）
+  - name: allow_early
+    nullable: true
+    type: bool
+    desc: "是否允许在 available_at 之前完成（null=跟随模板 task_templates.allow_early；§2 需求 4C）"
+  - name: early_completed
+    nullable: false
+    type: bool
+    default: false
+    desc: 本次完成是否为提前完成（now < available_at 且放行）
+  - name: early_reason
+    nullable: true
+    type: string
+    desc: 提前完成原因（提前完成时必填；考勤申诉凭证）
+  - name: completion_nature
+    nullable: true
+    type: string
+    enum: task_completion_nature
+    desc: "完成性质（completeInstance 在完成时刻一次性判定写入；null=未完成）"
+  - name: due_at
+    nullable: true
+    type: datetime
+    desc: 到期时间 ISO +08:00
+  - name: status
+    type: string
+    enum: task_instance_status
+    desc: 任务实例状态（状态机）
+    nullable: false
+  - name: closed_at
+    nullable: true
+    type: datetime
+    desc: "关闭时间（管理端 task.batchClose 写入；非空即已关闭）"
+  - name: closed_by
+    nullable: true
+    type: integer
+    desc: "关闭操作人 members.id（席位主键；历史快照，no_db_fk——参照本表 assignee_id 先例）"
+  - name: reject_count
+    nullable: false
+    type: integer
+    desc: 驳回次数 / 是否已提醒
+  - name: notified
+    nullable: false
+    type: bool
+    desc: 是否已发提醒（默认 false）
+  - name: completed_at
+    nullable: true
+    type: datetime
+    desc: 完成时间 / 会签已签署人（M7）
+  - name: completed_by
+    nullable: true
+    type: string[]
+    desc: 完成时间 / 会签已签署人（M7）
+  - name: task_list_id
+    type: integer?
+    desc: 关联清单 / 父任务（M7）
+    nullable: true
+  - name: parent_id
+    type: integer?
+    desc: 关联清单 / 父任务（M7）
+    nullable: true
+  - name: mode
+    nullable: false
+    type: integer
+    enum: task_instance_mode
+    desc: 会签/或签模式（1=会签，2=或签；默认 2）
+  - name: priority
+    nullable: false
+    type: string
+    enum: priority_level
+    desc: 优先级（P0-P3）
+  - name: origin
+    nullable: false
+    type: string
+    enum: task_instance_origin
+    desc: 实例来源（template=自动生成 / manual=手动创建；默认 template）
+  - name: target
+    nullable: true
+    type: string
+    desc: 分配目标快照（继承模板；负责人在创建那一刻固化进 assignee_ids，运行时不再动态解析排班——store＝当天值班人共签一条，duty＝当天值班人每人一条）
+  - name: role_id
+    type: integer?
+    desc: 角色快照（继承模板；target=role 时为被授予该角色者）
+    nullable: true
+  - name: checkpoint_photos
+    nullable: true
+    type: array
+    desc: 多点位提交照片 `[{key, file_id}]`
+  - name: client_token
+    type: string?
+    desc: 幂等键（M7）
+    nullable: true
+  - name: photo_file_id
+    nullable: true
+    type: integer
+    desc: 提交照片 / AI 结果快照（ai_result.checkpoint_results 存各点位判定）
+  - name: image_url
+    nullable: true
+    type: string
+    desc: 提交照片 / AI 结果快照（ai_result.checkpoint_results 存各点位判定）
+  - name: ai_result
+    nullable: true
+    type: object
+    desc: 提交照片 / AI 结果快照（ai_result.checkpoint_results 存各点位判定）
+  - name: verify_history
+    nullable: true
+    type: array
+    desc: 核验历史 [{at,status,summary,manual?,note?,score?,issues?,checkpoint_results?,all_passed?,fallback?}]（
+      新增：每次核验/驳回追加一条，详情页「核验历史」块展示；上限 50 条）
+  - name: escalated_at
+    nullable: true
+    type: datetime?
+    desc: 升级时间 / 备注
+  - name: note
+    type: string?
+    desc: 升级时间 / 备注
+    nullable: true
+  - name: creator_id
+    nullable: true
+    type: integer
+    desc: 创建人（M7；manual 为提交人）
+  - name: deleted_at
+    type: datetime?
+    desc: 软删（M7）
+    nullable: true
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: 审计
+  - name: updated_at
+    nullable: false
+    type: datetime
+    desc: 审计
+task_lists:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # 索引：按店 + 作用域查清单
+  indexes:
+  - columns: [team_id, scope]
+    name: idx_tl_store_scope
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: genId('tl')
+  - name: team_id
+    type: integer
+    nullable: true
+    desc: 归属店铺（可空）：全局清单（scope=global）team_id 为空，对所有店可见可挑（照 task_templates 先例；team_scoped 仍为 true，全局语义只在服务层解）
+  - name: scope
+    nullable: false
+    type: string
+    enum: task_list_scope
+    default: store
+    desc: 清单作用域
+  - name: name
+    type: string
+    desc: ≤30 必填
+    nullable: false
+  - name: icon
+    nullable: true
+    type: string
+  - name: members
+    nullable: true
+    type: object[]
+    desc: '[]`（{user_id, role: owner/editor/viewer}，创建人强制 owner）'
+  - name: custom_fields
+    nullable: true
+    type: object[]
+    desc: '[]`（{key, type: single_select/multi_select/member/datetime/number/text,
+      options?}）'
+  - name: created_by
+    type: integer
+    nullable: false
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: updated_at
+    nullable: false
+    type: datetime
+  - name: deleted_at
+    nullable: true
+    type: datetime
+    desc: 软删
+task_templates:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # Phase 1.3 P1 索引：按店查启用模板
+  indexes:
+  - columns: [team_id, enabled]
+    name: idx_tt_team_active
+  - columns: [code]
+    unique: true
+    name: uk_tt_code
+    desc: 系统模板定位键唯一（D1；普通模板 code=null 不参与唯一约束）
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: genId('tt')
+  - name: team_id
+    type: integer
+    desc: 归属店铺（唯一租户）（可空）：系统模板（is_system=true, scope=global）team_id 为空，对所有店生效（canon task_template_scope 本就声明「team_id 空」）
+    nullable: true
+  - name: code
+    type: string
+    nullable: true
+    desc: "系统模板定位键（普通模板为 null，禁硬编码 id 引用）。当前无系统模板行占位，列保留待新系统模板挂入。"
+  - name: is_system
+    type: bool
+    nullable: false
+    default: false
+    desc: 系统模板标记（防删防改名：deleteTemplate/updateTemplate 拦截）
+  - name: allow_early
+    type: bool
+    nullable: false
+    default: false
+    desc: 模板默认是否允许在 available_at 之前完成（需求 4C）
+  - name: name
+    type: string
+    desc: 模板名，≤60 字
+    nullable: false
+  - name: type
+    type: string
+    enum: task_template_type
+    desc: 模板类型
+    nullable: false
+  - name: cycle_type
+    nullable: false
+    type: string
+    enum: task_template_cycle_type
+    desc: 循环类型（weekly 存 1-7，monthly 存 1-31）
+  - name: cycle_days
+    nullable: true
+    type: number[]
+    enum: task_template_cycle_type
+    desc: 循环单位（与 cycle_type 同源：daily/weekly/monthly）
+  - name: due_time
+    nullable: false
+    type: string
+    desc: 到期时间 HH:mm（默认 18:00）
+  - name: assignee_ids
+    nullable: true
+    type: string[]
+    desc: 固定责任人 user_id 列表（`target=fixed` 时）
+  - name: target
+    nullable: false
+    type: string
+    enum: task_template_target
+    desc: 分配目标（默认 fixed）
+  - name: role_id
+    type: integer?
+    desc: '`target=role` 时关联 roles.id（roles 表主键）'
+    nullable: true
+  - name: scope
+    nullable: false
+    type: string
+    enum: task_template_scope
+    desc: 模板作用域
+  - name: available_time
+    nullable: true
+    type: string
+    desc: 模板缺省最早可完成时刻 HH:mm（null = 不限；生成实例时换算为 available_at datetime）
+  - name: deadline_hours
+    nullable: false
+    type: integer
+    desc: 超时小时数（默认 4）
+  - name: advance_days
+    nullable: false
+    type: integer
+    default: 0
+    desc: "实例提前创建天数：template.advance_days=N 时，task_gen 当天 00:10 会逐日匹配 today~today+N 生成实例，due_at 按目标日期计算而非生成日期（例：weekly 周一 + advance_days=3 → 实例在上周五生成 due_at=周一 18:00）"
+  - name: remark
+    nullable: true
+    type: string
+    desc: 备注（≤300）
+  - name: enabled
+    nullable: false
+    type: bool
+    desc: 启用（默认 true）
+  - name: task_list_id
+    type: integer?
+    desc: 关联清单 ID（M7 新增）
+    nullable: true
+  - name: mode
+    nullable: false
+    type: integer
+    enum: task_instance_mode
+    desc: 1=会签（全员签署）/ 2=或签（任一完成）（M7 新增，默认 2）
+  - name: priority
+    nullable: false
+    type: string
+    enum: priority_level
+    desc: 优先级（P0-P3，默认 P2）
+  - name: origin
+    nullable: false
+    type: string
+    enum: task_template_origin
+  - name: created_by
+    type: integer?
+    desc: 审计
+    nullable: true
+  - name: created_at
+    nullable: false
+    type: datetime
+    desc: 审计
+  - name: updated_at
+    nullable: false
+    type: datetime
+    desc: 审计
+  - name: description
+    type: string
+    nullable: true
+    desc: 模板描述
+user_prefs:
+  team_scoped: false
+  backup: true
+  business_export: false
+  # U-P2-13：user_id 补唯一索引。
+  #   `UserPrefsController.set` 是 check-then-insert（先 `where('user_id').first()` 再 create），
+  #   并发首建时两请求都查到「无行」→ 各插一行 → 同一用户出现多条偏好行，
+  #   而读侧 `where('user_id').first()` 取任意一行 → 用户刚保存的主题随机失效。
+  #   模型侧 Users `@hasOne(() => UserPrefs, { foreignKey: 'user_id' })` 亦声明一对一。
+  indexes:
+  - columns: [user_id]
+    unique: true
+    name: uk_user_prefs_user
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 用户业务主键（u_xxx）
+  - name: openid
+    nullable: false
+    type: string
+    desc: 用户 openid（唯一登录标识）
+  - name: prefs
+    nullable: true
+    type: object
+    desc: 偏好对象（白名单字段：theme/baseColor/mode/font/fontHeading/radius/menuColor/menuAccent）
+  - name: updated_at
+    nullable: false
+    type: datetime
+    desc: 最后保存时间（ms 时间戳字符串）
+  - name: user_id
+    type: integer
+    nullable: false
+    desc: 关联 members.id（席位主键；INTEGER 化后替代 openid 隔离）
+
+users:
+  team_scoped: false
+  backup: true
+  business_export: true
+  # 本表只承载 C 端顾客身份。同事（B 端）身份一律在 `members`，按 (openid, team_id) 一行一身份；
+  #   绑定码、主题、飞书 open_id、业绩考核开关、展示档随身份腿同归 `members`，本表不再持这些列。
+  # Tier 0 唯一约束：openid 微信登录凭据全局唯一
+  indexes:
+  - columns: [openid]
+    unique: true
+    name: uk_users_openid
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: nickname
+    nullable: false
+    type: string
+  - name: avatar_url
+    nullable: true
+    type: string
+  - name: phone
+    nullable: true
+    type: string
+    desc: 可选
+  - name: status
+    type: string
+    enum: user_status
+    desc: '`active` \| `disabled`'
+    nullable: false
+  - name: role_id
+    type: integer
+    desc: 恒为 C 端内置档 `role_builtin_end_user`（roles.scope=c）。保留本列＝角色单源在 roles 一表，不把 C 端权限散进代码枚举；本档一律拒绝后台登录
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: last_login_at
+    nullable: true
+    type: datetime
+  - name: updated_at
+    nullable: false
+    type: datetime
+  - name: openid
+    type: string
+    nullable: false
+    desc: 微信 openid（C 端登录凭据，全局唯一）；非标准形态（空串 / 假值）即为未绑微信的占位用户，可生成绑定码；判据单一事实源 server/app/services/openid.ts
+  - name: display_name
+    type: string
+    nullable: false
+    desc: 展示名
+
+approval_tasks:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # 集合级普通索引
+  # 本集合**不声明**「同节点同人 pending」条件唯一索引（审计 §OD-03 修法 A 的第二枚实测不落）：
+  #   dev 库 A/B＝装上后 `p1_approval_takeover_guards.spec.ts` 的「并发 approve+reject」「并发双批」两枚
+  #   用例由断言的 409 退化为 `ER_LOCK_DEADLOCK`（写腿先 `FOR UPDATE` 锁链、再 INSERT 撞插入检查成环）。
+  #   数据不变量仍成立，代价＝对外错误码从「已被他人处理」变成死锁。前置条件＝先把败方语义归一回 409。
+  #   该面现由三层拦：写侧前置判定（ApprovalTransfer／LeaveService.transferLeave／离职级联）＋
+  #   夜间重复巡检探针（判据键 `approval_tasks_pending_node`）＋并发写守卫。绊线见
+  #   `server/tests/duplicate_key_audit.spec.ts` ②（将来声明它，这条先红）。
+  indexes:
+  - columns: [business_type, business_id]
+    name: idx_business
+  - columns: [team_id, approver_id, status]
+    name: idx_team_approver
+  - columns: [team_id, status]
+    name: idx_team_status
+  # Phase 1.3 P2 排序索引：审批任务列表按创建时间排序
+  - columns: [team_id, created_at]
+    name: idx_at_team_created
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: team_id
+    type: integer
+    nullable: false
+  - name: business_type
+    type: string
+    nullable: false
+    desc: 'leave / expense / stock / swap — 审批业务类型'
+  - name: business_id
+    type: integer
+    nullable: false
+    desc: 业务表主键（如 leaves.id / expenses.id）
+  - name: node_seq
+    type: integer
+    nullable: false
+    desc: 审批链序号（1=第一级）
+  - name: node_key
+    type: string
+    nullable: false
+    desc: 节点键（n1 店长 / n2 区域主管 / n3 总部审核 等）
+  - name: node_name
+    type: string
+    nullable: false
+    desc: 节点展示名
+  - name: approver_id
+    type: integer
+    nullable: true
+    desc: 该节点当前审批人 members.id（席位主键；创建时按策略解析；pending 态 null）
+  - name: status
+    type: string
+    nullable: false
+    desc: 'pending / approved / rejected / transferred'
+  - name: comment
+    type: string
+    nullable: true
+    desc: 审批意见
+  - name: review_at
+    type: datetime
+    nullable: true
+    desc: 审批动作时间（通过/驳回/转交时置值）
+  - name: transferred_to
+    type: integer
+    nullable: true
+    desc: 转交给他人时的目标 members.id（席位主键）
+  - name: kind
+    type: string
+    nullable: true
+    default: approval
+    desc: 任务种类（approval / withdraw / reopen / cc 等），不传时取 approval（值域内唯一默认值）
+  - name: reminded_at
+    type: datetime
+    nullable: true
+    desc: 最近一次催办时间（1h 限流判据）
+  - name: remind_count
+    type: integer
+    nullable: false
+    default: 0
+    desc: 累计催办次数
+  - name: created_at
+    nullable: true
+    type: datetime
+  - name: updated_at
+    nullable: true
+    type: datetime
+
+approval_flows:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # 集合级索引
+  # uk_active_per_team 唯一索引 (business_type, team_id, is_active)：**键含 is_active**，
+  # 所以同 (business_type, team_id) 至多 1 行 active **且至多 1 行 inactive**（不是「只限制 active」）。
+  # 由此决定写入路径形态：resetToGlobal 只把本行置 false 保留，故再自定义必须**复活**那条 inactive 旧行
+  # （ApprovalFlowService.createCustomFlow 锁内先查 inactive），插第二条即让下一次回退撞键 500。
+  # 红线用例：server/tests/approval_flows.spec.ts「二轮回退」例。
+  indexes:
+  - columns: [business_type, team_id]
+    name: idx_business_team
+  - columns: [business_type, team_id, is_active]
+    name: uk_active_per_team
+    unique: true
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: team_id
+    type: integer
+    nullable: true
+    desc: null = 全局模板（跨店回退）；非空 = 店级自定义覆盖
+  - name: business_type
+    type: string
+    nullable: false
+    desc: 'leave / expense / stock / swap — 该模板服务的业务类型'
+  - name: name
+    type: string
+    nullable: false
+    desc: 流程名称（展示用，≤128）
+  - name: version
+    type: integer
+    nullable: false
+    default: 1
+    desc: 版本号（每次 update bump + 写 approval_flow_versions 快照）
+  - name: is_active
+    type: boolean
+    nullable: false
+    default: true
+    desc: 是否当前生效。唯一索引 uk_active_per_team 键含本列，故同 (business_type, team_id) 至多 1 行 active 且至多 1 行 inactive；回退只把本行置 false 保留，再自定义必须复活该行而非插第二条（插第二条则下一次回退撞键 500）
+  - name: definition
+    type: string
+    nullable: false
+    # db_type: FlowDefinition JSON 可能超 varchar(255)（73e44315 实测），落 longText
+    db_type: longtext
+    desc: 'FlowDefinition JSON 快照：{ nodes: [...], policies: {...}, rules: {...} }'
+  - name: created_by
+    type: integer
+    nullable: true
+    desc: 创建人 members.id（席位主键）
+  - name: updated_by
+    type: integer
+    nullable: true
+    desc: 最近修改人 members.id（席位主键）
+  - name: created_at
+    nullable: true
+    type: datetime
+  - name: updated_at
+    nullable: true
+    type: datetime
+
+approval_flow_versions:
+  team_scoped: true
+  backup: true
+  business_export: true
+  # 集合级索引
+  indexes:
+  - columns: [flow_id]
+    name: idx_flow
+  - columns: [flow_id, version]
+    unique: true
+    name: uk_flow_version
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: flow_id
+    type: integer
+    nullable: false
+    desc: 关联 approval_flows.id（外键）
+  - name: team_id
+    type: integer
+    nullable: true
+    desc: 冗余快照（便于 team_scoped 查询 + 全局模板回滚）
+  - name: business_type
+    type: string
+    nullable: false
+    desc: 冗余快照（便于按业务类型过滤历史版本）
+  - name: name
+    type: string
+    nullable: false
+    desc: 流程名快照（版本锁定后流程可能改名）
+  - name: version
+    type: integer
+    nullable: false
+    desc: 被快照的版本号（= approval_flows.version 变更前的值）
+  - name: definition
+    type: string
+    nullable: false
+    # db_type: FlowDefinition JSON 可能超 varchar(255)，落 longText（与 approval_flows 对齐）
+    db_type: longtext
+    desc: 被快照的 FlowDefinition JSON（版本锁定时内容的完整拷贝）
+  - name: created_by
+    type: integer
+    nullable: true
+    desc: 触发本次版本快照的操作人 members.id（席位主键）
+  - name: created_at
+    nullable: true
+    type: datetime
+    desc: 快照创建时间
+
+# 三层解耦（表单部分是**完全独立的引擎**，不感知业务模块）：
+#   form_schemas          表单库：只管「有哪些字段、什么类型、第几版」，无 team、无业务字段
+#   form_schema_versions  发布快照：每次发布冻结一份不可变内容，供挂载器按 (schema_id, version) 精确引用
+#   form_mounts           挂载器：业务模块的「位置(slot)」→ 选定某表单的某个版本（钉死，手动升级）
+#   业务表（如 form_submissions）只存 slot + schema_id + schema_version + content
+form_schemas:
+  team_scoped: false
+  backup: true
+  business_export: false
+  # 全局资产：表单库跨店共享（哪店能用由 form_mounts 决定），故不带 team_id、不进业务导出。
+  # 字段名 form_rules 而非 schema：schema 是 MySQL 保留字，裸列名建表即 ERROR 1064（实测）。
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: name
+    type: string
+    nullable: false
+    desc: 表单名（≤60 字，挂载器下拉展示用）
+  - name: description
+    type: string
+    nullable: true
+    desc: 表单用途说明（≤300）
+  - name: form_rules
+    type: string
+    nullable: false
+    db_type: longtext
+    desc: '草稿工作副本 JSON 数组（form-create rule 子集）：[{field, type, title, required, props...}]'
+  - name: status
+    type: string
+    nullable: false
+    default: draft
+    enum: form_schema_status
+    desc: 表单状态（draft / published / disabled；仅 published 可被挂载）
+  - name: current_version
+    type: integer
+    nullable: false
+    default: 0
+    desc: 已发布的最大版本号（0 = 从未发布；每次发布 +1 并写 form_schema_versions 快照）
+  - name: created_by
+    type: integer
+    nullable: true
+    desc: 创建人 members.id（席位主键）
+  - name: updated_by
+    type: integer
+    nullable: true
+    desc: 最近修改人 members.id（席位主键）
+  - name: created_at
+    nullable: true
+    type: datetime
+  - name: updated_at
+    nullable: true
+    type: datetime
+  - name: deleted_at
+    nullable: true
+    type: datetime?
+    desc: 软删时间（空 = 未删；与全仓 teams/items/task_lists 口径一致）
+
+form_schema_versions:
+  team_scoped: false
+  backup: true
+  business_export: false
+  # 不可变快照：发布时冻结 form_rules，挂载器与业务数据按 (schema_id, version) 引用，
+  # 保证「历史数据永远可按当时版本重现」（同 approval_flow_versions 先例）。
+  indexes:
+  - columns: [schema_id, version]
+    name: uk_schema_version
+    unique: true
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: schema_id
+    type: integer
+    nullable: false
+    desc: 归属 form_schemas.id
+  - name: version
+    type: integer
+    nullable: false
+    desc: 版本号（= 发布时的 form_schemas.current_version）
+  - name: name
+    type: string
+    nullable: false
+    desc: 表单名快照（表单改名不影响历史版本展示）
+  - name: form_rules
+    type: string
+    nullable: false
+    db_type: longtext
+    desc: 本次发布的 form_rules 完整快照 JSON
+  - name: created_by
+    type: integer
+    nullable: true
+    desc: 触发本次发布的操作人 members.id（席位主键）
+  - name: created_at
+    nullable: true
+    type: datetime
+    desc: 发布时间
+
+form_mounts:
+  team_scoped: false
+  backup: true
+  business_export: false
+  # 挂载配置 D3 升级：team_id 单维度 → ref_type + ref_id 多维度 + ordinal 一槽多表单。
+  # 五层层级优先：task_template > team > approval_flow > approval_form > global
+  # （单源 = FormMountService.MOUNT_TIER_ORDER，读写两侧共用）。
+  # 一槽多表单：同 slot + 同 (ref_type, ref_id) 可挂多个 schema_id，按 ordinal 升序返回。
+  # 版本语义：钉死版本，表单发布新版**不自动跟随**，须在挂载配置器手动改选。
+  # ⚠️ uk_mount 对 ref_id=NULL（global）不去重——MySQL 唯一索引不约束 NULL，
+  #    故「同 slot 全局仅一条」由 FormMountService 在事务内显式校验（沿用现有模式）。
+  indexes:
+  - columns: [slot, ref_type, ref_id, schema_id]
+    name: uk_mount
+    unique: true
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: slot
+    type: string
+    nullable: false
+    enum: form_mount_slot
+    desc: 挂载点（业务模块注册，值域见枚举 form_mount_slot）
+  - name: ref_type
+    type: string
+    nullable: false
+    enum: form_mount_ref_type
+    desc: 挂载目标类型（global / approval_form / approval_flow / team / task_template；层级优先单源见 FormMountService.MOUNT_TIER_ORDER）
+  - name: ref_id
+    type: integer
+    nullable: true
+    desc: '挂载目标主键（global / approval_form 时 null；team→teams.id；task_template→task_templates.id；approval_flow→approval_flows.id）'
+  - name: ordinal
+    type: integer
+    nullable: false
+    default: 0
+    desc: 一槽多表单的展示/校验顺序（升序；默认 0）
+  - name: schema_id
+    type: integer
+    nullable: false
+    desc: 挂载的 form_schemas.id
+  - name: version
+    type: integer
+    nullable: false
+    desc: 钉死的版本号（发布新版不自动跟随，须手动改选）
+  - name: enabled
+    type: boolean
+    nullable: false
+    default: true
+    desc: 是否启用（false = 该挂载视同未挂载）
+  - name: created_by
+    type: integer
+    nullable: true
+    desc: 创建人 members.id（席位主键）
+  - name: updated_by
+    type: integer
+    nullable: true
+    desc: 最近修改人 members.id（席位主键）
+  - name: created_at
+    nullable: true
+    type: datetime
+  - name: updated_at
+    nullable: true
+    type: datetime
+
+# ===== form_submissions：填写数据权威存储（D2，表单引擎自治）=====
+form_submissions:
+  team_scoped: true
+  backup: true
+  business_export: false
+  # team_id 是 tenant 隔离（team-scope 真正生效，防跨店泄漏）。
+  # ref_type + ref_id 多态关联业务实体（不加物理 FK，同 approval_tasks 口径）。
+  # 一次业务操作按已挂载表单各产一行（同 ref 同 slot 同 schema_id 同提交人唯一，幂等）。
+  # 会签任务（task_complete，多负责人）每位提交人各存一份 → 唯一键含 submitted_by；
+  # 同一人重复提交 updateOrCreate 自己那份，submitted_by 为 NULL 的系统写入只匹配无主记录。
+  # content 按 (schema_id, schema_version) 引用 form_schema_versions 快照解读，
+  # 表单改版不影响历史数据。
+  # ai_result 字段级：每个 aiCheck image 字段各一条判定，by_field[<field>] = {score, passed, issues[], summary, fallback}。
+  # ai_status 表单级聚合：任一字段 fallback→skipped；否则任一 passed=false→rejected；全部通过→passed。
+  indexes:
+  - columns: [ref_type, ref_id, slot, schema_id, submitted_by]
+    name: uk_ref_slot_user
+    unique: true
+  - columns: [ref_type, ref_id]
+    name: idx_ref
+  - columns: [team_id, slot]
+    name: idx_store_slot
+  - columns: [task_instance_id]
+    name: idx_task_instance
+  fields:
+  - name: id
+    nullable: true
+    type: integer
+    desc: 自增主键
+  - name: team_id
+    type: integer
+    nullable: false
+    desc: 归属店铺（team-scope 隔离，唯一租户）
+  - name: slot
+    type: string
+    nullable: false
+    enum: form_mount_slot
+    desc: 挂载点（同 form_mounts.slot）
+  - name: ref_type
+    type: string
+    nullable: false
+    enum: form_ref_type
+    desc: 归属业务实体类型（多态，不加物理 FK）
+  - name: ref_id
+    nullable: false
+    type: integer
+    desc: 归属业务实体主键（多态）
+  - name: schema_id
+    type: integer
+    nullable: false
+    desc: 引用 form_schemas.id
+  - name: schema_version
+    type: integer
+    nullable: false
+    desc: 钉死的版本号（提交时按 form_mounts.version 快照，保证历史可重现）
+  - name: content
+    type: string
+    nullable: false
+    db_type: longtext
+    desc: "填写数据 JSON（field→value 映射）；image 字段存路径数组"
+  - name: ai_result
+    type: string
+    nullable: true
+    db_type: longtext
+    desc: 'AI 核验结果 JSON：{by_field: {<field>: {score, passed, issues[], summary, fallback}}, passed, summary, fallback}（字段级）'
+  - name: ai_status
+    type: string
+    nullable: true
+    enum: form_ai_status
+    desc: '表单级 AI 聚合状态（任一字段 fallback→skipped；否则任一未通过→rejected；全过→passed）'
+  - name: submitted_by
+    type: integer
+    nullable: true
+    desc: 提交人 members.id（席位主键）
+  - name: submitted_at
+    nullable: true
+    type: datetime
+    desc: 提交时间
+  - name: task_instance_id
+    nullable: true
+    type: integer
+    desc: 派生任务回链（交接班 handover_content → 次日会签 task_instances.id；其余 slot 恒 null）
+  - name: created_at
+    nullable: true
+    type: datetime
+  - name: updated_at
+    nullable: true
+    type: datetime
+
+
+notify_channels:
+  team_scoped: false
+  backup: true
+  indexes:
+  - columns: [user_id, channel_type, status]
+    name: idx_nc_user_channel_status
+  - columns: [user_id, is_primary]
+    name: idx_nc_user_primary
+  fields:
+  - name: id
+    type: integer
+    nullable: false
+    desc: 自增主键
+  - name: user_id
+    type: integer
+    nullable: false
+    desc: 关联 members.id（席位主键；物理 FK → members(id)）
+  - name: channel_type
+    type: string
+    nullable: false
+    enum: channel_type
+    desc: 通道类型（feishu/wechat/email，当前只实现 feishu）
+  - name: webhook_url
+    type: string
+    nullable: false
+    desc: Webhook URL（展示脱敏；发送网关完整读取）
+  - name: is_primary
+    type: bool
+    nullable: false
+    default: false
+    desc: 用户的主通道（发送网关首选）
+  - name: scope
+    type: string
+    nullable: true
+    desc: 通知范围过滤（null=all）
+  - name: status
+    type: string
+    nullable: false
+    enum: notify_channel_status
+    default: active
+    desc: 启停状态（active=发送；disabled=跳过）
+  - name: last_sent_at
+    type: datetime
+    nullable: true
+    desc: 最近发送成功时刻（心跳；通道存活检测）
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: updated_at
+    nullable: false
+    type: datetime
+notifications:
+  team_scoped: false
+  backup: true
+  business_export: false
+  # 系统内通知中心
+  # 站内展示 + 外发队列双职责：触发点只落库（毫秒级），外发由 cron notify_dispatch 按 channels 逐通道异步消费
+  # team_scoped=false：通知按收件人（user_id）维度，与当前选店解耦（工作台红标先例：恒跨店聚合）
+  indexes:
+  - columns: [user_id, dispatch_status, id]
+    name: idx_ntf_user_status
+  - columns: [user_id, read_at]
+    name: idx_ntf_user_read
+  # PD-01-B：外发消费侧谓词是「dispatch_status='pending' ＋ ORDER BY id ASC ＋ LIMIT」
+  # （`services/notification.ts` 的取行 query），上面两枚都以 user_id 打头 ⇒ 消费侧用不上，
+  # 队首单列一枚让扫描只落在 pending 段，不再随全表行数线性恶化。
+  - columns: [dispatch_status, id]
+    name: idx_ntf_dispatch
+  fields:
+  - name: user_id
+    type: integer
+    nullable: false
+    desc: 收件人 members.id（席位主键；应用层 guard，不建物理 FK——参照 audit_logs 历史快照先例）
+  - name: actor_user_id
+    type: integer
+    nullable: true
+    desc: 通知来源人 members.id（席位主键；审批人/催办人/单据发起人/积分操作人——「这条通知因谁而产生」；应用层 guard，不建物理 FK；展示层批量独立 query 补头像）；NULL=系统触发（cron 定时任务/系统自动账变）
+  - name: team_id
+    type: integer
+    nullable: false
+    desc: 归属店 teams.id（路由锚点；team_scoped=false 仅语义不参与可见性过滤）
+  - name: notify_type
+    type: string
+    nullable: false
+    enum: notification_type
+    desc: 事件 key（取值域见 canon 枚举 notification_type；取值 desc 即小程序展示标签）
+  - name: title
+    type: string
+    nullable: false
+    desc: 通知标题（≤100）
+  - name: content
+    type: string
+    nullable: false
+    desc: 通知内容文本（≤500）
+  - name: page
+    type: string
+    nullable: false
+    desc: 路由（如 pages/approval/detail?kind=leave&id=1&team_id=2；前端 navTo 直用，须落在 miniprogram/app.json 已注册路由内）
+  - name: data_json
+    type: object
+    nullable: true
+    desc: 外发卡片结构化 payload（{key:{value}}，对齐 notify.ts KEY_LABELS；仅站内/未外发可为 null）
+  - name: channels
+    type: object
+    nullable: false
+    default: []
+    desc: 目标外发通道数组（如 ["feishu","wechat"]；「能发全发」：可用通道全发，无优先级）；空=仅站内
+  - name: sent_channels
+    type: object
+    nullable: false
+    default: []
+    desc: 已成功外发的通道数组（如 ["feishu"]）——重试时跳过，只补发未发/失败通道。重试只补未发/失败通道，不重发已成功通道
+  - name: dispatch_status
+    type: string
+    nullable: false
+    enum: dispatch_status
+    default: pending
+    desc: 外发队列聚合状态（全目标通道终态后置终态）
+  - name: retry_count
+    type: integer
+    nullable: false
+    default: 0
+    desc: 外发重试计数（聚合）
+  - name: last_error
+    type: string
+    nullable: true
+    desc: 最近一次外发错误（脱敏后落，禁用 URL/密钥）
+  - name: sent_at
+    type: datetime
+    nullable: true
+    desc: 外发完成时间（全部通道成功时）
+  - name: read_at
+    type: datetime
+    nullable: true
+    desc: 已读时间（null=未读）
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: updated_at
+    nullable: false
+    type: datetime
+notification_point_configs:
+  team_scoped: false
+  backup: true
+  # 通知点级配置
+  # 全局配置（非店铺级）：每个通知点（notify_type）可独立配置 启停 / 是否外发 / 外发抄送人。
+  # 懒默认：无配置行 = 启用 + 外发 + 无抄送（现行为完全不变）；list 接口对无配置行合成默认值返回。
+  indexes:
+  - columns: [notify_type]
+    unique: true
+    name: uk_npc_type
+  fields:
+  - name: id
+    type: integer
+    nullable: false
+    desc: 自增主键
+  - name: notify_type
+    type: string
+    nullable: false
+    enum: notification_type
+    desc: 通知点 key（取值单源＝data.enums.yaml 的 notification_type 枚举）
+  - name: enabled
+    type: bool
+    nullable: false
+    default: true
+    desc: 是否启用（false = 触发点直接跳过，不落库不外发）
+  - name: external
+    type: bool
+    nullable: false
+    default: true
+    desc: 是否外发（false = 仅站内通知中心，channels 收敛为空）
+  - name: cc_user_ids
+    type: object
+    nullable: false
+    default: []
+    desc: 外发抄送人 members.id 数组（席位主键；JSON；每次触发给每人一份完整副本，站内 + 按 external 外发；应用层 guard 不建物理 FK）
+  - name: wechat_rate_limit_seconds
+    type: integer
+    nullable: false
+    default: 180
+    desc: 微信通道限流窗口秒数（维度=收件人×通知点；0=不限流；只作用微信通道，飞书不参与限流）
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: updated_at
+    nullable: false
+    type: datetime
+wx_employee_subscriptions:
+  team_scoped: false
+  backup: true
+  # 微信用工关系消息「(人 × 模板) 订阅真值」表。
+  # 存在理由：微信**没有任何订阅态查询 API**（用工关系全域只有 5 个接口），真值只能服务端自己攒。
+  #           小程序本机 storage 逐条 map 不可作真值：换机/清缓存即全丢，且同一份 map 既当授权条显隐判据又当发起集合入参
+  #           → 记错一条即「永不再发起 + 条永不消失」，换机/清缓存即全丢。
+  # 语义铁律：subscribed 只有两态，**不设「未绑定」第三态**——绑定是用户级事实（由客户端 checkEmployeeRelation 现场判），
+  #           掺进模板级订阅表会造出「unbound 到底订没订」的第二种解释。
+  # 两写入点优先级（勿改）：source='send' 无条件覆盖；source='subscribe_report' 只写肯定、绝不把 send 验过的 1 改 0。
+  #                        一句话＝只信任「真发」的否定，只信任「上报」的肯定。
+  # template_key 而非模板 ID：ID 是 64 位易变值（mp 后台重新申请即换），真值必须挂 canon 键
+  #           （SSOT = data.wx_employee_templates.yaml），否则换 ID 会让全表静默失配。
+  indexes:
+  - columns: [user_id, template_key]
+    unique: true
+    name: uk_wes_user_tpl
+  fields:
+  - name: id
+    type: integer
+    nullable: false
+    desc: 自增主键
+  - name: user_id
+    type: integer
+    nullable: false
+    desc: 订阅归属人 members.id（席位主键；**不是 openid**：openid 是可定位自然人的凭据类标识，禁当业务外键到处传，真值要跟人走）
+  - name: template_key
+    type: string
+    nullable: false
+    desc: 用工关系模板的 canon 键（approval_progress / schedule_remind），SSOT = data.wx_employee_templates.yaml
+  - name: subscribed
+    type: bool
+    nullable: false
+    default: false
+    desc: 订阅真值位（唯一读取方 = wechatAuthInfo 的 pending_tpl_ids 与授权条显隐判据）
+  - name: last_errcode
+    type: integer
+    nullable: true
+    desc: 最后一次权威证据的微信 errcode（0=已订已实测；50001/40256=未订；线上差分实验坐实发送侧逐条校验订阅）
+  - name: last_reason
+    type: string
+    nullable: true
+    desc: 终态原因文本（errcode=… errmsg=…），排查用；openid 等凭据类标识禁落入本列
+  - name: source
+    type: string
+    nullable: false
+    default: send
+    desc: 真值来源（send=服务端真发结果 / subscribe_report=客户端订阅成功回调上报本次发起集合）
+  - name: created_at
+    nullable: false
+    type: datetime
+  - name: updated_at
+    nullable: false
+    type: datetime

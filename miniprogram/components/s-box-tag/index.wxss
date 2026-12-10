@@ -1,0 +1,50 @@
+/* 宿主即布局盒：胶囊贴合内容宽度，多例并排折行交给父容器 flex-wrap（同 s-chip 口径）。
+   宿主默认 display:inline 会让垂直 margin 静默失效，故显式声明（守卫 tests/test_components.py） */
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+/* s-box-tag：箱子链接胶囊（--brand-weak 底 + --brand-ink 字，全 token 无裸色值） */
+.s-box-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2xs);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--sp-2xs) var(--sp-xs2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-weak);
+  color: var(--brand-ink);
+  font-size: var(--font-xs);
+  line-height: 1.35;
+}
+
+/* 箱名超长截断（胶囊不撑破行宽；flex item 须 min-width:0 截断才生效） */
+.s-box-tag-icon {
+  flex: none;
+}
+.s-box-tag-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 按压反馈：组件自带 hover 类（组件样式隔离下不依赖全局类，同 s-chip）；全站统一为缩放档 */
+.s-box-tag-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+
+/* 纯展示态（boxId 为空）：退到控件面底 + 弱化字，与可点态拉开语义层级 */
+.s-box-tag--plain {
+  background: var(--bg-control);
+  color: var(--text-muted);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

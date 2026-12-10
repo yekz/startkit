@@ -1,0 +1,7 @@
+/* C 端首页：仅复用全局主题 token，不新增样式体系 */
+.c-home {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 32rpx;
+}
+.c-user-card { margin-bottom: var(--sp-md); }

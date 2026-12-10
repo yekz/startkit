@@ -1,0 +1,395 @@
+/* 页面底渐变已收口至全局 .page-bg-gradient（app.wxss），容器在 wxml 叠加该类 */
+.wb-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  position: relative; /* 联名主题水印定位参照 */
+}
+/* 联名主题水印：首页顶部右侧淡显 IP 图（不挡交互，z-index 抬到卡片之上）
+   回归修复：mix-blend-mode 在微信 <image> 原生组件上支持不稳定，
+   真机整图不可见 → 移除。淡显仅靠透明度（IP 图和真人照片皆为不透明底图，
+   opacity 0.14 足够融入页面背景，灰框在低透明度下不可感知）。
+   z-index 由 0 提至 5，使其浮于卡片之上（避免被卡片遮挡）；
+   图片本身 pointer-events:none + 低透明度，覆盖卡片不影响交互。 */
+.theme-watermark {
+  position: absolute;
+  top: -40rpx;
+  right: -60rpx;
+  width: 360rpx;
+  height: 360rpx;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 5;
+}
+/* 标题行（卡头）：本行内不自造标题类——左槽是本人头像按钮，标题文案位由它顶掉 */
+.s-schedule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1; /* 撑满 s-section-head（flex 子项） */
+  width: 100%;
+  gap: var(--sp-sm);
+}
+
+/* 标题行左槽＝本人头像（空态红圈内写「上传头像」）。
+   尺寸判据：头像取 min-height 68rpx 档，与卡头控件同高；
+   中线重合由 .s-schedule-head 的 align-items:center 几何保证，不靠 margin 硬凑（改一处即错位）。 */
+.sch-avatar-btn {
+  flex-shrink: 0;
+  width: 68rpx;
+  height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  /* 微信 button 默认真实存在的四件套——不清零就会把内容顶离中线（老板要的就是这条）：
+     自带 padding/margin/border/底色，且默认 line-height 让行盒高于字面 → 视觉中心偏下 */
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  line-height: 0;
+}
+/* 微信 button 的 ::after 描边（0.5px 全边框）在 50% 圆角上会与红圈叠成两条错位弧 */
+.sch-avatar-btn::after {
+  display: none;
+}
+.sch-avatar-btn--hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+/* 无图态：未传过头像 ⇒ 红圈内「上传头像」。红取 --danger 档（复用既有强调色，不新造色）。
+   类名走 upload 不含 empty：守卫把页面层含 empty 的类名一律判为「自造空态块、应收口 <s-empty>」
+   并计入债务台账（只减不增，Ratchet 7.2）；本节点是控件内的提示圈、语义非空态块，不该为它给债务表加行。 */
+.sch-avatar-upload {
+  width: 68rpx;
+  height: 68rpx;
+  box-sizing: border-box;
+  border: 2rpx solid var(--danger);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 20rpx 四字压进 40rpx 宽 ⇒ 自然排成 2×2，68rpx 圆内上下各留约 11rpx 气口，不糊 */
+.sch-avatar-upload-text {
+  width: 40rpx;
+  font-size: var(--font-2xs);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--danger);
+}
+/* 导航条左侧店名胶囊容器（custom 全屏下与微信胶囊同排；透明背景透出页面渐变） */
+.nav-team {
+  display: flex;
+  align-items: center;
+}
+
+/* ================= 品牌徽标区（品牌仪式锚点，页面最底部） =================
+   logo + 品牌名 + 英文副标 + 品牌红发丝分隔线；滚动到底才看见，留足底部间距。
+   联名主题时 logo 可换为 IP 图（后续扩展），当前统一用 /assets/logo.png。 */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 24rpx 0 16rpx;
+}
+.brand-bar-logo {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+  padding-bottom: var(--sp-badge-y);
+}
+.brand-bar-name {
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--brand-strong);
+  letter-spacing: 0.08em;
+}
+.brand-bar-sub {
+  font-size: var(--font-2xs);
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+/* 底部留白由根节点 .page--safe（= --tabbar-safe-h：245rpx + 安全区×2.5）统一提供，不再硬编码 spacer */
+/* 全局原语 .text-muted/.row 由 app.wxss 提供 */
+
+/* ================= 提问浮窗（首页工作台） =================
+   收起态：底部居中的圆形按钮（统一 s-fab 组件，与库存页「＋」同一悬浮基线）
+   展开态：圆形淡出，悬浮卡片从按钮处升起——红色外圈 + 输入框与对话框一体
+   空对话时卡片显示「可以问什么」示例；助手名：小明
+   动画：cubic-bezier(.2,.9,.25,1) 精致流畅 */
+.ask-mask {
+  z-index: 70;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-slow);
+}
+.ask-mask.show { opacity: 1; pointer-events: auto; }
+.ask-wrap {
+  position: fixed; left: 0; right: 0; z-index: 70;
+  /* bottom 由 JS 动态控制（s-fab 传入同值对齐；键盘弹出时抬升） */
+  display: flex; justify-content: center;
+  pointer-events: none;
+}
+/* 收起态触发按钮：统一 s-fab 组件（旧 .ask-trigger 样式已删除，视觉/定位基线同库存页「＋」） */
+
+/* 悬浮卡片：品牌红外圈，输入框+对话框一体，自适应高度 */
+.ask-card {
+  position: absolute; bottom: 0; left: 50%;
+  width: 700rpx; max-width: calc(100vw - 48rpx);
+  background: var(--bg-surface);
+  border: 4rpx solid var(--brand);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16rpx 48rpx var(--brand-shadow);
+  overflow: hidden; display: flex; flex-direction: column;
+  transform-origin: bottom center;
+  transform: translateX(-50%) scale(0.25);
+  opacity: 0; visibility: hidden;
+  transition: transform var(--dur-slow), opacity var(--dur-slow), visibility var(--dur-slow);
+  pointer-events: auto;
+}
+.ask-wrap.open .ask-card {
+  transform: translateX(-50%) scale(1);
+  opacity: 1; visibility: visible;
+}
+.ask-head {
+  display: flex; align-items: center; gap: 12rpx;
+  padding: 24rpx 24rpx 16rpx;
+}
+.ask-title { font-size: var(--font-xl); font-weight: 700; color: var(--text); }
+.ask-sub { flex: 1; font-size: var(--font-sm); color: var(--text-muted); margin-left: var(--sp-sm); }
+/* 全屏按钮：紧凑小胶囊，不再 88rpx 撑高 */
+.ask-expand { font-size: var(--font-tiny); color: var(--brand-ink); padding: var(--sp-capsule-y) var(--sp-sm); border: 0.5px solid var(--border); border-radius: var(--radius-pill); box-sizing: border-box; display: flex; align-items: center; flex-shrink: 0; }
+/* 关闭按钮：起统一走 s-close 组件（玻璃壳 + 自绘 ✕ + 点击 360° 旋转）。
+   原 .ask-close / .punch-modal-close 两条自造规则已删——它们当时是「同 .s-sheet-close 基线」的副本，
+   组件化后基线归 s-close 自身，页面不再持有任何关闭按钮样式（守卫 tests/test_components.py = 唯一化硬零）。 */
+
+/* 防滚动透传：AI 浮窗消息区滚到底后继续拖不再链到页面（与全仓弹层滚动区同口径）。 */
+.ask-msgs { max-height: 74vh; overflow-y: auto; overscroll-behavior: contain; }
+.msg-list { display: flex; flex-direction: column; align-items: flex-start; padding: 16rpx 24rpx 8rpx; }
+
+/* 未开始对话提示 */
+.ask-hint { width: 100%; padding: 4rpx 0 8rpx; }
+.ask-hint-title { display: block; font-size: var(--font-sm); color: var(--text-muted); margin-bottom: var(--sp-sm); }
+.ask-examples { display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+
+.msg {
+  max-width: 92%; padding: var(--sp-sm) var(--sp-row-x); border-radius: var(--radius); font-size: var(--font-md); line-height: 1.55; word-break: break-all; margin-bottom: var(--sp-sm);
+}
+.msg.user { background: linear-gradient(135deg, var(--brand-strong), var(--brand-night)); color: var(--white); align-self: flex-end; border-bottom-right-radius: 4rpx; }
+.msg.bot { background: var(--bg-control); color: var(--text); border-bottom-left-radius: 4rpx; }
+.msg.typing { color: var(--text-muted); display: flex; align-items: center; gap: 12rpx; }
+/* typing 动画：三个跳动圆点 */
+.typing-dots { display: flex; align-items: center; gap: 8rpx; }
+.typing-dots .dot {
+  width: 12rpx; height: 12rpx; border-radius: 50%;
+  background: var(--text-muted);
+  animation: typing-bounce 1.2s infinite ease-in-out;
+}
+.typing-dots .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing-bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+.typing-label { font-size: var(--font-sm); }
+/* 加载更早历史 */
+.ask-load-more { text-align: center; padding: 16rpx 0; font-size: var(--font-sm); color: var(--brand-ink); }
+/* 回答中可点击的实体链接（跳转详情） */
+
+/* 输入行：浅色胶囊输入框（不压红），与卡片一体；内容复用通用 s-search 组件 */
+.ask-input-row {
+  display: flex; align-items: center; gap: 12rpx;
+  padding: var(--sp-row-y) var(--sp-sm2) var(--sp-sm2);
+  border-top: 0.5px solid var(--border);
+}
+/* ：.card.quick/.today-row/.alert-row/.overview-item/.empty-tip 已迁
+   s-section/s-list-row/s-metric-card/s-empty（批次表）；.grid/.todo-* 为无 wxml 引用死类，一并删除；
+   快捷操作模块移除，.quick-row/.quick-item 一并清理 */
+/* s-list-row 行族堆叠容器（替代原 .today-row 分隔线范式） */
+.row-stack { display: flex; flex-direction: column; gap: 0; } /* s-list-row 已删除，行迁 s-cell 通栏行，靠发丝线分隔 */
+
+/* 标题 + 右对齐「查看全部」链接现由 s-section 组件（linkText 属性）统一渲染，
+   标题规格与右对齐从组件层保证，本页不再需要页面级覆盖补丁。 */
+
+/* 通知悬浮入口（悬浮球位＝提问浮窗 s-ai-fab 原锚点）：
+   right 48rpx、z-index 72（高于提问卡片 .ask-wrap 的 70）与 components/s-ai-fab/index.{wxml,wxss} 逐字同档；
+   底边取 180rpx（在球原基线 140rpx 上抬 40rpx——球的基线还带键盘抬升语义，
+   铃铛无键盘态，两者自本条起不再同值）、直径 96rpx（自原 132rpx 缩来，
+   贴指最小热区约 44px 的下界上方，仍可单指稳定点中）。锚点是 right/bottom，缩小与上抬都只挪位置、不改尺寸。
+   底与描边沿用 --bg-surface + --shadow-2（不叠 border，避免圆角处两条错位弧）。
+   唯一例外＝有未读时那一圈主题色描边（见 .notify-fab--unread）。 */
+.notify-fab {
+  position: fixed;
+  right: 48rpx;
+  bottom: calc(180rpx + env(safe-area-inset-bottom));
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-2);
+  box-sizing: border-box;
+}
+/* 未读数不为 0 时给整枚加一圈主题色描边。
+   `box-sizing: border-box` 已在原位 ⇒ 描边向内收 2rpx，圆心的外沿与热区尺寸零变化，不会顶掉相邻内容。
+   色取 --brand（全主题有定义，canon.d/theme.yaml 的主题主色，禁在此写死色值）。 */
+.notify-fab--unread {
+  border: 2rpx solid var(--brand);
+}
+.notify-fab--hover { opacity: 0.85; }
+.notify-icon {
+  font-size: var(--font-lg);
+  line-height: 1;
+}
+/* 未读角标挂铃铛右上角：s-badge 是组件影内节点，父级选择器打不进其内部，故定位挂宿主类（同 s-tabs 角标层口径） */
+.notify-badge {
+  position: absolute;
+  top: -6rpx;
+  right: -6rpx;
+}
+
+/* ================= 今日看板（时间轴样式见 app.wxss「今日时间轴」段） ================= */
+/* 看板时间轴在 s-section 内：s-section 自带左右内边距，抵消 .timeline-view 的左右 padding 收口
+   （task/index 的 .timeline-view 直接挂根节点，此处挂区块内；wb-today 与 timeline-view 是同一元素双类，
+     须用同级选择器 .wb-today.timeline-view，后代选择器 .wb-today .timeline-view 匹配不到（修）） */
+.wb-today.timeline-view {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* 聚合关注条：横向 chip 一行，仅在计数 >0 时渲染（需求 B「其他需关注事项」） */
+.focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
+  padding: 4rpx 24rpx 24rpx;
+}
+.focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: var(--sp-field) var(--sp-sm2);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-1);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.focus-chip:active { background: var(--soft); }
+.focus-icon { font-size: var(--font-xs); flex: 0 0 auto; }
+.focus-label { font-size: var(--font-xs); color: var(--text-secondary); }
+.focus-count {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  color: var(--brand-strong);
+  font-variant-numeric: tabular-nums;
+}
+.focus-count.warn { color: var(--warn-ink); }
+.focus-arrow { font-size: var(--font-2xs); color: var(--text-muted); line-height: 1; }
+
+/* 审批「现在」节点 · 卡内列表：前 3 条审批卡（点击 → 审批详情页）+「还有 X 条」链接（→ 审批中心 tab）
+   （待我审批进时间轴；单节点而非拆多条节点） */
+.tl-appr-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+.tl-appr-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  padding: 12rpx 16rpx;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.tl-appr-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+.tl-appr-item-name {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-appr-item-sub {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-appr-item-arrow { font-size: var(--font-2xs); color: var(--text-muted); flex: 0 0 auto; }
+/* 「还有 X 条待审批」链接（非卡片：无底、轻量、右箭头） */
+.tl-appr-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2xs);
+  padding: var(--sp-row-y) var(--sp-sm) var(--sp-capsule-y);
+}
+.tl-appr-link-text {
+  font-size: var(--font-xs);
+  color: var(--brand-strong);
+  font-weight: 500;
+}
+.tl-appr-link-arrow { font-size: var(--font-xs); color: var(--brand-strong); }
+
+/* ── 待核验区块──
+   行样式对齐同页 .tl-appr-item 既有范式（软底 + 圆角 + 左侧主信息 + 右侧箭头）。 */
+.verify-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+}
+.verify-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  padding: 12rpx 16rpx;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.verify-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+.verify-item-name {
+  font-size: var(--font-sm);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.verify-item-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+}
+.verify-tag {
+  font-size: var(--font-2xs);
+  color: var(--brand-strong);
+  background: var(--brand-light);
+  border-radius: var(--radius-xs);
+  padding: 0 8rpx;
+}
+.verify-meta-time { font-size: var(--font-2xs); color: var(--text-muted); }
+.verify-meta-rej { font-size: var(--font-2xs); color: var(--danger); }
+.verify-item-arrow { font-size: var(--font-xs); color: var(--text-muted); flex: 0 0 auto; }

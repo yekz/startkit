@@ -1,0 +1,7 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-metric-card"/>
+<view class="s-metric-card s-metric-card-color-{{colorIndex}} {{_sDebugOn ? 's-debug-ring' : ''}}" catchtap="onTap" hover-class="s-metric-hover">
+  <text class="s-metric-label">{{label}}</text>
+  <text class="s-metric-value {{valueClass}}">{{value}}</text>
+  <text class="s-metric-unit" wx:if="{{unit}}">{{unit}}</text>
+  <text class="s-metric-arrow" wx:if="{{clickable}}">›</text>
+</view>

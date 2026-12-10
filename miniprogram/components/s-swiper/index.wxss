@@ -1,0 +1,77 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-swiper： 轮播 */
+.s-swiper {
+  border-radius: var(--radius-lg);
+  background: var(--soft); /* 暖灰轮播底随主题自适应 */
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+
+.s-swiper-track {
+  white-space: nowrap;
+  scroll-snap-type: x mandatory;
+}
+
+.s-swiper-slide {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高 */
+  display: inline-block;
+  width: 100%;
+  min-height: 392rpx; /* 196px × 2 */
+  padding: 44rpx; /* 22px × 2 */
+  scroll-snap-align: start;
+  white-space: normal;
+  vertical-align: top;
+}
+
+.s-swiper-kicker {
+  display: block;
+  font-size: 22rpx; /* 11px × 2 */
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-xs2);
+}
+
+.s-swiper-title {
+  display: block;
+  font-size: 50rpx; /* 25px × 2 */
+  font-weight: 650;
+  color: var(--text);
+  margin-bottom: var(--sp-sm);
+}
+
+.s-swiper-cta {
+  display: inline-block;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.s-swiper-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 20rpx 0;
+}
+
+.s-swiper-dot {
+  width: 12rpx; /* 6px × 2 */
+  height: 12rpx;
+  border-radius: var(--radius-pill);
+  background: var(--text-muted); /* 随主题中性色：容器底 var(--soft)，深浅两档均可见 */
+  transition: width var(--dur-mid, .18s ease), background var(--dur-mid, .18s ease);
+}
+
+.s-swiper-dot-active {
+  width: 36rpx; /* 18px × 2 */
+  background: var(--brand); /* active 圆点用品牌红，随主题自适应 */
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

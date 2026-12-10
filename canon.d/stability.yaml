@@ -1,0 +1,142 @@
+# ===== 代码稳定性分层单一事实源（SSOT）=====
+# 背景：按稳定性证据把代码分为冻结/受控/活跃/自由四层——稳定代码不能轻易改，
+# 改动需更严格审查审批。本文档是分层事实的唯一权威源，守卫脚本只读配置、不硬编码。
+# 完整设计见 docs/architecture/稳定性分层治理.md。
+#
+# 治理规则：
+#   - 每个 layer 必须有 note（说明分层理由）——结构强制，缺 note 时守卫抛错。
+#   - 清单增删由 tests/test_guards_ratchet.py 指纹快照检测：任何改动都需有意识地更新快照。
+#   - 守卫消费方：scripts/check_stability_change.py（pre-commit + commit-msg 两段强制）。
+#   - 改完本文件跑：python tools/validate_canon.py && python -m pytest tests/test_stability_guard.py -q
+#
+# 本文件进 git（公开配置）；不参与 canon.yaml 的 Pydantic 强模型校验（守卫元数据，
+# 独立建模，同 guards.yaml 先例）。
+
+version: 1
+
+frozen:
+  note: >-
+    冻结层（默认禁止修改）：改错代价极高的数据完整性单源实现。任何修改须 owner／架构师
+    批准 + commit message 带 [FROZEN-APPROVED:<理由>] + 全量回归（verify_ssot.sh 六连）。
+    解除冻结 = 从 frozen 移入 controlled（降低治理等级，须 owner 确认 + 指纹快照更新）。
+    五项冻结理由：concurrent-write-guard.ts＝乐观锁单源（改错＝并发下库存净丢失）；
+    team-access.ts＝租户隔离单源（改错＝数据串店）；database/schema.ts＝Lucid 模型基座；
+    start/routes.ts＝action 注册表即契约（改＝全局影响）；services/util.ts＝错误码 SSOT
+    （改错＝全库错误语义错乱）。
+  values:
+    - server/app/services/lib/concurrent-write-guard.ts
+    - server/app/auth/team-access.ts
+    - server/database/schema.ts
+    - server/start/routes.ts
+    - server/app/services/util.ts
+
+controlled:
+  note: >-
+    受控层（owner 审批 + 对应域 docs/checklist/ 联动条目 + 全量回归 + commit message 带 [STABLE-CORE]）：
+    地基/守卫/线上运维/治理文档。owner 惯例：业务语义变更＝owner／架构师；守卫/基建/工具链＝架构师；
+    线上运维脚本＝owner。受控/冻结层改动后回归面＝全量（bash scripts/verify_ssot.sh），不走 pytest_scope 裁剪。
+    清单演进：季度级评审一次；任何增删须同步指纹快照并附理由。
+    串行篡改型清单（scripts/git-hooks/pytest_serial_files.txt）内未登记守卫测试整体在受控层——它们
+    写 canon.d/、生成物与三端源码，属治理敏感面，改错即「能改测试来绿灯」这条路径无审批。
+    server/tests/p*_guards.spec.ts 红线族维持自由层：防护在 Japa 全量红线门禁的文件内容本身，
+    不在分层标记；升格只加提交摩擦、零拦截增量。test_tamper_lists_sync.py 的硬不变式＝
+    串行清单与受控清单差集必须为空，两侧不得各自漂移。
+  values:
+    - canon.d/                                      # SSOT 域（含 guards.yaml / stability.yaml / 各子域）
+    - canon.yaml                                    # 装配壳（全局加载基座）
+    - server/app/auth/                              # 权限核心（RBAC 四层 SSOT）
+    - server/app/controllers/ApprovalCenterController.ts  # 审批状态机（低变更高影响）
+    - server/app/**/canon-*.generated.*             # server 生成物禁手改（G-2/G-7 fresh + 结构治理）
+    - server/app/utils/canon-rbac.ts                # 同族生成物：tools/gen_rbac_js.py 落盘名无 `.generated.` 中段，上一条 glob 命不中
+    - tests/conftest.py                             # 测试基座（自身即守卫）
+    - tests/test_action_routes_guard.py             # ARCH-16/19 守卫测试核心
+    - tests/test_ssot_coverage.py                   # S1-S5 + R2 兜底
+    - tests/test_guards_ratchet.py                  # 指纹快照（含 stability.yaml）
+    - tests/test_architecture.py                    # A 系列守卫本体
+    - tests/test_coverage_family.py                 # coverage 族（ratchet 下界 + coverage.yaml 新鲜度）
+    - tests/test_fixture_literal_guard.py           # ARCH-08 禁裸 fixture 字面量
+    - tests/test_guard_liveness.py                  # 守卫活性守卫（禁整模块静默跳过）
+    - tests/test_stability_guard.py                 # 稳定性守卫测试（守卫自身）
+    # ↓ 串行篡改型清单余下文件整体在受控层（清单单源 =
+    #   scripts/git-hooks/pytest_serial_files.txt；两侧不得漂移由 test_tamper_lists_sync.py 互查）
+    - tests/test_design_canon.py                     # canon 值/设计契约篡改自证（写 canon.d/）
+    - tests/test_us_list_fresh.py                    # US ↔ 测试用例映射新鲜度
+    - tests/test_wxml_handlers.py                    # 小程序 wxml 事件绑定守卫（重编产物 + 测试库）
+    - tests/test_rbac_matrix_fresh.py                # RBAC 矩阵新鲜度
+    - tests/test_rules_registry.py                   # 规则注册表归档/一致性（写生成物面）
+    - tests/test_seed_canon_contract.py              # 种子 ↔ canon 契约
+    - tests/test_structural_governance.py            # 结构治理（registry 双解析器互查等）
+    - tests/miniprogram/fixtures/ids.js             # fixture 唯一事实源
+    - tools/canon_schema.py                         # 加载基座（fan-in 极高）
+    - tools/canon_orchestrator.py                   # 生成链唯一入口
+    - tools/validate_canon.py                       # 守卫工具链
+    - tools/check_ssot.py                           # SSOT 守卫总检
+    - tools/check_ssot_completeness.py              # SSOT 完备性检查
+    - tools/check_ghost_tokens.py                   # 幽灵 token 检查
+    - tools/ssot_route.py                           # SSOT 精确路由
+    - tools/coverage_ratchet.py                     # 覆盖 ratchet
+    - scripts/check_stability_change.py             # 稳定性守卫（守卫自身）
+    - scripts/lib/stability_common.py               # 稳定性判定公共模块（守卫自身）
+    - scripts/git-hooks/pre-commit                  # 门禁自身（被改=门禁失效）
+    - scripts/git-hooks/pre-merge-commit            # 合并自动提交门禁（委托 pre-commit，被改=合并零守卫态入库）
+    - scripts/git-hooks/commit-msg                  # 门禁自身（标记强制）
+    - scripts/git-hooks/post-commit                 # 跳账登记位（被改=--no-verify 欠账不可见）
+    - scripts/git-hooks/no_verify_ledger.py         # 跳账判据本体（分层判定单点）
+    - scripts/git-hooks/pytest_scope.py             # 门禁自身（裁剪逻辑）
+    # ↓ 按域定向回归：域裁剪的规则实现与统一入口，与 pytest_scope.py 同类
+    #   （改它们＝改「哪些测试会被选中」，故须 owner 审批 + [STABLE-CORE] + 全量回归）
+    - scripts/git-hooks/domain_scope.py             # 门禁自身（域裁剪规则唯一实现）
+    - scripts/run-domain-tests.sh                   # 门禁自身（域回归统一入口）
+    # ↓ 夹具根回收器有**删除权**——
+    #   判据写坏的两个方向都是「门禁自己受伤」：把 tsx／node 编译缓存与孤儿库回收节奏戳当垃圾清
+    #   ＝每轮白付重编＋重扫代价；类别白名单失守＝别人正在用的夹具被摘走。故与 pre-commit 同层。
+    - scripts/git-hooks/tmpdir_recycle.py           # 门禁自身（scripts/tmp/pytest-tmp 回收判据单源）
+    - scripts/check_e2e_mapping_sync.py             # R2 双保险守卫
+    - docs/system/工程纪律手册.md                    # 铁律权威源（机制变更严格）
+    # ↓ pre-commit 实际调用的闸门脚本与受控清单对账：被调用件须在册，否则「改了不需要任何审批」；
+    #   提交链本体 scripts/git-lock 一并纳入。
+    - scripts/git-lock                              # 提交链本体（两阶段锁 + 归属守卫 + 自动 merge/push）
+    - scripts/git-lock.py                           # 提交链 v1（单锁窗，与上者同源）
+    # 门禁装配与自刷新
+    - scripts/install-git-hooks.sh                  # 钩子部署清单（漏装=该门禁在装机态根本不存在）
+    - scripts/git-hooks/self-refresh.sh             # 钩子自刷新（被改=新克隆装不上正确门禁）
+    - scripts/git-hooks/run-guard-tests.py          # 守卫用例串行调度
+    - scripts/git-hooks/run_doc_guards.py           # 文档面守卫调度
+    - scripts/git-hooks/log_test_run.py             # 测试运行账（棘轮/覆盖率输入）
+    - scripts/ensure-deps.sh                        # 依赖自愈装配
+    - scripts/git-hooks/admin-web-tsc-gate.sh       # admin-web 类型门禁
+    - scripts/git-hooks/server-tsc-gate.sh          # server 类型门禁
+    - scripts/run-miniprogram-tests.sh              # 小程序套件入口（人工跑，未门禁化）
+    # 门禁内的独立闸门
+    - scripts/secret_scan.py                        # 密钥扫描（漏了即泄密）
+    - scripts/check_conflict_markers.py             # 冲突标记扫描（T2 坏文件打包事故的闸）
+    - scripts/check_change_linkage.py               # 改动 A 必查 B/C 联动
+    - scripts/audit_no_verify_linkage_debt.py       # 跳账事后审计（把 --no-verify 欠账变可见）
+    - scripts/framework_gate.py                     # 框架层守卫
+    - scripts/docs_lint.py                          # 文档死链/术语/版本/孤儿
+    - scripts/check_test_citation_liveness.py       # 测试引用存活（A12①）
+    - scripts/git-hooks/check_todo_discipline.py    # 待办表结构/状态/减行闸（D3-D8）
+    - scripts/git-hooks/check_todo_claim.py         # 待办声明对账
+    - tools/check_md_table_structure.py             # md 表格结构闸
+    - tools/check_doc_drift.py                      # 文档漂移闸
+    - tools/build_docs.py                           # docs 站点构建（门禁 4.5 步输入）
+    - tools/gen_coverage_matrix.py                  # 覆盖矩阵生成（不进 orchestrator 归口，故单列）
+    - scripts/gen_api_docs.py                       # API 文档生成
+    # canon 生成器（已归口 canon_orchestrator，但本体可改＝生成契约可改，须审批）
+    - tools/gen_collections_js.py
+    - tools/gen_business_js.py
+    - tools/gen_enums_js.py
+    - tools/gen_error_codes_js.py
+    - tools/gen_notify_js.py
+    - tools/gen_rbac_js.py
+
+volatile_skip_dirs:
+  note: >-
+    自由层豁免目录（gitignored/一次性产物，不登记不拦截）：改这些目录下文件
+    不触发稳定性守卫。tests/tmp- 为前缀豁免（tests/tmp-* 一次性测试产物）。
+  values:
+    - scripts/tmp/
+    - outputs/
+    - tests/tmp-
+    - .pytest_cache/
+    - docs_dist/

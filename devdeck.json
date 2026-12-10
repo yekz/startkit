@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "project": "app",
+  "services": [
+    {
+      "id": "dev",
+      "type": "command",
+      "name": "dev.sh",
+      "cmd": "bash scripts/dev.sh",
+      "shell": "bash",
+      "subtitle": "一次起 server + admin-web（脚本自己管端口回收）",
+      "portCheck": "self",
+      "url": "http://127.0.0.1:3340",
+      "entries": [
+        {
+          "port": 3340,
+          "label": "server",
+          "url": "http://127.0.0.1:3340",
+          "hint": "tsx watch bin/server.ts"
+        },
+        {
+          "port": 5181,
+          "label": "admin",
+          "url": "http://127.0.0.1:5181"
+        }
+      ],
+      "logFiles": [
+        "scripts/tmp/*.log"
+      ],
+      "autoRestart": true
+    },
+    {
+      "id": "docs",
+      "type": "command",
+      "name": "docs 文档站",
+      "cmd": "python scripts/serve_docs.py --port 8767",
+      "shell": "cmd",
+      "port": 8767,
+      "url": "http://127.0.0.1:8767",
+      "subtitle": "Docsify 站点 · 零依赖 Python",
+      "readyRegex": "Serving|http://127.0.0.1",
+      "autoRestart": true
+    }
+  ]
+}

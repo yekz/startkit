@@ -1,0 +1,67 @@
+/* s-activity-feed：列表卡内混合进展时间线（列表混合时间线方案）
+
+   字号是「比卡片正文小一级」的口径：正文 --font-2xs（卡片 .card-line 走 --font-xs），
+   标签与时间再降一档到 --font-mini —— 列表卡要的是能扫到动静，不是读全文，
+   故整块压在正文之下两档，避免与单据标题抢层级。值全落 token，禁逐 px 转录。
+
+   无分割线：分割线是详情页本体尾部（原 `s-follow-bar` 的 divider 形态，该组件已随
+   〔follow 域删除〕整目录下线）的口径，
+   列表卡信息密度低、靠 --sp-sm 上间距分层即可。
+
+   :host display 必须显式声明——组件宿主默认 inline，垂直 margin 对 inline 无效，
+   页面给的 mb / mt 系列外部类会静默失效（守卫 tests/test_components.py）。 */
+:host {
+  display: block;
+}
+
+.s-activity-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+  margin-top: var(--sp-sm);
+}
+
+.s-activity-feed-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2xs);
+  min-width: 0;
+}
+
+.s-activity-feed-tag {
+  flex: none;
+  font-size: var(--font-mini);
+  color: var(--text-muted);
+}
+
+/* 作者：头像+名走 s-user。
+   baseline 行内自定居中——自定义组件宿主按 flex 项参与基线推导时退化为底边，
+   不居中会让头像整体坠到文字下沿；flex:none 防窄屏把名字挤没。 */
+.s-activity-feed-user {
+  flex: none;
+  align-self: center;
+}
+
+/* 正文单行省略：列表卡不撑高（服务端已把正文裁到 60 字，这里只防极端窄屏） */
+.s-activity-feed-body {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-2xs);
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-activity-feed-time {
+  flex: none;
+  font-size: var(--font-mini);
+  color: var(--text-muted);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

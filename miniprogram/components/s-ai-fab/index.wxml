@@ -1,0 +1,19 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-ai-fab"/>
+<view
+  class="ai-fab {{active ? 'active' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}"
+  style="width:{{size}}rpx;height:{{size}}rpx;bottom:calc({{bottom}}rpx + env(safe-area-inset-bottom));"
+  hover-class="ai-hover"
+  hover-stay-time="80"
+  catchtap="onTap"
+  catchtouchmove="onTouch"
+  aria-label="AI 入口"
+>
+  <view class="ai-fab-inner">
+    <view class="ai-scale">
+      <!-- 液态发光球：canvas 绘制 12 点摆动闭合曲线，品牌红渐变叠加，随触摸起伏 -->
+      <canvas type="2d" id="aiCanvas" class="ai-canvas"></canvas>
+      <!-- 品牌核心字 -->
+      <view class="ai-glyph" style="font-size:{{size * 0.30}}rpx;">问</view>
+    </view>
+  </view>
+</view>

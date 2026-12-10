@@ -1,0 +1,23 @@
+{
+  "navigationBarTitleText": "任务详情",
+  "usingComponents": {
+    "form-mount-panel": "/components/form-mount-panel/index",
+    "s-assignee-line": "/components/s-assignee-line/index",
+    "s-button": "/components/s-button/index",
+    "s-comment-list": "/components/s-comment-list/index",
+    "s-dialog": "/components/s-dialog/index",
+    "s-empty": "/components/s-empty/index",
+    "s-form-item": "/components/s-form-item/index",
+    "s-input": "/components/s-input/index",
+    "s-item-card": "/components/s-item-card/index",
+    "s-loading": "/components/s-loading/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-photo-grid": "/components/s-photo-grid/index",
+    "s-progress": "/components/s-progress/index",
+    "s-sheet": "/components/s-sheet/index",
+    "s-time": "/components/s-time/index",
+    "s-toast": "/components/s-toast/index",
+    "s-user": "/components/s-user/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

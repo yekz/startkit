@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>库存总览 · SAMPLE APP</title>
+<link rel="stylesheet" href="css.css">
+</head>
+<body data-page="index">
+
+<!-- ================= 顶部导航 ================= -->
+<nav class="topnav"><div class="nav-in">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>示例应用<em>SAMPLE APP</em></span>
+  <div class="nav-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input placeholder="搜索物品名 / 标签 / 备注…"></div>
+  <span class="nav-user"><span class="avatar">王</span>王老板 · 老板</span>
+</div></nav>
+
+<div class="layout">
+  <!-- ================= 侧栏 ================= -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <div class="sn-h">工作台</div>
+      <a class="side-link" data-page="index" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>库存总览<span class="cnt">128</span></a>
+      <a class="side-link" data-page="review" href="review.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>审核中心<span class="cnt alert">3</span></a>
+      <a class="side-link" data-page="reports" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>统计报表</a>
+      <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>审计日志</a>
+      <a class="side-link" data-page="settings" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>备份与设置</a>
+    </nav>
+    <div class="sn-h">位置</div>
+    <div class="folder-tree" id="folderTree"><!-- JS 渲染 --></div>
+    <div class="ft-new"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新建位置</div>
+  </aside>
+
+  <!-- ================= 主内容 ================= -->
+  <main class="main">
+    <div class="page-title">库存总览
+      <span class="tag tag-blue" id="scopeTag">全部物品</span>
+    </div>
+    <div class="page-sub">家庭 + 团队库存统一视图 · 共 <b id="totalCnt">0</b> 件 · 临期 ≤7 天 <b style="color:var(--red)" id="expCnt">0</b> 件</div>
+
+    <div class="toolbar">
+      <select id="fCat"><option value="">全部分类</option><option>美妆护肤</option><option>服装</option><option>食品</option><option>保健</option><option>家电</option><option>家居</option></select>
+      <select id="fTeam"><option value="">全部团队 / 家庭</option><option>家庭</option><option>上海淮海店</option><option>成都春熙路店</option></select>
+      <select id="fStatus"><option value="">全部状态</option><option value="exp">临期（≤7天）</option><option value="warn">30 天内到期</option><option value="ok">正常</option></select>
+      <span class="spacer"></span>
+      <div class="view-toggle"><button id="viewGrid" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>网格</button><button id="viewList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/></svg>列表</button></div>
+    </div>
+
+    <div class="batch-bar hidden" id="batchBar">
+      <b id="selCnt">已选 0 项</b><span class="actions">
+        <button class="btn btn-sm" id="btnBatchMove">移动位置</button>
+        <button class="btn btn-sm btn-green" id="btnBatchMark">标记用掉</button>
+        <button class="btn btn-sm btn-danger" id="btnBatchDel">删除</button>
+      </span>
+    </div>
+
+    <div class="grid" id="itemGrid"><!-- JS 渲染 --></div>
+
+    <!-- 空态占位 -->
+    <div class="empty hidden" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+      <b>没有匹配的物品</b><span>调整搜索词或筛选条件后重试</span>
+    </div>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  const items = MOCK.items;
+  const $ = function (id) { return document.getElementById(id); };
+
+  /* ---- 文件夹树 ---- */
+  function renderTree(nodes, depth) {
+    depth = depth || 0;
+    let html = '';
+    nodes.forEach(function (n) {
+      const hasKids = n.children && n.children.length;
+      html += '<div class="ft-item' + (n.open ? ' open' : '') + '">';
+      html += '<div class="ft-row" data-id="' + n.id + '">';
+      if (hasKids) {
+        html += '<svg class="ft-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>';
+      } else {
+        html += '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+      }
+      html += '<span>' + esc(n.name) + '</span><span class="n">' + n.n + '</span></div>';
+      if (hasKids) html += '<div class="ft-children">' + renderTree(n.children, depth + 1) + '</div>';
+      html += '</div>';
+    });
+    return html;
+  }
+  $('folderTree').innerHTML = renderTree(MOCK.locations);
+  $('folderTree').addEventListener('click', function (e) {
+    const row = e.target.closest('.ft-row');
+    if (!row) return;
+    const item = row.parentElement;
+    if (item.classList.contains('ft-item')) {
+      item.classList.toggle('open');
+      row.classList.add('active');
+      item.parentElement.querySelectorAll('.ft-row.active').forEach(function (r) { if (r !== row) r.classList.remove('active'); });
+    }
+  });
+
+  /* ---- 卡片 / 列表渲染 ---- */
+  let view = 'grid';
+  function selected() {
+    return Array.from(document.querySelectorAll('.item-card.selected,.item-row.selected'))
+      .map(function (el) { return el.dataset.id; });
+  }
+  function render() {
+    const q = (window._kw || '').trim();
+    const kw = q;
+    const fCat = $('fCat').value, fTeam = $('fTeam').value, fStatus = $('fStatus').value;
+    const list = items.filter(function (it) {
+      if (fCat && it.cat !== fCat) return false;
+      if (fStatus && expStatus(it) !== fStatus) return false;
+      if (kw && (it.name + it.tags.join('') + it.note).indexOf(kw) < 0) return false;
+      return true;
+    });
+    $('totalCnt').textContent = items.length;
+    $('expCnt').textContent = items.filter(function (i) { return i.expDays !== null && i.expDays <= 7; }).length;
+    $('emptyState').classList.toggle('hidden', list.length > 0);
+    $('scopeTag').textContent = '全部物品';
+
+    const container = $('itemGrid');
+    container.className = view === 'grid' ? 'grid' : 'list';
+    container.innerHTML = list.map(function (it) {
+      const st = expStatus(it);
+      const expCls = st === 'exp' ? ' expired' : '';
+      const meta = it.loc + ' · ' + it.cat;
+      if (view === 'grid') {
+        return '<div class="item-card' + expCls + '" data-id="' + it.id + '">' +
+          '<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>' +
+          '<div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg>' +
+          (st === 'exp' ? '<span class="tag-exp">临期 ' + it.expDays + ' 天</span>' : '<span class="tag-ok"></span>') +
+          '</div><div class="body"><div class="nm">' + esc(it.name) + '</div>' +
+          '<div class="meta">' + esc(meta) + '</div>' +
+          '<div class="foot"><span class="qty">数量 <b>' + it.qty + '</b> ' + it.unit + '</span><span class="price">' + fmtPrice(it.price) + '</span></div>' +
+          '</div></div>';
+      }
+      return '<div class="item-row' + expCls + '" data-id="' + it.id + '">' +
+        '<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>' +
+        '<div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg></div>' +
+        '<span class="nm">' + esc(it.name) + '</span><span class="meta">' + esc(meta) + '</span>' +
+        '<span class="qty">×' + it.qty + '</span><span class="price">' + fmtPrice(it.price) + '</span>' +
+        (st === 'exp' ? '<span class="tag tag-red">临期 ' + it.expDays + ' 天</span>' : (st === 'warn' ? '<span class="tag tag-orange">' + it.expDays + ' 天</span>' : '<span class="badge-dot b-green"></span>')) +
+        '</div>';
+    }).join('');
+    updateBatch();
+  }
+
+  /* ---- 详情抽屉 ---- */
+  function showDetail(id) {
+    const it = items.find(function (i) { return i.id === id; });
+    if (!it) return;
+    const st = expStatus(it);
+    openDrawer(
+      '<h5>物品信息</h5>' +
+      '<div class="field"><span class="k">名称</span><span class="v">' + esc(it.name) + '</span></div>' +
+      '<div class="field"><span class="k">分类</span><span class="v">' + esc(it.cat) + '</span></div>' +
+      '<div class="field"><span class="k">数量</span><span class="v">' + it.qty + ' ' + esc(it.unit) + '</span></div>' +
+      '<div class="field"><span class="k">单价</span><span class="v">' + fmtPrice(it.price) + '</span></div>' +
+      '<div class="field"><span class="k">位置</span><span class="v">' + esc(it.loc) + '</span></div>' +
+      '<div class="field"><span class="k">保质期</span><span class="v' + (st === 'exp' ? ' red' : '') + '">' + (it.exp || '—') + (it.expDays !== null ? '（' + it.expDays + ' 天后到期）' : '') + '</span></div>' +
+      '<div class="field"><span class="k">备注</span><span class="v">' + esc(it.note) + '</span></div>' +
+      '<div class="field"><span class="k">版本号</span><span class="v">v7（乐观锁）</span></div>' +
+      '<h5>变更轨迹（审计）</h5>' +
+      '<div class="timeline">' +
+      '<div class="tl"><div class="t">08-11 10:02</div><div class="op">' + esc(it.upd) + ' · 编辑</div></div>' +
+      '<div class="tl"><div class="t">08-10 18:20</div><div class="op">王老板 · 入库</div></div>' +
+      '<div class="tl"><div class="t">08-09 09:00</div><div class="op">王老板 · 创建</div></div>' +
+      '</div>' +
+      '<h5>并发冲突提示</h5>' +
+      '<div class="field"><span class="k">乐观锁</span><span class="v green">多人同时编辑时后提交者将收到冲突提示</span></div>'
+    );
+    const foot = document.querySelector('.drawer .d-foot');
+    foot.innerHTML = '<button class="btn">编辑</button><button class="btn btn-green">标记取用</button><button class="btn btn-danger">提交报废申请</button>';
+  }
+
+  /* ---- 批量操作 ---- */
+  function updateBatch() {
+    const n = selected().length;
+    $('batchBar').classList.toggle('hidden', n === 0);
+    $('selCnt').textContent = '已选 ' + n + ' 项';
+  }
+  $('itemGrid').addEventListener('click', function (e) {
+    const card = e.target.closest('.item-card,.item-row');
+    if (!card) return;
+    if (e.target.closest('.ck')) {
+      card.classList.toggle('selected');
+      updateBatch();
+      return;
+    }
+    showDetail(card.dataset.id);
+  });
+  $('btnBatchDel').addEventListener('click', function () {
+    confirmModal('删除确认', '将删除已选 ' + selected().length + ' 件物品（删除为敏感操作，店员需审核，管理员直接生效）。删除前自动写入审计日志。', function () {
+      selected().forEach(function (id) {
+        const el = document.querySelector('[data-id="' + id + '"]');
+        if (el) el.remove();
+      });
+      updateBatch();
+    });
+  });
+  $('btnBatchMove').addEventListener('click', function () {
+    confirmModal('移动位置', '选择目标位置后批量移动（工程版提供位置选择器）。', function () { updateBatch(); });
+  });
+  $('btnBatchMark').addEventListener('click', function () {
+    confirmModal('标记用掉', '将已选物品数量减 1 并写审计日志。', function () { updateBatch(); });
+  });
+
+  /* ---- 视图切换 / 筛选 ---- */
+  $('viewGrid').addEventListener('click', function () { view = 'grid'; $('viewGrid').classList.add('active'); $('viewList').classList.remove('active'); render(); });
+  $('viewList').addEventListener('click', function () { view = 'list'; $('viewList').classList.add('active'); $('viewGrid').classList.remove('active'); render(); });
+  ['fCat', 'fTeam', 'fStatus'].forEach(function (id) { $(id).addEventListener('change', render); });
+  document.querySelector('.nav-search input').addEventListener('input', function (e) {
+    window._kw = e.target.value;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

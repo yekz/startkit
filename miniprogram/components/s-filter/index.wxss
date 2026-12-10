@@ -1,0 +1,52 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.s-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: var(--sp-sm);
+}
+
+.s-filter-pill {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高（36px vs 设计 28px） */
+  padding: 8rpx 28rpx;
+  border-radius: var(--radius-pill);
+  background: var(--bg-control); /* 未选中态跟随主题控件面：与继承文字色 --text 全主题 ≥4.5:1（含深色档） */
+  font-size: var(--font-xs);
+  /* 载体取 --shadow-inset 描边环（同 s-chip 口径）：neutral（墨玉）把 --bg-control 与
+     --bg-canvas 同定为纯白且 --shadow-1 为 none，未选中胶囊在该主题白压白不可辨 */
+  box-shadow: var(--shadow-inset);
+  min-height: 56rpx;
+  display: inline-flex;
+  align-items: center;
+}
+
+.s-filter-active {
+  background: var(--brand-strong); /* 原 chrome 底在深色主题反白为浅色 → 白字 1.13:1 失效；改品牌深红（全主题 5.41+） */
+  color: var(--white);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}
+
+.s-filter-count {
+  margin-left: 6rpx;
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  color: var(--brand);
+  background: var(--brand-weak);
+  padding: 0 8rpx;
+  border-radius: 999rpx;
+  line-height: 1.4;
+}
+
+.s-filter-active .s-filter-count {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.25);
+}

@@ -1,0 +1,14 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-photo-grid"/>
+<view wx:if="{{displayImages.length}}" class="s-photo-grid {{size === 'compact' ? 's-photo-grid--compact' : size === 'xs' ? 's-photo-grid--xs' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <image
+    wx:for="{{displayImages}}"
+    wx:key="*this"
+    src="{{item}}" webp
+    mode="aspectFill"
+    lazy-load
+    class="s-photo-grid-img"
+    catch:tap="onTap"
+    bind:error="onImgError"
+    data-idx="{{index}}"
+  />
+</view>

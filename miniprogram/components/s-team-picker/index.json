@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-picker": "/components/s-picker/index",
+    "s-icon": "/components/s-icon/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

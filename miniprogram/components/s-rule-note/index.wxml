@@ -1,0 +1,5 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-rule-note"/>
+<view class="s-rule-note {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <text wx:if="{{text}}">{{text}}</text>
+  <slot></slot>
+</view>

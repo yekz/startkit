@@ -1,0 +1,251 @@
+# ============ 密钥与凭据（PRD 5.5）============
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+miniprogram/project.private.config.json
+outputs/.deploy/
+
+# ============ 构建产物 ============
+node_modules/
+dist/
+build/
+.build/
+miniprogram_npm/
+*.min.js
+# miniprogram 端 .ts 单一真相源：.js 为 DevTools 构建时编译产物，不入库（见 docs/design/小程序端/组件库设计-V3.0.md §工程基线）
+# miniprogram_npm/ 已在上方整体忽略，其 .js 不受本规则影响
+miniprogram/**/*.js
+coverage/
+.admin-web/dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+# vite 加载配置时的临时文件（timestamp-*.mjs）
+*.timestamp-*.mjs
+
+# ============ 一次性产物（临时脚本/日志/备份/快照）============
+scripts/tmp/
+tools/tmp/
+server/scripts/tmp/
+*.log
+*.tmp
+*.bak*
+backup/
+backups/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+# 测试临时输出（验证运行产物，不入库）
+tests/tmp-*
+# ============ server/ Phase 0 临时产物 ============
+server/.adonisjs/
+server/tmp/
+server/tmp-server.*
+# server/shared/：运行态持久数据（data/数据库、uploads/附件、backups/）——不入库；部署时 server/shared → $SHARED_DIR 整体软链
+server/shared/data/
+server/shared/uploads/
+server/shared/backups/
+
+# ============ 本地工具与系统 ============
+.idea/
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# ============ 项目私有 ============
+.workbuddy/
+# 例外：根目录 skills/ 是团队共享的项目级技能（随代码版本化，clone 即得），必须入库；
+#       .workbuddy/ 其余内容（含 memory/）属个人数据继续忽略。
+#       skills/feature-dev/ 是本仓唯一项目级技能（通用，不含业务语义）。
+#       项目级/用户级链接由该技能 install-skill.sh 创建（Qoder 落点 .qoder/skills 与 ~/.qoder-cn/skills）。
+# .workbuddy-ai/：同一类工具私有态（本机 agent 的 memory/ 等），与 .workbuddy/ 同口径忽略。
+#       项目事实一律落 git 跟踪文件（AGENTS.md 元规则），不靠该目录传递，故忽略不影响任何会话。
+.workbuddy-ai/
+skills/*
+!skills/feature-dev/
+!skills/feature-dev/**
+dist_old/
+.git.broken/
+# 对象库损坏恢复期间的临时备份/断裂快照（带时间戳，非成果，禁止入库）
+.git.broken-*/
+.git-backup-*/
+# 临时上传/拉取检查产物
+outputs/git-fetch-check.txt
+outputs/upload-info-*.json
+# 线上数据全量备份（含真实用户数据，禁止入库；scripts/backup-live.js 产物，2026-08-24）
+outputs/backup-live-*.json
+# 生产 MySQL 定点清除前置备份（prod-db-safe-wipe 流程产物，含真实用户数据，禁止入库；2026-09-12）
+outputs/backup-prod-app-*-prewipe.sql
+# 生产 MySQL 定点清除「积分点」前置备份（prod-db-safe-wipe 扣点清理产物，含真实用户数据，禁止入库；2026-09-13）
+outputs/backup-prod-app-*-prepoints-wipe.sql
+# 生产 MySQL 定向修复前置备份（如绑定修复，含真实用户数据，禁止入库；2026-09-12）
+outputs/backup-prod-app-bindfix-*.sql
+# 旧业务域镜像库本地备份（backups/xprj/*.sql，含客户姓名/脱敏手机号等 PII，禁入库；2026-10-04）
+# 顶层 `backups/`（见上方一次性产物块）已覆盖本目录，此处显式登记以自证 PII 禁提交口径。
+backups/xprj/
+# 每日错误日志原始 dump（scripts/fetch-error-logs.js 产物，含堆栈/openid，禁止入库；2026-08-26）
+outputs/error-reports/*/raw.json
+# MySQL 迁移工作区（S0 画像 + 基准库副本，含真实用户数据/本地态分析产物，禁止入库；2026-09-02）
+outputs/mysql-migration/
+# 体验版预览产物（preview-qr.png / preview-info.json，本地态不入库，2026-08-19 拍板）
+outputs/preview-*
+# ── 通用兜底：outputs/ 下一切「备份 / WIP 快照 / 生产数据导出」都不入库（2026-09-16，DEBT-E6）──
+# 口径：不用「一事一规则」逐条枚举（backup-live / backup-prod-app-*-prewipe / bindfix… 那种），
+#   每来一种新备份就要补一条 → 必然漏（实测 stash-backup-* / wip-backup-* / prod-*.txt 三类未覆盖）。
+#   改为「模式化兜底」：凡名字含 backup/wip/stash 或 prod- 前缀的导出物一律忽略。
+# 安全性优先：宁可多忽略（本地找文件不受影响），也不冒「含真实用户数据误入库」的风险。
+outputs/*backup*/
+outputs/*backup-*
+outputs/*-backup*
+outputs/wip-*
+outputs/stash-*
+outputs/prod-*
+outputs/**/*.sql
+outputs/**/*.dump
+
+# ============ 收编成果时的排除项（2026-08-15）============
+# 飞书抓取的原始数据（含敏感员工数据 + 大 JSON，非成果）
+outputs/feishu-data/
+
+# ============ Docsify 本地化资产（docsify v5，MIT 官方产物）============
+# 上面的 *.min.js 规则是构建产物惯例；docs/_docsify/ 下的 min.js 是版本库内 vendored 资产，需入库
+!docs/_docsify/*.min.js
+
+# ============ 生成物（由 canon.yaml 派生，靠脚本重建，不入库）============
+# 整篇机器文档（STATE/ENV/DESIGN/COLLECTION/RULES）：原 docs/generated/ → 已废除；
+# 方案 V1 §5.3：统一编译产物目录 docs_dist/（docs/ 模板源 → docs_dist/ 产物，git 不跟踪）。
+# 注意：gitignore 不支持行内注释（# 必须独占一行），否则 # 及后续文本会被当作模式本身。
+# 遗留旧产物目录（已废除，保留忽略以免误入库）
+docs/generated/
+# 统一编译产物（serve 启动 / 变动重编生成，服务只读）
+docs_dist/
+
+# ============ 机器派生的测试报告（纯产物，不入库；2026-08-23 彻底方案） ============
+# 这两个报告由生成器扫描测试/代码实时渲染，内容随代码演化必变：
+#   - 覆盖矩阵报告.md ← tools/gen_coverage_matrix.py
+#   - SSOT-完备性报告.md ← tools/check_ssot_completeness.py（serve_docs watcher 也会重刷）
+# 它们非 SSOT 输入（无下游守卫消费），入库只会制造「每次提交前后必变」的工作区噪声。
+# fresh 守卫（tests/test_coverage_matrix_fresh / test_ssot_completeness）已改 tmp 隔离，
+# 不依赖仓库真实文件；serve_docs 编译时自动生成到 docs_dist/testing/（在线文档可见）。
+# xfailed-债务清单.md 无生成脚本（pytest -rA 人工整理，含日期、更新低频），恢复 git 跟踪，
+# 避免 clone 后文档站死链；SSOT 输入类报告（RBAC-矩阵总览 / E2E-用户故事映射 / 测试体系全貌）保持跟踪。
+docs/testing/覆盖矩阵报告.md
+docs/testing/SSOT-完备性报告.md
+
+# ============ 机密（真实标识符，禁止入库）============
+# 结构模板见 canon.secrets.example.yaml（已入库，占位值）
+canon.secrets.yaml
+
+
+# ============ 测试运行产物（Playwright / node:test 运行缓存，不入库）============
+admin-web/test-results/
+# 小程序测试编译配置：harness compile() 每次动态生成（outDir 相对路径），非源文件不入库
+miniprogram/tsconfig.sim.json
+# 测试探针崩溃残留（test_design_canon 写后 os.remove；崩溃残留曾被 54ec90c0 误提交入库）
+/_drift-自证.md
+/_drift-版本自证-ghost.md
+/_drift-版本自证-history.md
+/_drift-code-自证.ts
+
+# ============ 本机会话状态广播文件（并行协作占位，不入库）============
+/.project_state.md
+
+.deploy-state/
+
+# ============ 本机会话 / 第三方工具残留（无源码，仅占位，不入库）============
+# server-src/：早期实验空壳，仅 2 个 .gitignore 文件，无源码无 git 历史
+/server-src/
+# tmp/：dev.sqlite 运行态临时库（真实库在 server/tmp/ 或 database/）
+/tmp/
+# .trae/：Trae IDE 会话文档，非项目源文件
+/.trae/
+# .qoder/：Qoder CLI 本机权限会话记录（settings.local.json），属工具私有态
+/.qoder/
+# .dsh-progress/：本机 agent 会话进度目录（session-<uuid>/ 空壳），属工具私有态
+/.dsh-progress/
+
+# ============ 稳定性分层快照（stability 工具每次运行刷写，属运行产物）============
+outputs/stability/review-diff-*.json
+
+# ============ server/scripts/tmp/：gen_action_types 运行产物（contract-todo.md 每次生成重写，不入库）============
+/server/scripts/tmp/
+# 旧业务域真机（MuMu 模拟器）截图：含真实客户姓名/明文手机号/员工手机号，PII 禁入库（2026-10-03 盘点取证产物）
+outputs/mumu-*.png
+# 旧业务域后台本机浏览器取证截图：镜像数据含客户/员工称呼，禁入库
+outputs/xprj-*.png
+
+# ============ TS 增量编译指纹：vite build / vue-tsc 每次重生成，机器本地态禁入库（2026-10-04 Windows 出包时首现未跟踪）============
+*.tsbuildinfo
+
+# 机器本地临时产物（lint 输出等）：守卫会扫未跟踪文件，这类中间文件不能落仓库根
+.tmp_*
+
+# ============ 编译产物移出 git（阶段 1：加忽略规则；阶段 2 再 git rm --cached）============
+# 口径：下列文件全部由 canon.d/ 事实源 + tools/gen_*.py / scripts/gen_api_docs.py 再生。
+# clone 后由 bootstrap-dev.sh ⑤b′ 自愈段跑 canon_orchestrator --all + gen_api_docs.py
+# + gen_guard_roster.py + gen_migration_ledger.py 补齐（schema.ts 另需 MySQL，阶段 2）。
+# 受保护对象（事实源骨架，不是产物，不得忽略）：
+#   - GEN_TPL 整篇模板源 8 份：docs/system/STATE_CANON.md、docs/ops/ENV_REFERENCE.md、
+#     docs/design/DESIGN_CANON.md、docs/prd/APPROVAL_CAPABILITIES.md、
+#     docs/prd/权限清单-内置角色模板.md、docs/data/COLLECTION_FIELDS.md、
+#     docs/data/RELATIONS.md、docs/prd/RULES.md
+#   - 含内嵌块的源文件：tests/test_themes.py、miniprogram/styles/themes/index.wxss、
+#     server/app/controllers/AuthController.ts、docs/design/**/视觉规范.md
+#   - server/app/models/AppBaseModel.ts（手写 Lucid 基类，其余 33 份模型由 gen_db_schema 生成）
+
+# --- 26 项 generated 命名产物 ---
+server/app/canon-enums.generated.ts
+admin-web/src/api/canon-enums.generated.ts
+miniprogram/utils/canon-enums.generated.ts
+server/app/utils/canon-collections.generated.cjs
+server/app/services/lib/canon-schema.generated.json
+server/app/services/lib/canon-error-codes.generated.ts
+admin-web/src/api/canon-error-codes.generated.ts
+miniprogram/utils/canon-error-codes.generated.ts
+server/app/services/lib/canon-holidays.generated.ts
+miniprogram/utils/canon-holidays.generated.ts
+server/app/services/lib/canon-notify.generated.js
+server/app/services/lib/canon-config.generated.ts
+server/app/services/lib/display-names.generated.ts
+miniprogram/utils/display-names.generated.ts
+miniprogram/utils/canon-status-color.generated.ts
+miniprogram/utils/theme.generated.ts
+server/app/approval-registry.generated.ts
+server/app/services/lib/canon-endpoints.generated.ts
+miniprogram/utils/canon-endpoints.generated.ts
+server/app/utils/canon-business.generated.cjs
+miniprogram/utils/canon-business.generated.ts
+admin-web/src/api/rbac-perms.generated.ts
+admin-web/src/api/action-keys.generated.ts
+miniprogram/utils/action-keys.generated.ts
+docs/data/接口/api-routes-generated.md
+docs/data/接口/api-reference-generated.md
+
+# --- 11 项非 generated 命名的代码/配置产物 ---
+packages/common/canon-enums.types.ts
+server/app/utils/canon-rbac.ts
+packages/common/action-contract.d.ts
+packages/common/dtos.d.ts
+server/database/migrations/100_init_mysql_schema.ts
+server/database/schema.ts
+canon.d/data.coverage.yaml
+canon.d/guards.roster.yaml
+tests/migration_content_ledger.txt
+docs/data/展示名.md
+docs/design/小程序端/component-demo-v3.1.html
+
+# --- GENERATED_DOCS 中仍 tracked 的 5 项人读视图（另 2 项 api-* 已在上方 26 项内）---
+docs/testing/action-权威覆盖索引.md
+docs/testing/RBAC-矩阵总览.md
+docs/prd/US-清单.md
+docs/testing/覆盖去重矩阵.md
+docs/testing/跨轨双钉对账单.md
+
+# --- Lucid 模型：33 份 gen_db_schema 产物；手写基类 AppBaseModel.ts 保留跟踪 ---
+server/app/models/*.ts
+!server/app/models/AppBaseModel.ts

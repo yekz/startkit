@@ -1,0 +1,78 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-page-intro： 页面头部 */
+.s-page-intro {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高 */
+  min-height: 376rpx; /* 188px × 2 */
+  padding: 80rpx 44rpx 56rpx; /* 40px 22px 28px × 2 */
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-3, 0 8rpx 30rpx rgba(104, 94, 88, 0.12));
+  position: relative;
+  overflow: hidden;
+  /* 标题 color:inherit 兜底 --text（深色主题提亮；black 变体白字优先级更高） */
+  color: var(--text);
+}
+
+/* radial 高光 */
+.s-page-intro::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 300rpx;
+  height: 300rpx;
+  background: radial-gradient(circle at 95% 0%, var(--intro-glow), transparent 24%);
+  pointer-events: none;
+}
+
+/* compact 变体 */
+.s-page-intro-compact {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高 */
+  min-height: 252rpx; /* 126px × 2 */
+  padding: 48rpx 44rpx 40rpx; /* 24px 22px 20px × 2 */
+}
+
+/* 红卡变体（dark）：品牌红主题深档红底，白字 5.41 AA */
+.s-page-intro-black {
+  background: var(--brand-strong);
+  color: var(--white);
+}
+
+/* 方案 C：黑 intro 高光改「霞光」 */
+.s-page-intro-black::after {
+  background: radial-gradient(circle at 95% 0%, var(--brand-glow, rgba(239, 51, 64, 0.16)), transparent 24%);
+}
+
+.s-page-intro-title {
+  display: block;
+  font-size: 58rpx; /* 29px × 2 */
+  font-weight: 650;
+  color: inherit;
+}
+
+.s-page-intro-compact .s-page-intro-title {
+  font-size: 50rpx; /* 25px × 2 */
+}
+
+.s-page-intro-desc {
+  display: block;
+  margin-top: var(--sp-sm);
+  font-size: 26rpx; /* 13px × 2 */
+  font-weight: 450;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.s-page-intro-black .s-page-intro-desc {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

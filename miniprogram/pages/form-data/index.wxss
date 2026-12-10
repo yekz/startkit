@@ -1,0 +1,72 @@
+/* 表单数据（老板专属）：多选筛选 + 提交记录列表 */
+.fd-filter {
+  padding: var(--sp-xs) 0;
+}
+
+.fd-list {
+  margin-top: var(--sp-xs);
+}
+
+.fd-item {
+  margin-bottom: var(--sp-md);
+}
+
+.fd-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-xs2);
+}
+
+.fd-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fd-team {
+  flex: none;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.fd-meta {
+  margin: var(--sp-xs2) 0 var(--sp-xs);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+/* form-submission-view 宿主须显式块级：自定义组件宿主默认 inline，垂直 margin 静默失效 */
+.fd-body {
+  display: block;
+}
+
+.fd-more {
+  padding: var(--sp-sm) 0 var(--sp-md);
+  text-align: center;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+/* 多选弹层：计数行 + 勾选列表（行视觉逐字照 components/s-tag-picker 的弹层族，样式隔离下页面自带一份） */
+.fd-sheet-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-xs2) 0 var(--sp-xs);
+  font-size: var(--font-sm); color: var(--text-muted);
+}
+.fd-sheet-acts { display: flex; gap: var(--sp-md); }
+.fd-sheet-act { color: var(--brand-ink); font-size: var(--font-sm); padding: 8rpx 4rpx; }
+.fd-sheet-list { max-height: 560rpx; }
+.fd-sheet-row {
+  display: flex; align-items: center; gap: 16rpx;
+  min-height: 88rpx; padding: 0 8rpx;
+  border-bottom: 0.5px solid var(--border);
+  font-size: var(--font-md); color: var(--text);
+}
+.fd-sheet-row-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+/* 长表单名不撑出行（同 tag-row-name 语义） */
+.fd-sheet-name { flex: 1; min-width: 0; }

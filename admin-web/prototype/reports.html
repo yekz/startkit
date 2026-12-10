@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>统计报表 · SAMPLE APP</title>
+<link rel="stylesheet" href="css.css">
+</head>
+<body data-page="reports">
+
+<!-- ================= 顶部导航 ================= -->
+<nav class="topnav"><div class="nav-in">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>示例应用<em>SAMPLE APP</em></span>
+  <div class="nav-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input placeholder="搜索…"></div>
+  <span class="nav-user"><span class="avatar">王</span>王老板 · 老板</span>
+</div></nav>
+
+<div class="layout">
+  <!-- ================= 侧栏 ================= -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <div class="sn-h">工作台</div>
+      <a class="side-link" data-page="index" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>库存总览<span class="cnt">128</span></a>
+      <a class="side-link" data-page="review" href="review.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>审核中心<span class="cnt alert">3</span></a>
+      <a class="side-link" data-page="reports" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>统计报表</a>
+      <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>审计日志</a>
+      <a class="side-link" data-page="settings" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>备份与设置</a>
+    </nav>
+    <div class="sn-h">报表说明</div>
+    <div class="ft-new" style="border:none;font-size:12px;cursor:default"><span style="line-height:1.7">数据每日 02:00 预聚合（report_cache）<br>刷新频率：每日 · 口径见 docs/data</span></div>
+  </aside>
+
+  <!-- ================= 主内容 ================= -->
+  <main class="main">
+    <div class="page-title">统计报表</div>
+    <div class="page-sub">物品总值 / 团队对比 / 空间利用率 / 临期趋势（原型为 mock 示意，内联 SVG 图表）</div>
+
+    <div class="toolbar">
+      <select><option>近 30 天</option><option>近 7 天</option><option>近 90 天</option><option>自定义</option></select>
+      <select><option>全部团队 / 家庭</option><option>家庭</option><option>上海淮海店</option><option>成都春熙路店</option></select>
+      <span class="spacer"></span>
+      <button class="btn btn-sm">刷新数据</button>
+    </div>
+
+    <!-- KPI 行 -->
+    <div class="kpis">
+      <div class="kpi"><div class="k">物品总值</div><div class="v blue">¥286,450</div><div class="d up">较上月 +¥12,300</div></div>
+      <div class="kpi"><div class="k">物品总数</div><div class="v">3,286</div><div class="d">家庭 + 2 团队</div></div>
+      <div class="kpi"><div class="k">临期（7 天内）</div><div class="v red">24</div><div class="d down">需优先处理</div></div>
+      <div class="kpi"><div class="k">空间利用率</div><div class="v green">68%</div><div class="d up">较上月 +3%</div></div>
+    </div>
+
+    <div class="report-grid">
+      <!-- 饼图：物品总值分布 -->
+      <div class="report-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10h-10z"/></svg>物品总值分布（按分类）</h4>
+        <div class="chart">
+          <svg viewBox="0 0 200 200" width="190" height="190">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#1c2230" stroke-width="34"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#4f8cff" stroke-width="34" stroke-dasharray="151 502" stroke-dashoffset="25" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#2ecc8f" stroke-width="34" stroke-dasharray="105 502" stroke-dashoffset="176" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#f5a623" stroke-width="34" stroke-dasharray="71 502" stroke-dashoffset="281" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#a78bfa" stroke-width="34" stroke-dasharray="50 502" stroke-dashoffset="352" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#38bdf8" stroke-width="34" stroke-dasharray="35 502" stroke-dashoffset="402" transform="rotate(-90 100 100)"/>
+            <text x="100" y="96" text-anchor="middle" fill="#e6e9f0" font-size="22" font-weight="700">¥286k</text>
+            <text x="100" y="116" text-anchor="middle" fill="#6b7686" font-size="11">总 3,286 件</text>
+          </svg>
+        </div>
+        <div class="legend">
+          <span class="lg"><span class="sw" style="background:#4f8cff"></span>服装 30%</span>
+          <span class="lg"><span class="sw" style="background:#2ecc8f"></span>美妆 21%</span>
+          <span class="lg"><span class="sw" style="background:#f5a623"></span>食品 14%</span>
+          <span class="lg"><span class="sw" style="background:#a78bfa"></span>家电 10%</span>
+          <span class="lg"><span class="sw" style="background:#38bdf8"></span>其他 25%</span>
+        </div>
+        <div class="hint">口径：Σ(quantity × price)，单价缺失按分类均价估算并标注</div>
+      </div>
+
+      <!-- 柱状图：团队对比 -->
+      <div class="report-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>团队库存对比</h4>
+        <div class="chart">
+          <svg viewBox="0 0 320 180" width="100%" style="max-width:320px">
+            <line x1="30" y1="10" x2="30" y2="150" stroke="#262e3d" stroke-width="1"/>
+            <line x1="30" y1="150" x2="310" y2="150" stroke="#262e3d" stroke-width="1"/>
+            <g>
+              <rect x="52" y="38" width="44" height="112" rx="4" fill="#4f8cff"/>
+              <text x="74" y="28" text-anchor="middle" fill="#e6e9f0" font-size="12" font-weight="700">128</text>
+              <text x="74" y="166" text-anchor="middle" fill="#9aa4b5" font-size="11">上海淮海店</text>
+            </g>
+            <g>
+              <rect x="138" y="72" width="44" height="78" rx="4" fill="#2ecc8f"/>
+              <text x="160" y="62" text-anchor="middle" fill="#e6e9f0" font-size="12" font-weight="700">96</text>
+              <text x="160" y="166" text-anchor="middle" fill="#9aa4b5" font-size="11">成都春熙路店</text>
+            </g>
+            <g>
+              <rect x="224" y="140" width="44" height="10" rx="4" fill="#6b7686"/>
+              <text x="246" y="130" text-anchor="middle" fill="#e6e9f0" font-size="12" font-weight="700">0</text>
+              <text x="246" y="166" text-anchor="middle" fill="#9aa4b5" font-size="11">北京三里屯店</text>
+            </g>
+          </svg>
+        </div>
+        <div class="hint">按团队物品数统计；M4 支持按总值 / 临期数切换</div>
+      </div>
+
+      <!-- 进度环：空间利用率 -->
+      <div class="report-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>空间利用率（按位置）</h4>
+        <div class="chart">
+          <svg viewBox="0 0 200 160" width="200" height="150">
+            <circle cx="80" cy="80" r="56" fill="none" stroke="#1c2230" stroke-width="12"/>
+            <circle cx="80" cy="80" r="56" fill="none" stroke="#2ecc8f" stroke-width="12" stroke-dasharray="246 352" stroke-dashoffset="25" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" fill="#e6e9f0" font-size="22" font-weight="700">68%</text>
+            <text x="80" y="96" text-anchor="middle" fill="#6b7686" font-size="10.5">整体</text>
+            <g font-size="11">
+              <rect x="160" y="30" width="10" height="10" rx="3" fill="#2ecc8f"/><text x="176" y="39" fill="#9aa4b5">客厅 82%</text>
+              <rect x="160" y="58" width="10" height="10" rx="3" fill="#4f8cff"/><text x="176" y="67" fill="#9aa4b5">厨房 71%</text>
+              <rect x="160" y="86" width="10" height="10" rx="3" fill="#f5a623"/><text x="176" y="95" fill="#9aa4b5">卧室 54%</text>
+              <rect x="160" y="114" width="10" height="10" rx="3" fill="#38bdf8"/><text x="176" y="123" fill="#9aa4b5">仓储 40%</text>
+            </g>
+          </svg>
+        </div>
+        <div class="hint">已录物品数 ÷ 位置容量（容量可按格/抽屉配置）</div>
+      </div>
+
+      <!-- 折线图：临期趋势 -->
+      <div class="report-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>临期趋势（未来到期数）</h4>
+        <div class="chart">
+          <svg viewBox="0 0 320 170" width="100%" style="max-width:320px">
+            <line x1="30" y1="10" x2="30" y2="140" stroke="#262e3d"/>
+            <line x1="30" y1="140" x2="310" y2="140" stroke="#262e3d"/>
+            <polyline points="30,128 66,120 102,124 138,112 174,100 210,84 246,64 282,48" fill="none" stroke="#ff5b5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="30,130 66,126 102,122 138,116 174,108 210,98 246,88 282,74" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+            <g font-size="10.5" fill="#6b7686">
+              <text x="30" y="156">7 天</text><text x="102" y="156">14 天</text><text x="174" y="156">30 天</text><text x="246" y="156">60 天</text><text x="288" y="156">90 天</text>
+            </g>
+          </svg>
+        </div>
+        <div class="legend">
+          <span class="lg"><span class="sw" style="background:#ff5b5b"></span>保质期到期</span>
+          <span class="lg"><span class="sw" style="background:#4f8cff"></span>借出到期</span>
+        </div>
+        <div class="hint">未来 30/60/90 天到期数递增；借出到期单独曲线</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  document.querySelector('button.btn-sm').addEventListener('click', function () {
+    alert('报表数据每日 02:00 预聚合（report_cache）；原型为 mock 示意，工程版接入真实数据');
+  });
+})();
+</script>
+</body>
+</html>

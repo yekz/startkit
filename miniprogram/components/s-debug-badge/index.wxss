@@ -1,0 +1,25 @@
+:host {
+  display: inline;
+}
+
+/* s-debug-badge：调试红标（左上角，尽量小、能看清即可） */
+.s-debug-badge {
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  z-index: 99999;
+  padding: 0 8rpx;
+  height: 28rpx;
+  line-height: 28rpx;
+  border-radius: 6rpx;
+  background: #EF3340; /* 调试信息恒红（有意裸值挂账）：与主题信号色 token 无绑定——实测 --signal 在 red-obsidian 为亮红档，与本处不同值 */
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 调试标识：不被用户截图/演示时看到，仅调试开关打开时挂载 */
+}

@@ -1,0 +1,16 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-avatar"/>
+<image
+  wx:if="{{displaySrc}}"
+  class="s-avatar s-avatar-illustrated {{_sDebugOn ? 's-debug-ring' : ''}}"
+  src="{{displaySrc}}" webp
+  style="width: {{sizeRpx}}rpx; height: {{sizeRpx}}rpx;"
+  mode="aspectFill"
+  bind:error="onImgError"
+/>
+<view
+  wx:else
+  class="s-avatar s-avatar-color-{{colorIndex}}"
+  style="width: {{sizeRpx}}rpx; height: {{sizeRpx}}rpx; font-size: {{fontSizeRpx}}rpx;"
+>
+  <text class="s-avatar-text">{{displayText}}</text>
+</view>

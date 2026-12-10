@@ -1,0 +1,10 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-activity-feed"/>
+<!-- 空数组整块不渲染：列表卡不是空态位，不显示「暂无动静」。 -->
+<view wx:if="{{rows.length}}" class="s-activity-feed {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view wx:for="{{rows}}" wx:key="index" class="s-activity-feed-row">
+    <text class="s-activity-feed-tag">{{item.label}}</text>
+    <s-user wx:if="{{item.authorId || item.authorName}}" class="s-activity-feed-user" user-id="{{item.authorId}}" name="{{item.authorName}}" size="xs" />
+    <text class="s-activity-feed-body">{{item.body}}</text>
+    <s-time class="s-activity-feed-time" value="{{item.at}}" />
+  </view>
+</view>

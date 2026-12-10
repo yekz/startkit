@@ -1,0 +1,23 @@
+* text=auto eol=lf
+
+# 统一 LF（Windows 检出不影响 git 内存储）
+*.sh text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+
+# 二进制不转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+
+# 机器生成物统一 LF（2026-08-21 增：生成器 newline="\n" 保证写出 LF）
+# 背景：Windows 下 Python 文本模式默认把 \n 转 \r\n，曾致 pre-commit regen 重写
+# 生成物产生 CRLF/LF 行尾噪音 diff + G-2 新鲜度误报（LF vs CRLF）。本规则 + 生成器
+# newline="\n" 双保险：checkout 恒 LF、写盘恒 LF，行尾永不参与新鲜度判定。
+**/canon-*.generated.js text eol=lf
+**/canon-*.generated.ts text eol=lf
+**/canon-*.generated.json text eol=lf

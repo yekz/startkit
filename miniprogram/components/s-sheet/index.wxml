@@ -1,0 +1,22 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-sheet"/>
+<s-modal visible="{{visible}}" maskClosable="{{maskClosable}}" bind:close="onClose" class="{{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 分层：圆角/底色/阴影/裁切归 .s-sheet（非滚动外壳），滚动与内边距归 .s-sheet-body。
+       滚动容器自带 border-radius 在 iOS 内核会被方形化，弹层内容超长（可滚）时才复现 → 两层分离。
+       shellStyle：异步内容加载期间由 index.ts 注入内联 height 冻结骨架高、就位时做 height 过渡
+       （默认空串 = 不干预高度，同步内容弹层行为不变）。 -->
+  <!-- 键盘避让包裹层：keyboardAvoid 时由 index.ts 注入 padding-bottom=键盘高，
+       把外壳整体抬到键盘上方，并同时注入 --kb-h 供面板 max-height 同量收缩（只抬不缩＝顶边字段出屏）。
+       抬升不用 transform（变换祖先会建 backdrop root → iOS 玻璃失效），
+       也并入不了 shellStyle（守卫锁死外壳行 style="{{shellStyle}}" 精确匹配）。kbStyle 恒空 = 零变化。 -->
+  <view class="s-sheet-kbwrap" style="{{kbStyle}}">
+  <view class="s-sheet {{themeClass}}" style="{{shellStyle}}">
+    <view class="s-sheet-body">
+      <view class="s-sheet-head" wx:if="{{title}}">
+        <text class="s-sheet-title">{{title}}</text>
+        <s-close bind:close="onClose"/>
+      </view>
+      <slot></slot>
+    </view>
+  </view>
+  </view>
+</s-modal>

@@ -1,0 +1,6 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-chip"/>
+<!-- catch:tap 阻止原生 tap 冒泡到组件外，外部只收到下方 triggerEvent 抛出的这一次 tap -->
+<!-- 无 text 时用 slot 承载组合内容（如「店名（数量·单位）+ 借入店」后缀），二者取其一 -->
+<!-- size='sm' 时标签包进 <text class="s-chip-label">：截断（nowrap + ellipsis）只作用在该档，md 档零样式；
+     md 档下该节点同样不存在任何规则，故与「裸文本节点」的盒模型一致（同一 flex item，行盒与内衬皆由 .s-chip 给）。 -->
+<view class="s-chip {{size === 'sm' ? 's-chip-sm' : ''}} {{active ? 's-chip-active' : ''}} {{disabled ? 's-chip-disabled' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" hover-class="{{disabled ? 'none' : 's-chip-hover'}}" hover-stay-time="80" catch:tap="onTap"><text wx:if="{{text}}" class="s-chip-label">{{text}}</text><slot /></view>

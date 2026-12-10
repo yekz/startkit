@@ -1,0 +1,68 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-comment-list"/>
+<view class="s-comment-list {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 评论列表 -->
+  <s-empty wx:if="{{items.length === 0}}" title="{{emptyText}}" />
+  <view wx:else class="s-comment-items">
+    <view wx:for="{{items}}" wx:key="index" wx:for-index="ci" class="s-comment-item">
+      <view class="s-comment-head">
+        <!-- 作者：s-user 头像+姓名（xs 元信息档；user_id 走全局缓存；authorName 外部已算好时免查） -->
+        <s-user
+          user-id="{{item.user_id || item.created_by}}"
+          name="{{item.authorName}}"
+          fallback="{{item.authorName}}"
+          size="xs" />
+        <view class="s-comment-time"><s-time value="{{item.created_at}}" /></view>
+      </view>
+      <view wx:if="{{item.content}}" class="s-comment-body">{{item.content}}</view>
+      <!-- 评论图片：点击大图预览，走 previewBehavior（同一评论内滑动）；
+           显示位＝sm 缩略图、预览位＝原图，缩略图失败 error 回退原图 -->
+      <view wx:if="{{item.imgs.length}}" class="s-comment-imgs">
+        <image
+          wx:for="{{item.imgs}}"
+          wx:for-item="img"
+          wx:for-index="ii"
+          wx:key="orig"
+          class="s-comment-img"
+          src="{{img.thumb}}" webp
+          mode="aspectFill"
+          data-url="{{img.orig}}"
+          data-urls="{{item.origins}}"
+          data-ci="{{ci}}"
+          data-ii="{{ii}}"
+          bind:error="onImgError"
+          bind:tap="previewImages"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 写评论入口：静态 view（不可直接输入），点击开弹层——不是 input，避免「先聚焦再弹层」的双焦点抖动 -->
+  <view wx:if="{{canSubmit}}" class="s-comment-entry" bindtap="openSheet" hover-class="hover-scale">{{placeholder}}</view>
+</view>
+
+<!-- 录入弹层：文字（≤500）+ 多图（≤6）+ 发送；上传与校验全在组件内闭环，页面零上传代码 -->
+<s-sheet title="写评论" visible="{{sheetVisible}}" keyboardAvoid bind:close="closeSheet">
+  <view class="s-comment-form sheet-content">
+    <s-input
+      isTextarea
+      autoHeight
+      full
+      adjustPosition="{{false}}"
+      maxlength="{{contentMax}}"
+      placeholder="说说你的想法…"
+      value="{{draft}}"
+      focus="{{draftFocus}}"
+      bind:input="onDraftInput"
+    />
+    <s-upload
+      files="{{files}}"
+      maxCount="{{imagesMax}}"
+      requestMethod="{{uploader}}"
+      addContent="添加图片"
+      bind:success="onUploadSuccess"
+      bind:fail="onUploadFail"
+      bind:remove="onUploadRemove"
+    />
+    <s-button type="primary" block text="发送" loading="{{submitting}}" bind:tap="submit" />
+  </view>
+</s-sheet>

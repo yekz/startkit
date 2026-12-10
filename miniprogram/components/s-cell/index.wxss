@@ -1,0 +1,130 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-cell： 单元格分组行（自研，token 对齐） */
+.s-cell {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高 */
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 30rpx; /* 15px × 2 */
+  min-height: 96rpx; /* 48px × 2，≥触达下限 44px */
+  padding: 24rpx 32rpx; /* 12px 16px × 2（修复 12rpx 漂移，对齐文档 §7.6.1） */
+  background: none;
+  border: 0;
+  border-radius: 0;
+  transition: background var(--dur-fast, .16s ease);
+}
+
+/* 卡片内距呼吸补偿：
+   cell-group 容器 0 padding 行全出血，首行补顶、末行补底 = 卡片内距（与 s-section 上下 40rpx 一致） */
+.s-cell-first { padding-top: var(--sp-card-pad-y); }
+.s-cell-last-pad { padding-bottom: var(--sp-card-pad-y); }
+
+/* flush：容器已有左右 padding（如 s-section）时消除自身水平内缩，与容器标题对齐
+   分隔线也改为全出血（贴容器内边缘） */
+.s-cell-flush {
+  padding-left: 0;
+  padding-right: 0;
+}
+.s-cell-flush::after {
+  left: 0;
+  right: 0;
+}
+
+/* 卡片变体（库存/物品行列表逐行独立卡片）：
+   独立描边小卡（与物品行卡同款观感家族），不画发丝线、不吃组内首末呼吸；
+   行间 margin 由页面宿主类控制（组件宿主间 margin 塌陷不可靠，卡片观感归组件、节奏归页面） */
+.s-cell.s-cell--card {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+}
+.s-cell.s-cell--card::after {
+  display: none;
+}
+
+/* 按压态：卡内 overflow hidden 裁切，用底色微亮替代 scale */
+.s-cell-hover {
+  background: var(--row-bg, #FFFFFF); /* 方案② 白底行 */
+}
+
+/* 发丝分隔线：末行无线（s-cell-group 经 relations 置 isLastChild）；两端对齐内容区（left/right = padding-x 32rpx对称化） */
+.s-cell:not(.s-cell-last)::after {
+  content: '';
+  position: absolute;
+  left: 32rpx;
+  right: 32rpx;
+  bottom: 0;
+  height: 0.5px;
+  background: var(--border);
+}
+
+.s-cell-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.s-cell-content {
+  min-width: 0;
+}
+
+.s-cell-title {
+  display: block;
+  font-size: 28rpx; /* 14px × 2 */
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-cell-subtitle {
+  display: block;
+  margin-top: var(--sp-2xs);
+  font-size: 22rpx; /* 11px × 2 */
+  font-weight: 450;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 第三行补充信息（desc库存列表各店数量行）：比副标题略醒目、同档省略 */
+.s-cell-desc {
+  display: block;
+  margin-top: var(--sp-2xs);
+  font-size: 22rpx; /* 11px × 2 */
+  font-weight: 450;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-cell-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.s-cell-note {
+  font-size: 24rpx; /* 12px × 2 */
+  color: var(--text-secondary);
+}
+
+.s-cell-arrow {
+  font-size: 32rpx;
+  color: var(--text-secondary);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

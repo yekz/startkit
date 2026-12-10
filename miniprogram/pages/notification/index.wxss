@@ -1,0 +1,75 @@
+/* pages/notification/index.wxss — 通知中心·分类会话列表（对话视图样式在 chat.wxss） */
+/* 根节点用全局 .page 原语（app.wxss，含背景/padding/文字色）；本页禁重定义 .page */
+
+/* 用工关系授权条（主题色卡 s-card dark 悬浮页面底部）：
+   容器 fixed 钉底 + 左右 24rpx 对齐 .page 内缘 + 底部避让 iPhone 安全区；
+   卡内正文白字提亮（对齐 mine .team-on-dark / task .hero-meta 先例，--text-secondary 在深底上不可读） */
+.ntf-auth-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 0 var(--sp-md) calc(env(safe-area-inset-bottom, 0rpx));
+}
+/* 悬浮卡遮挡列表尾部时的滚动避让（仅 authBanner 渲染时挂类，卡不显示不留空档）：
+   456rpx = sp-xl×9+sp-md，覆盖授权卡实测高（标题+说明+按钮+卡内边距）+ 呼吸位 */
+.ntf-page--lift { padding-bottom: calc(var(--sp-xl) * 9 + var(--sp-md)); }
+.ntf-auth-desc { font-size: var(--font-sm); color: var(--white); opacity: 0.85; line-height: 1.5; }
+
+/* ── 分类会话列表 ────────────────────────────────────── */
+.ntf-conv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 8rpx 0;
+}
+/* 会话卡本体走 s-card（底色/圆角/内距由组件单源）；本类只承载行布局 */
+.ntf-conv-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+/* 分类头像块：两字缩写（canon 枚举 desc 首二字） */
+.ntf-conv-avatar {
+  width: 84rpx;
+  height: 84rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--brand-weak);
+}
+.ntf-conv-avatar-text { font-size: var(--font-sm); color: var(--brand-ink); font-weight: 600; }
+.ntf-conv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2xs); }
+.ntf-conv-name { font-size: var(--font-md); color: var(--text); font-weight: 600; line-height: 1.4; }
+.ntf-conv-brief {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ntf-conv-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-xs);
+}
+.ntf-conv-time { font-size: var(--font-tiny); color: var(--text-muted); }
+/* 未读数徽标（danger 胶囊，>99 显示 99+） */
+.ntf-conv-badge {
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  box-sizing: border-box;
+}
+.ntf-conv-badge-text { font-size: var(--font-tiny); color: var(--white); }

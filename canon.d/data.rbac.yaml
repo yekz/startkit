@@ -1,0 +1,95 @@
+all_perms:
+- team.view
+- member.manage
+- task.manage
+- role.manage
+- backup.manage
+- admin.login
+- approval.view
+- platform.tenant.manage
+- platform.account.manage
+- platform.config.manage
+- platform.audit.view
+- platform.impersonate
+- user.profile
+# 权限点 → 中文语义（文档派生：docs/prd/权限清单-内置角色模板.md，gen_rbac_docs.py 生成）
+#   任务域管理门槛（task.stats／task.manualVerify／task.escalate.*／task.batchClose 与
+#   services/lib/task-auth、task-lists 的判定都用它）。
+#   `team.view` ＝进后台与小程序的基线可见性点（租户档三枚角色全授）。
+#   表单库／挂载器与 audit 三枚 action 走同一先例：`auth:['user']` ＋ handler 内 owner 护栏，
+#   不注册 RBAC 权限点，权限门既不放宽也不新增点。
+perm_desc:
+  team.view: 查看店铺（租户锚点读权限；店围栏的入口判定）
+  member.manage: 成员管理与邀请口令透出（持该点才看得到待加入成员的邀请口令；仅 owner 角色持有）
+  task.manage: 任务与运营处置（判据面＝任务统计/人工核验/升级处置/批量关单与任务清单授权）
+  role.manage: 角色管理（仅 owner 角色持有）
+  backup.manage: 数据备份（仅 owner 角色持有）
+  admin.login: 后台登录
+  approval.view: 审批中心查看
+  platform.tenant.manage: 租户创建／停用／套餐（平台层）
+  platform.account.manage: 平台账号管理（平台层）
+  platform.config.manage: 全局配置与功能开关（平台层）
+  platform.audit.view: 全局审计（平台层）
+  platform.impersonate: 以租户身份只读进入（平台层，写类操作在服务层拒绝）
+  user.profile: C 端本人资料（仅本人范围，不进后台）
+# role_level 三档：owner 为租户最高权限；manager／staff 为成员角色模板，各自持有职能权限点。
+#   任务域与审批域需要「有 task.manage 但非全权限」的中间态；只留 owner 一档时
+#   `members.role_id` 非全权限即零权限点，中间态无处表达。层级只用于比较
+#   （owner > manager > staff），不据此推导权限集——权限集单源在 builtin_roles。
+role_level:
+  owner: 3
+  manager: 2
+  staff: 1
+# member_fallback_perms 为空＝没有兜底授权档：权限集只由成员行的角色显式给出，未授权者拿空集
+#   （fail-closed，宁少授权不多授权）。
+member_fallback_perms: {}
+builtin_roles:
+- id: role_builtin_owner
+  name: 老板
+  permissions:
+  - team.view
+  - member.manage
+  - task.manage
+  - role.manage
+  - backup.manage
+  - admin.login
+  - approval.view
+  scope: tenant
+  builtin: true
+  desc: 系统预置：最高权限（成员管理、角色/备份管理与后台登录）
+- id: role_builtin_manager
+  name: 店长
+  permissions:
+  - team.view
+  - task.manage
+  - approval.view
+  scope: tenant
+  builtin: true
+  desc: 系统预置：本店任务处置 + 审批查看（成员角色模板）
+- id: role_builtin_staff
+  name: 店员
+  permissions:
+  - team.view
+  - approval.view
+  scope: tenant
+  builtin: true
+  desc: 系统预置：本店日常查看与审批查看（成员角色模板）
+- id: role_builtin_platform_admin
+  name: 系统管理员
+  permissions:
+  - platform.tenant.manage
+  - platform.account.manage
+  - platform.config.manage
+  - platform.audit.view
+  - platform.impersonate
+  scope: platform
+  builtin: true
+  desc: 系统预置：平台层运营账号，不隶属任何租户，权力来自平台角色而非成员行
+- id: role_builtin_end_user
+  name: 注册用户
+  permissions:
+  - user.profile
+  scope: c
+  builtin: true
+  desc: 系统预置：C 端默认角色，仅本人范围，一律拒绝后台登录
+# 角色层级只用于比较（owner > manager > staff）；权限集单源在 builtin_roles。

@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.form-submission-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.fsv-loading,
+.fsv-error {
+  padding: 48rpx 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 26rpx;
+}
+
+.fsv-error {
+  color: #e74c3c;
+}
+
+.fsv-card {
+  background: var(--bg-surface);
+  border-radius: 16rpx;
+  padding: 28rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.fsv-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 0.5px solid var(--border, #f0f0f0);
+}
+
+.fsv-slot {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text, #333);
+}
+
+.fsv-ai-badge {
+  font-size: 22rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+  background: #f0f0f0;
+  color: #666;
+}
+
+.fsv-ai-passed {
+  background: #e6f7ec;
+  color: #2ecc71;
+}
+
+.fsv-ai-rejected {
+  background: #fdecea;
+  color: #e74c3c;
+}
+
+.fsv-ai-skipped {
+  background: #fff7e6;
+  color: #f39c12;
+}
+
+/* AI 转人工原因段（仅 skipped 非空）：弱底提示条，颜色一律挂 warn 族 token（禁裸值，守卫见 tests/test_components.py） */
+.fsv-ai-note {
+  font-size: var(--font-xs);
+  line-height: 1.4;
+  color: var(--warn-ink);
+  background: var(--warn-weak);
+  border-radius: var(--radius-xs);
+  padding: 8rpx 12rpx;
+}
+
+.fsv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 12rpx 0;
+}
+
+.fsv-field-label {
+  font-size: 24rpx;
+  color: var(--text-muted, #999);
+}
+
+.fsv-field-value {
+  font-size: 28rpx;
+  color: var(--text, #333);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.fsv-field-value.fsv-json {
+  font-family: monospace;
+  font-size: 24rpx;
+  color: #666;
+  background: var(--row-bg);
+  padding: 8rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.fsv-image-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+/* 勾选清单（checklist 规则字段）：逐项 ✓/○ + 备注行，颜色全挂语义 token（禁裸值） */
+.fsv-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.fsv-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  font-size: 28rpx;
+}
+
+.fsv-check-mark {
+  color: var(--text-muted, #999);
+}
+
+.fsv-check-mark.is-checked {
+  color: var(--success-ink);
+}
+
+.fsv-check-title {
+  color: var(--text, #333);
+}
+
+.fsv-check-note {
+  font-size: var(--font-xs);
+  color: var(--text-muted, #999);
+  background: var(--row-bg);
+  border-radius: var(--radius-xs);
+  padding: 8rpx 12rpx;
+}
+
+.fsv-thumb {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  background: var(--border, #f0f0f0);
+}
+
+.fsv-submitted-at {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: var(--text-muted, #bbb);
+  text-align: right;
+}

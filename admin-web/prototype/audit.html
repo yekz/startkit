@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>审计日志 · SAMPLE APP</title>
+<link rel="stylesheet" href="css.css">
+</head>
+<body data-page="audit">
+
+<!-- ================= 顶部导航 ================= -->
+<nav class="topnav"><div class="nav-in">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>示例应用<em>SAMPLE APP</em></span>
+  <div class="nav-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input placeholder="搜索操作人 / 物品 / 单号…"></div>
+  <span class="nav-user"><span class="avatar">王</span>王老板 · 老板</span>
+</div></nav>
+
+<div class="layout">
+  <!-- ================= 侧栏 ================= -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <div class="sn-h">工作台</div>
+      <a class="side-link" data-page="index" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>库存总览<span class="cnt">128</span></a>
+      <a class="side-link" data-page="review" href="review.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>审核中心<span class="cnt alert">3</span></a>
+      <a class="side-link" data-page="reports" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>统计报表</a>
+      <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>审计日志</a>
+      <a class="side-link" data-page="settings" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>备份与设置</a>
+    </nav>
+    <div class="sn-h">审计说明</div>
+    <div class="ft-new" style="border:none;font-size:12px;cursor:default"><span style="line-height:1.7">写操作全量留痕（只增不改）<br>按月归档，保留 12 个月<br>导出 / 恢复亦入审计</span></div>
+  </aside>
+
+  <!-- ================= 主内容 ================= -->
+  <main class="main">
+    <div class="page-title">审计日志</div>
+    <div class="page-sub">全量操作记录（谁 / 何时 / 对什么 / 做了什么 / 前后值）· 数据只增不改 · 管理员可全量追溯</div>
+
+    <div class="filter-row">
+      <select id="fAct"><option value="">操作类型</option><option>入库</option><option>编辑</option><option>报废申请</option><option>审核通过</option><option>驳回</option><option>丢失申请</option><option>借出申请</option><option>删除</option><option>导出</option><option>恢复</option></select>
+      <select id="fWho"><option value="">操作人</option><option>王老板</option><option>李店长</option><option>小张</option><option>小李</option><option>小王</option></select>
+      <select id="fTeam"><option value="">团队</option><option>上海淮海店</option><option>成都春熙路店</option></select>
+      <select id="fTime"><option value="">时间范围</option><option>今天</option><option>近 7 天</option><option>近 30 天</option></select>
+      <select id="fRes"><option value="">结果</option><option>成功</option><option>待审</option><option>已驳回</option></select>
+      <button class="btn btn-sm" id="btnReset">重置</button>
+      <span class="spacer"></span>
+      <button class="btn btn-sm" id="btnExport">导出 CSV</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>时间</th><th>操作人</th><th>角色</th><th>团队</th><th>操作</th><th>对象</th><th>结果</th></tr></thead>
+        <tbody id="logBody"><!-- JS 渲染 --></tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <span id="pageInfo">共 1,286 条 · 仅展示最近 12 个月</span>
+      <span class="pg">‹</span><span class="pg active">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">›</span>
+    </div>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  const logs = MOCK.logs;
+  const $ = function (id) { return document.getElementById(id); };
+
+  function resultTag(r) {
+    if (r === '成功') return '<span class="tag tag-green">成功</span>';
+    if (r === '待审') return '<span class="tag tag-orange">待审</span>';
+    if (r === '已驳回') return '<span class="tag tag-red">已驳回</span>';
+    return '<span class="tag tag-gray">' + esc(r) + '</span>';
+  }
+
+  function render() {
+    const fAct = $('fAct').value, fWho = $('fWho').value, fTeam = $('fTeam').value, fRes = $('fRes').value;
+    const list = logs.filter(function (l) {
+      if (fAct && l.act !== fAct) return false;
+      if (fWho && l.who !== fWho) return false;
+      if (fTeam && l.team !== fTeam) return false;
+      if (fRes && l.result !== fRes) return false;
+      return true;
+    });
+    $('logBody').innerHTML = list.map(function (l) {
+      return '<tr><td>' + l.time + '</td><td>' + esc(l.who) + '</td><td>' + roleTag(l.role) +
+        '</td><td>' + esc(l.team) + '</td><td>' + esc(l.act) + '</td><td>' + esc(l.obj) +
+        '</td><td>' + resultTag(l.result) + '</td></tr>';
+    }).join('');
+  }
+
+  ['fAct', 'fWho', 'fTeam', 'fTime', 'fRes'].forEach(function (id) { $(id).addEventListener('change', render); });
+  $('btnReset').addEventListener('click', function () {
+    ['fAct', 'fWho', 'fTeam', 'fTime', 'fRes'].forEach(function (id) { $(id).value = ''; });
+    render();
+  });
+  $('btnExport').addEventListener('click', function () {
+    alert('导出 CSV（原型占位：工程版导出当前筛选结果，含操作人/时间/前后值）');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-badge"/>
+<view class="s-badge {{dot ? 's-badge-dot' : ''}} {{size ? 's-badge-' + size : ''}} {{type ? 's-badge-' + type : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" wx:if="{{visible}}">
+  <text wx:if="{{!dot}}">{{displayCount}}</text>
+</view>

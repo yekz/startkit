@@ -1,0 +1,6 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-page-intro"/>
+<view class="s-page-intro {{variant ? 's-page-intro-' + variant : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <text class="s-page-intro-title">{{title}}</text>
+  <text class="s-page-intro-desc" wx:if="{{desc}}">{{desc}}</text>
+  <slot></slot>
+</view>

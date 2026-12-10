@@ -1,0 +1,78 @@
+{
+  "pages": [
+    "pages/splash/splash",
+    "pages/workbench/workbench",
+    "pages/login/login",
+    "pages/join/index",
+    "pages/mine/mine",
+    "pages/task/index/index",
+    "pages/approval/index",
+    "pages/approval/detail"
+  ],
+  "subpackages": [
+    { "root": "pages/qa", "pages": ["qa"] },
+    { "root": "pages/task-detail", "pages": ["index"] },
+    { "root": "pages/form-data", "pages": ["index"] },
+    { "root": "pages/demo", "pages": ["index"] },
+    { "root": "pages/team", "pages": ["index"] },
+    { "root": "pages/member", "pages": ["index"] },
+    { "root": "pages/notification", "pages": ["index", "chat", "relay/index"] },
+    { "root": "pages/c", "pages": ["login/login", "home/home"] }
+  ],
+  "preloadRule": {
+    "pages/mine/mine": {
+      "network": "all",
+      "packages": ["pages/form-data", "pages/team", "pages/member"]
+    },
+    "pages/workbench/workbench": {
+      "network": "all",
+      "packages": ["pages/qa", "pages/task-detail", "pages/notification", "pages/demo"]
+    }
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTextStyle": "@navTxtStyle",
+    "navigationBarTitleText": "示例项目",
+    "backgroundColor": "@bgColor",
+    "backgroundTextStyle": "@bgTxtStyle",
+    "backgroundColorTop": "@bgEdgeColor",
+    "backgroundColorBottom": "@bgEdgeColor"
+  },
+  "usingComponents": {
+    "s-card": "/components/s-card/index"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8A959D",
+    "selectedColor": "#1A1919",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/workbench/workbench",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/task/index/index",
+        "text": "待办"
+      },
+      {
+        "pagePath": "pages/approval/index",
+        "text": "审批"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "更多"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于打卡时确认您位于店内"
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

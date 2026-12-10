@@ -1,0 +1,29 @@
+{
+  "navigationBarTitleText": "待办",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "s-activity-feed": "/components/s-activity-feed/index",
+    "s-assignee-line": "/components/s-assignee-line/index",
+    "s-button": "/components/s-button/index",
+    "s-check-mark": "/components/s-check-mark/index",
+    "s-empty": "/components/s-empty/index",
+    "s-fab": "/components/s-fab/index",
+    "s-filter": "/components/s-filter/index",
+    "s-form-item": "/components/s-form-item/index",
+    "s-input": "/components/s-input/index",
+    "s-loading": "/components/s-loading/index",
+    "s-member-picker": "/components/s-member-picker/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-picker": "/components/s-picker/index",
+    "s-select": "/components/s-select/index",
+    "s-sheet": "/components/s-sheet/index",
+    "s-team-picker": "/components/s-team-picker/index",
+    "s-tabs": "/components/s-tabs/index",
+    "s-tag": "/components/s-tag/index",
+    "s-timeline-item": "/components/s-timeline-item/index",
+    "s-time": "/components/s-time/index",
+    "s-toast": "/components/s-toast/index",
+    "s-user": "/components/s-user/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

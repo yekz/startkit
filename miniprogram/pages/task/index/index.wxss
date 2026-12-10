@@ -1,0 +1,174 @@
+/* 待办列表页样式。
+   仅定义本页特有、且无既有组件可复用的极简样式；全部引用设计令牌，不新增样式变量。
+   共享类（.row/.grow/.between/.text-* 等）由 app.wxss 全局设计系统提供。
+   组件（s-tabs/s-filter/s-check-mark/s-fab/s-card/s-tag/s-sheet/s-button 等）一律复用原样式，不在此覆盖。 */
+
+/* 小号提示文字 */
+.hint { font-size: var(--font-xs); margin-top: var(--sp-xs); }
+
+/* 任务条目标题（减小字号：--font-lg→--font-md，任务列表更紧凑） */
+.task-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  margin-bottom: var(--sp-xs);
+  min-width: 0;  /* flex 子项允许文字截断 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 全店 tab：任务卡店名前缀（仅管理角色「全店」视图展示，
+   色/字重降级为二级信息，字号继承父级标题，不新增令牌） */
+.team-tag {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* 分组 / 区块标题（结构性强调，用近黑 chrome，非品牌色） */
+.group-title, .block-title {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin: 28rpx 24rpx 12rpx;
+}
+
+/* 今日待办 hero 计数卡（红卡 s-card dark更多页顶部深档红卡；全白字 token，对齐 mine 页 team-on-dark 红卡处理） */
+.hero { display: flex; flex-direction: column; }
+.hero-label { font-size: var(--font-sm); color: var(--white); }
+.hero-big { font-size: var(--font-xl); font-weight: 800; color: var(--white); line-height: 1.1; margin-top: var(--sp-2xs); letter-spacing: -.02em; }
+.hero-num { color: var(--white); margin-right: var(--sp-xs); }
+.hero-unit { font-size: var(--font-md); font-weight: 600; color: var(--white); }
+.hero-meta { font-size: var(--font-xs); color: var(--white); margin-top: var(--sp-xs); opacity: 0.85; }
+
+/* 勾选圈容器（仅作状态指示，点击统一跳详情；无 catchtap 止冒泡） */
+.ck-wrap { flex: 0 0 auto; margin-right: var(--sp-sm); display: flex; align-items: flex-start; padding-top: var(--sp-2xs); }
+/* 未选态空圈：仅用令牌，不引入新组件 */
+.ck-unchecked {
+  width: 44rpx; height: 44rpx; border-radius: 50%;
+  border: 2rpx solid var(--border); background: transparent; box-sizing: border-box;
+}
+
+/* 行内小元素横向排列（加 flex-shrink:0 + white-space:nowrap 防止状态胶囊被文字挤断） */
+.row-mini {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 优先级圆点（.pri/.pri-h/.pri-m/.pri-l）已于提升至 app.wxss
+   「任务卡通用子结构」段——本页与任务详情页共用同一套，勿在此重复定义。 */
+
+/* 新建 sheet 内容 */
+.sheet-body { padding: 12rpx 0 40rpx; }  /* 水平归全局 .sheet-content（与标题同线 32，值在唯一源） */
+
+/* 选择类控件皮肤（修透底色）：三处 .picker-val 全迁 s-select，
+   原手写壳（font-md / 16rpx 20rpx / --border）撤——控件几何唯一口径见 styles/themes/_base.wxss 控件几何段 */
+
+/* 弹窗内团队选择器铺满表单项（形态同原 aftersale/list，该页已删） */
+.inline-team-picker { width: 100%; }
+
+/* ── 新建任务：成员指派行（负责人 / 关注人） ── */
+
+.member-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  padding: 12rpx 20rpx;
+  min-height: 48rpx;
+  background: var(--bg-control);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+}
+
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--soft);
+  border-radius: var(--radius-pill);
+  padding: 4rpx 12rpx;
+}
+
+.member-add {
+  font-size: var(--font-sm);
+  color: var(--brand);
+  font-weight: 500;
+  padding: var(--sp-capsule-y) var(--sp-xs);
+}
+
+.member-placeholder {
+  font-size: var(--font-md);
+  color: var(--text-muted);
+  padding: var(--sp-capsule-y) 0;
+}
+
+/* 截止时间行：日期 + 时间 两个 picker 并排 */
+.due-line {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.due-picker { flex: 1 1 auto; min-width: 0; }
+
+/* ── 负责人显示（会签/或签 chip 列表）──
+   已于为 s-assignee-line 组件（本页今日/非今日两处 + 工作台 + 任务详情页共用）。 */
+
+/* ── 店铺选择器（nav slot） ── */
+.nav-team {
+  display: flex;
+  align-items: center;
+}
+
+/* ── filter + status 下拉 同行布局 ── */
+.filter-row {
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  gap: 12rpx;
+}
+
+.filter-row s-filter {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 完成状态下拉胶囊（原生 picker 皮肤化） */
+.status-picker {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--text);
+  background: var(--soft);
+  padding: var(--sp-field) var(--sp-sm);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.picker-arrow {
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+}
+
+/* ── 今日视图：时间轴（左列大时刻 + 贯穿竖线 + 状态节点 + 右侧任务卡）
+   .timeline-* 系列已于整体提升至 app.wxss「今日时间轴」段（任务页与首页共用），
+   勿在此重复定义。 */
+
+/* ── 按清单分组：组头＝清单名 + n 条，结构沿用 pages/inventory 的 .purpose-head 档，
+   字号/颜色全部走既有令牌，不新增样式变量。 */
+.list-group { margin-bottom: var(--sp-md); }
+.list-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-xs2);
+  margin-bottom: var(--sp-xs2);
+}
+.list-group-name { font-size: var(--font-md); font-weight: 600; color: var(--ink); }
+.list-group-count { flex: none; font-size: var(--font-xs); color: var(--text-muted); }

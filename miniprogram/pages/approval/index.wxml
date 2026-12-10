@@ -1,0 +1,62 @@
+<s-watermark />
+  <view class="page page--safe {{themeClass}}">
+  <!-- 沉浸式导航（tab 一级页：无返回按钮） -->
+  <s-navbar show-back="{{false}}">
+    <view slot="left" class="nav-team">
+      <s-team-picker
+        wx:if="{{teams.length > 0}}"
+        teams="{{teams}}"
+        value="{{teamIdx}}"
+        show-all="{{spShowAll}}"
+        bind:change="onTeamChange"
+      />
+    </view>
+  </s-navbar>
+
+  <!-- 一级 tabs（待我审批 / 我发起的 / 全店待办）——s-tabs 独立一行 -->
+  <s-tabs tabs="{{tabList}}" active="{{tabIndex}}" bind:change="onScopeChange" />
+
+  <!-- 我发起的 / 全部：状态筛选 + 类型下拉 picker；待我审批：后端固定 pending 无需筛选，整块隐藏 -->
+  <view class="filter-row" wx:if="{{tab !== 'todo'}}">
+    <s-filter options="{{filterOptions}}" value="{{status}}" bind:change="onFilterChange" class="filter-row__status"></s-filter>
+    <!-- 类型筛选（迁 s-picker：原原生 picker mode=selector；触发器 = 原按钮视图，弹层在页尾） -->
+    <view wx:if="{{kindOptions.length > 1}}" class="kind-picker" bindtap="openKindPicker">
+      <view class="kind-picker__btn">
+        <text class="kind-picker__label">{{kindOptions[kindIndex].label}}</text>
+        <text class="kind-picker__arrow">▾</text>
+      </view>
+    </view>
+  </view>
+
+  <s-loading wx:if="{{loading}}" />
+  <s-empty wx:elif="{{items.length === 0}}" title="{{tab === 'all' ? '暂无待办' : (tab === 'todo' ? '暂无待审批' : '暂无发起记录')}}" />
+
+  <!-- 审批卡列表 -->
+  <view wx:if="{{items.length}}" class="row-stack">
+    <view wx:for="{{items}}" wx:key="index" class="approval-item">
+      <s-approval-card
+        typeName="{{item._title}}"
+        avatarName="{{item._personChar}}"
+        avatarColorIndex="{{item._colorIndex}}"
+        applicantId="{{item._applicantId}}"
+        owner="{{item.member_name}}"
+        time="{{item.created_at}}"
+        status="{{item._tagStatus}}"
+        statusText="{{item._statusText}}"
+        fields="{{item._fields}}"
+        showActions="{{false}}"
+        bind:tap="onTap"
+        data-kind="{{item.kind}}"
+        data-id="{{item.id}}"
+        data-team="{{item.team_id}}"
+      />
+    </view>
+  </view>
+
+  <!-- 发起弹层（换 s-action-sheet：原 wx.showActionSheet 原生弹窗无毛玻璃，
+       玻璃质感；s-action-sheet 内置 s-sheet 毛玻璃 + 玻璃遮罩） -->
+
+  <!-- 类型筛选弹层（s-picker：change 回传 [idx]，confirm 后自动收起） -->
+  <s-picker visible="{{showKindPicker}}" title="筛选类型" value="{{[kindIndex]}}" options="{{kindOptions}}" bind:change="onKindPickerConfirm" bind:cancel="closeKindPicker" />
+</view>
+<s-toast id="s-toast"/>

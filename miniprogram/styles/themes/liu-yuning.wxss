@@ -1,0 +1,58 @@
+/* ===== 主题：liu-yuning（刘宇宁 · 鎏光夜歌）=====
+   来源：歌手 IP · 鎏金舞台 + 深墨夜 + 朱红激情
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；鎏金做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-liu-yuning {
+  --ink: #1A1A22;
+  --text: #1A1A22;
+  --muted: #5A5A66;
+  --text-secondary: #5A5A66;
+  --text-muted: #6B6B78;
+  --paper: #F5EFE2;
+  --bg-canvas: #F5EFE2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #ECE4D2;
+  --row-bg: #ECE4D2;
+  --line: #D8CFB8;
+  --border: #D8CFB8;
+  --border-control: #969084;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #D4A24A;
+  --brand-strong: #96682A; /* 金棕加深档：作白字实底档（s-button/s-filter/s-week-calendar 今日格等消费）白字须 ≥4.5:1，原 #A87A2E 仅 3.83 */
+  --brand-ink: #6E4E18;
+  --brand-weak: rgba(212,162,74, 0.10);
+  --brand-glow: rgba(212,162,74, 0.16);
+  --brand-light: #FAF3DE;
+  --brand-night: #3A241C;
+  --brand-on-dark: #E8C36E;
+  --blue: #D8CFB8;
+  --lavender: #E6DCD0;
+  --mint: #DDE8DC;
+  --butter: #F5E8C2;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F0D6DA;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #1A1A22;
+  --nav-sub: #5A5A66;
+  --nav-line: #D4A24A;
+  --dot-active: #D4A24A;
+  --top-round: #ECE4D2;
+  --unread: #C8313F;
+  --intro-glow: rgba(212,162,74, 0.12);
+  --dark-glow: rgba(212,162,74, 0.18);
+  --progress-end: #E8C36E;
+  --td-brand-color: #D4A24A;
+  --shadow-2: 0 16rpx 48rpx rgba(58,36,26, 0.12), 0 0 0 0.5px rgba(216,207,184, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(58,36,26, 0.14);
+  --shadow-4: 0 28rpx 90rpx rgba(58,36,26, 0.14), 0 0 0 0.5px rgba(216,207,184, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(58,36,26, 0.18);
+  --shadow-inset: inset 0 0 0 0.5px rgba(58,36,26, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(26,26,34, 0.12);
+}

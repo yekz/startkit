@@ -1,0 +1,46 @@
+/* 宿主零占位：toast 本体 fixed 定位（脱离文档流），宿主不得参与文档流占位——
+   宿主挂页面根级（页面末尾、.page 之后）时，任何非零高度都会变成「页面底部多出可滑动的一截」。
+   装饰层（s-debug-badge）是绝对定位，不受 height:0 影响。 */
+:host {
+  position: relative;
+  display: block;
+  height: 0;
+}
+
+/* s-toast： 轻提示
+   几何尺寸走 4 个消费方注入变量，缺省 = 竖屏（375 稿）值：
+   横屏页（pageOrientation: landscape）下 rpx 随屏宽作基准（375px → ~844px ≈ ×2.25），
+   同一 rpx 值会物理放大成巨块，故横屏页在 <s-toast> 上内联注入 px 覆盖
+   （横屏 px 例外，与页面自造弹层 .ls-sheet 同口径）。 */
+.s-toast {
+  position: fixed;
+  z-index: 90;
+  bottom: var(--toast-bottom, 184rpx); /* 竖屏 92px */
+  left: 50%;
+  transform: translateX(-50%) translateY(20rpx);
+  max-width: 82%;
+  padding: var(--toast-pad-y, 20rpx) var(--toast-pad-x, 28rpx); /* 竖屏 10px 14px */
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.84);
+  color: var(--white);
+  font-size: var(--toast-font-size, 22rpx); /* 竖屏 11px */
+  opacity: 0;
+  transition: opacity var(--dur-slow, .2s ease), transform var(--dur-slow, .2s ease);
+  pointer-events: none;
+}
+
+.s-toast-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* icon 字形（✅/❌/emoji，经 utils/toast.ts 归一）与文案的间距 */
+.s-toast-glyph {
+  margin-right: 8rpx;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

@@ -1,0 +1,7 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-divider"/>
+<view class="s-divider {{type ? 's-divider-' + type : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view wx:if="{{text || hasContent}}" class="s-divider-content">
+    <text wx:if="{{text}}" class="s-divider-text">{{text}}</text>
+    <slot></slot>
+  </view>
+</view>

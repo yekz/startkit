@@ -1,0 +1,29 @@
+<view class="login-page {{themeClass}}">
+  <!-- hero 区：logo + 品牌名 -->
+  <view class="hero">
+    <image
+      class="logo-img"
+      src="/assets/logo.png"
+      mode="aspectFit"
+    />
+    <view class="logo">示例项目</view>
+    <view class="slogan text-secondary">SAMPLE APP</view>
+  </view>
+
+  <s-loading wx:if="{{loading}}" size="small" text="正在登录…" />
+
+  <s-card wx:elif="{{unauthorized}}" class="deny-card">
+    <view class="deny-title">暂无权限使用本系统</view>
+    <view class="text-secondary mb16">您的账号尚未获得授权，无法使用「示例项目」。</view>
+    <view class="text-muted mb24">如需使用，请联系系统管理员邀请加入；如已收到店铺邀请口令，可凭口令加入。</view>
+    <!-- 被邀请人自助入口：口令 6 位手输，落 pages/join/index（扫码带 code 时同页预填）。 -->
+    <s-button type="primary" block text="凭口令加入店铺" bind:tap="onGoJoin"></s-button>
+  </s-card>
+
+  <s-card wx:elif="{{failed}}" class="fail-card">
+    <view class="fail-title">登录没成功</view>
+    <view class="text-secondary mb24">{{failMsg}}</view>
+    <s-button type="ghost" block text="重新登录" bind:tap="retry"></s-button>
+  </s-card>
+</view>
+<s-toast id="s-toast"/>

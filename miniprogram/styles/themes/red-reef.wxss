@@ -1,0 +1,55 @@
+/* ===== 主题：red-reef（E1 · 绯海墨礁）=====
+   来源：docs/design/品牌色方案-v3-红黑双质.md -E1
+   说明：浅绯底 × 黑操作；红管注意力（待办链接/红点），黑管操作（保存/提交），暖黑文字。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。探索稿 E1 为 V3 推荐主案。 */
+
+.theme-red-reef {
+  --ink: #331A1E;
+  --text: #331A1E;
+  --muted: #595A5C;
+  --text-secondary: #595A5C;
+  --text-muted: #646B78;
+  --paper: #FDF1F2;
+  --bg-canvas: #FDF1F2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #FFFFFF;
+  --row-bg: #FFFFFF;
+  --line: #F3D6D9;
+  --border: #F3D6D9;
+  --border-control: #B09498;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #1A1919;
+  --brand-strong: #0E0E0E;
+  --brand-ink: #331A1E;
+  --brand-weak: rgba(26, 25, 25, 0.08);
+  --brand-glow: rgba(239, 51, 64, 0.10);
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F3D6D9;
+  --nav-bg: #FDF1F2;
+  --nav-fg: #1A1919;
+  --nav-sub: #595A5C;
+  --nav-line: #EF3340;
+  --dot-active: #1A1919;
+  --top-round: #FBE7E9;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #C92B36;
+  --td-brand-color: #1A1919;
+  --shadow-2: 0 16rpx 48rpx rgba(191, 60, 70, 0.10), 0 0 0 0.5px rgba(243, 214, 217, 0.6);
+  --shadow-3: 0 8rpx 30rpx rgba(191, 60, 70, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(191, 60, 70, 0.12), 0 0 0 0.5px rgba(243, 214, 217, 0.6);
+  --shadow-up: 0 -18rpx 50rpx rgba(191, 60, 70, 0.16);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(26, 25, 25, 0.10);
+  --shadow-inset: inset 0 0 0 0.5px rgba(239, 51, 64, 0.10);
+}

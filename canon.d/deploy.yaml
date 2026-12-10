@@ -1,0 +1,19 @@
+currentExperienceVersion: "1.0.73"        # 体验版号；升版只改这一行
+lastUploadDate: "2026-10-18"
+lastCommit: "da9f20abf"                # 本版打包 HEAD
+# === 两端 commit 对账（deploy.sh record_batch_commits 回写；守卫 tests/test_deploy_commit_pairing.py）===
+# 判据与回写口径单源 = scripts/deploy.sh record_batch_commits 头注 ＋ 守卫本名，本文件不复述。
+# 具体 sha 只由下方 mpCommit/srvCommit 两字段承载，禁在此散文化（每批即漂移、且机器闸只读字段）。
+# 字段由 deploy.sh 每次真实发布自动填满，禁手工猜值。
+mpCommit: "da9f20abf"                          # MP 端最近一次成功上传的 HEAD 短 sha；"" = 尚未登记（守卫缺账豁免）
+srvCommit: "da9f20abf"                         # SRV 端最近一次成功部署的 HEAD 短 sha；"" = 尚未登记（守卫缺账豁免）；值＝ECS 现查 `.git-deploy` HEAD
+lastBatchUnits: "SRV"                      # 最近一次发布批所涉端：MP / SRV / MP+SRV；单侧批 = commit 不一致的合法登记依据
+uploadTool: "微信开发者工具 HTTP API /v2/upload（参数 project=URL编码路径&version&desc；端口读 %LOCALAPPDATA%/微信开发者工具/User Data/*/Default/.ide）"
+# === 开发环境 ===
+dev_server_port: 3340                 # server/.env PORT + miniprogram/config.ts dev apiBase 必须与此对齐；canon 单一来源
+# === 生产环境（ECS 同机回环）===
+ecs_server_port: 3333                 # PM2 进程监听端口（只绑 127.0.0.1）；nginx proxy_pass + deploy-ecs.sh HEALTH_URL 必须与此对齐
+                                      # 生产口径：服务只监听 127.0.0.1:3333，由 nginx 反代；
+                                      #                     生产 shared/.env → PORT=3333 HOST=127.0.0.1（人工填值，故意不同于 .env.example 的 dev 值）
+                                      # 生产实测取证（脚本/nginx 字面量 == 本值）
+

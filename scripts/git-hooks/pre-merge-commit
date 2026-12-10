@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# pre-merge-commit: 合并自动提交派发门禁（委托 pre-commit 同一套闸门）。
+#
+# 派发时机（git 2.54 实测，差分夹具见 tests/test_install_git_hooks_atomic.py）：
+#   - `git merge` / `git pull` 产生合并提交**之前**执行本件；本件非 0 → git 打印
+#     "Not committing merge; use 'git commit' to complete the merge."，并保留 MERGE_HEAD 与
+#     合并后的 index（工作树已是合并结果）→ 修完直接 `git commit` 即按正常链路重跑门禁。
+#   - 缺本件时 git **不回退**跑 pre-commit（实测派发面只剩 commit-msg 一段）→ 合并落地的新树
+#     可在零守卫态被 push；fast-forward 不建提交 → 零钩子（该面由手册 §一 1.4.1 的人工规程兜）。
+#   - `--no-verify` 跳过本件（与 pre-commit / commit-msg 同批被跳过），跳过的欠账由 post-commit 入账。
+#
+# 进内容取集口径（实测结论，故不另开 merge 专用口径）：
+#   merge 时 index 已是合并结果、HEAD 仍是本方分支 → `git diff --cached --name-only` 恰好等于
+#   「相对本方 HEAD 的进内容」（只列带入侧文件与被解冲突的文件），与 pre-commit 既有的 staged
+#   推断完全一致 → 直接委托 pre-commit，其内部各闸门（staged 裁剪 / 稳定性分层 / 联动守卫）无需改造。
+#
+# GIT_LOCK_HELD 语义：原样透传。scripts/git-lock 在锁窗内 export GIT_LOCK_HELD=1，本件在锁外
+#   调用被委托钩子时不加不解锁（锁的取得与释放仍由被委托的 pre-commit 自身按既有语义处理）。
+#
+# 安装：bash scripts/install-git-hooks.sh（与 pre-commit / commit-msg 一并部署，源码是权威）。
+set -euo pipefail
+
+# ========== 钩子自刷新（与 pre-commit / commit-msg 同机制）：安装态落后源码则自动重装并 re-exec ==========
+# 鲁棒求仓库根：优先 git rev-parse（钩子被 git 以任意 $0 形态调用时均可靠），
+#   回退到 $0 推导（独立调试场景）；cd+pwd 括入子 shell，避免 `(a || b) && c` 拼成两行路径。
+_REPO_ROOT_SR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/../.." && pwd))"
+if [ -f "$_REPO_ROOT_SR/scripts/git-hooks/self-refresh.sh" ]; then
+  # shellcheck disable=SC1091
+  source "$_REPO_ROOT_SR/scripts/git-hooks/self-refresh.sh"
+  _hook_self_refresh || true
+  if [ "${_HOOK_JUST_REFRESHED:-0}" = "1" ]; then
+    echo "[pre-merge-commit] 钩子已刷新至源码版本，re-exec 本次合并提交以应用新门禁…" >&2
+    exec "$0"
+  fi
+fi
+
+# ========== 定位被委托钩子：只认安装态，缺位即 fail-closed ==========
+# 委托安装态而非源码：被委托件内部有 `exec "$0"` 的刷新重跑逻辑，源码在仓库里是无执行位的
+#   数据件（scripts/git-hooks/* 常态 644），exec 源码会 permission denied 把合并一起带崩
+#   （坑档 2026-09-22 条实证同族）。本件自身也是从安装态被 git 派发，走到这里却缺被委托件
+#   = 安装态半坏，交给「指路 --force」处置比回退源码更稳（上方自刷新已先尝试过重装）。
+#
+# 路径口径与 scripts/git-lock 的 safe-commit 门禁钩子定位段一致（同一条解析只允许一个形状）：
+#   先问 `--path-format=absolute`（git 直接给绝对路径），取不到再退旧式 `--git-common-dir`。
+#   「已是绝对路径」必须同时认 POSIX `/…` 与 Windows 盘符 `X:/…`、`X:\…` 三形：只按首字符
+#   是否 `/` 判绝对，会把主仓绝对路径当相对路径二次拼到工作树根后面（linked worktree 下
+#   `--git-common-dir` 返回的是**主仓** gitdir，跨盘符/跨根时拼出来的路径必然不存在），
+#   后果＝被委托件永远「找不到」→ fail-closed 拦停合并提交，而报错文案把人指向「锁被占」。
+_GIT_COMMON="$(git -C "$_REPO_ROOT_SR" rev-parse --path-format=absolute --git-common-dir 2>/dev/null \
+             || git -C "$_REPO_ROOT_SR" rev-parse --git-common-dir 2>/dev/null || true)"
+case "$_GIT_COMMON" in
+  '')                HOOKS_DIR="$_REPO_ROOT_SR/.git/hooks" ;;          # 非 git 环境回退旧路径
+  /* | [A-Za-z]:[/\\]*) HOOKS_DIR="$_GIT_COMMON/hooks" ;;              # 绝对路径原样用
+  *)                 HOOKS_DIR="$_REPO_ROOT_SR/$_GIT_COMMON/hooks" ;;  # 相对路径按仓库根解析
+esac
+DELEGATE="$HOOKS_DIR/pre-commit"
+if [ ! -f "$DELEGATE" ] || [ ! -x "$DELEGATE" ]; then
+  # 展开一律带花括号：`$DELEGATE）` 在 LC_CTYPE=C 的 shell 里会把全角括号的字节当变量名一部分，
+  #   `set -u` 直接崩成「DELEGATE…: unbound variable」——拦停照样发生，但报错变成无信息乱码。
+  echo "[pre-merge-commit] ❌ 未找到可执行的安装态 pre-commit（${DELEGATE}），合并提交已阻止。" >&2
+  echo "[pre-merge-commit]    这**不是**「另一会话持锁」：本件在委托前不取锁，此处只判安装态在位性。" >&2
+  echo "[pre-merge-commit]    解析链＝git rev-parse --path-format=absolute --git-common-dir（当前值：${_GIT_COMMON:-<空>}）→ 仓库根 ${_REPO_ROOT_SR}。" >&2
+  echo "[pre-merge-commit] 处理：bash scripts/install-git-hooks.sh --force 后重试（本钩子的自刷新刚已尝试过一次）。" >&2
+  exit 1
+fi
+
+echo "[pre-merge-commit] 合并提交派发门禁：委托 ${DELEGATE}（同一套闸门；进内容 = git diff --cached 合并结果）…" >&2
+
+_rc=0
+bash "$DELEGATE" || _rc=$?
+if [ "$_rc" -ne 0 ]; then
+  echo "" >&2
+  echo "[pre-merge-commit] ❌ 合并门禁未通过：合并结果已落地工作树与 index，但**未建提交**（MERGE_HEAD 保留）。" >&2
+  echo "[pre-merge-commit] 处理：按上方失败项修复后执行 git commit（正常链路重跑 pre-commit + commit-msg 标记闸）完成合并；" >&2
+  echo "[pre-merge-commit]        零守卫态推送会让「我这侧测绿」≠「合并结果绿」，故禁止在此状态下直接 git push。" >&2
+  exit "$_rc"
+fi
+echo "[pre-merge-commit] ✅ 合并门禁通过，继续创建合并提交" >&2
+exit 0

@@ -1,0 +1,231 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-steps 步骤条组件
+   融入 s-design 四态语义 + 品牌色（对齐 _base.wxss） */
+
+/* 容器 */
+.s-steps {
+  display: flex;
+}
+
+/* 垂直布局 */
+.s-steps-vertical {
+  flex-direction: column;
+}
+
+/* 水平布局 */
+.s-steps-horizontal {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+/* 单个步骤 */
+.s-step {
+  display: flex;
+  position: relative;
+}
+
+.s-steps-vertical .s-step {
+  flex-direction: row;
+  min-height: 96rpx;
+}
+
+.s-steps-horizontal .s-step {
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+}
+
+/* 指示器容器（圆圈 + 连线） */
+.s-step-indicator {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.s-steps-vertical .s-step-indicator {
+  flex-direction: column;
+  margin-right: var(--sp-md);
+}
+
+.s-steps-horizontal .s-step-indicator {
+  flex-direction: row;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: var(--sp-sm);
+}
+
+/* 圆圈图标 */
+.s-step-icon {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  transition: all var(--dur-slow);
+  border: 2px solid transparent;
+  box-sizing: border-box;
+}
+
+/* 连接线 */
+.s-step-line {
+  transition: background-color var(--dur-slow);
+}
+
+.s-steps-vertical .s-step-line {
+  width: 2px;
+  flex: 1;
+  min-height: 24rpx;
+  margin: 6rpx 0;
+}
+
+.s-steps-horizontal .s-step-line {
+  height: 2px;
+  flex: 1;
+  min-width: 24rpx;
+  margin: 0 6rpx;
+}
+
+/* 内容区域 */
+.s-step-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding-bottom: var(--sp-sm);
+}
+
+.s-steps-horizontal .s-step-content {
+  align-items: center;
+  text-align: center;
+}
+
+.s-step-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+}
+
+.s-steps-horizontal .s-step-title {
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.s-step-title-text {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.s-step-desc {
+  font-size: var(--font-xs);
+  line-height: 1.4;
+}
+
+.s-step-status-text {
+  font-size: var(--font-tiny);
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* ====== 四态样式 ====== */
+
+/* pending：待处理（灰底灰字） */
+.s-step.pending .s-step-icon {
+  background: var(--chrome-weak);
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+.s-step.pending .s-step-title-text {
+  color: var(--text-secondary);
+}
+.s-step.pending .s-step-desc {
+  color: var(--text-secondary);
+}
+.s-step.pending .s-step-line {
+  background-color: var(--chrome-weak);
+}
+
+/* current：当前步骤（品牌红实心，最强信号）
+   两轮：
+   ① 底 signal→signal-strong、字 review-fg→white（深色 review-fg 提亮落红底 2.64 FAIL）
+   ② 底 signal-strong→brand-strong（深色主题 signal-strong 亦被提亮 #FF8A92，白字 2.26 FAIL → brand-strong 全主题保持 #C92B36，白字 5.41 PASS） */
+.s-step.current .s-step-icon {
+  background: var(--brand-strong);
+  color: var(--white);
+  border-color: var(--brand-strong);
+  box-shadow: 0 4rpx 16rpx var(--brand-shadow);
+}
+.s-step.current .s-step-title-text {
+  color: var(--signal-ink);
+  font-weight: 600;
+}
+.s-step.current .s-step-desc {
+  color: var(--signal-ink);
+}
+.s-step.current .s-step-status-text {
+  background: var(--signal-weak);
+  color: var(--signal-ink); /* 原 signal-strong（实心底 token）误当文字色 → 深色 3.13 WARN；改 signal-ink 4.64 PASS */
+}
+/* 当前步骤之前的连线：品牌红 */
+.s-step.current .s-step-line {
+  background-color: var(--signal);
+}
+
+/* done：已完成（绿） */
+.s-step.done .s-step-icon {
+  background: var(--done-bg);
+  color: var(--done-fg);
+  border-color: var(--done-line);
+}
+.s-step.done .s-step-title-text {
+  color: var(--text);
+}
+.s-step.done .s-step-status-text {
+  background: var(--done-bg);
+  color: var(--done-fg);
+}
+.s-step.done .s-step-line {
+  background-color: var(--done-line);
+}
+
+/* error：错误/驳回（danger 红） */
+.s-step.error .s-step-icon {
+  background: var(--rejected-bg);
+  color: var(--rejected-fg);
+  border-color: var(--rejected-line);
+}
+.s-step.error .s-step-title-text {
+  color: var(--danger);
+}
+.s-step.error .s-step-status-text {
+  background: var(--rejected-bg);
+  color: var(--rejected-fg);
+}
+.s-step.error .s-step-line {
+  background-color: var(--rejected-line);
+}
+
+/* 图标 */
+.s-step-icon-done,
+.s-step-icon-error {
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

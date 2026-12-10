@@ -1,0 +1,45 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-cell-group： 单元格组容器（派生）
+   卡片规格同 s-section（radius 32 / sh-card），行全出血贴边、容器 0 padding。
+   与 s-section/s-card 同为「卡片容器式」同级内容，默认角收敛为 --radius(32rpx)，不再用 --radius-lg */
+.s-cell-group {
+  margin: 28rpx 0; /* 14px × 2，与 s-section 同节奏 */
+  border-radius: var(--radius, 32rpx);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-2, 0 16rpx 48rpx rgba(94, 88, 84, 0.10));
+  overflow: hidden;
+  /* 标题 color:inherit 兜底 --text（深色主题提亮，防继承原生黑） */
+  color: var(--text);
+}
+
+/* 组头部：section-head 规格（仅头部区内距，行区不加） */
+.s-cell-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx; /* 12px × 2 */
+  padding: 40rpx 34rpx 32rpx; /* 20px 17px 16px × 2 */
+}
+
+.s-cell-group-title {
+  font-size: var(--font-lg); /* 46rpx→var(--font-lg) 40rpx，与 s-section 容器标题统一 */
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.s-cell-group-subtitle {
+  font-size: var(--font-xs); /* 12px × 2 */
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

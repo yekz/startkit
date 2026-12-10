@@ -1,0 +1,49 @@
+.qa-page { display: flex; flex-direction: column; height: 100vh; background: var(--bg-canvas); color: var(--text); }
+/* 顶部工具条 */
+.qa-topbar { display: flex; align-items: center; gap: 16rpx; padding: 16rpx 24rpx; background: var(--bg-surface); border-bottom: 0.5px solid var(--border); }
+.qa-hist-btn { font-size: var(--font-sm); color: var(--brand-ink); padding: var(--sp-capsule-y) var(--sp-card-gap); border: 0.5px solid var(--border); border-radius: var(--radius-xs); min-height: 88rpx; box-sizing: border-box; display: flex; align-items: center; }
+.qa-title { flex: 1; text-align: center; font-size: var(--font-md); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa-new-btn { font-size: var(--font-sm); color: var(--brand-ink); min-height: 88rpx; box-sizing: border-box; display: flex; align-items: center; }
+.chat { flex: 1; min-height: 0; padding: 24rpx 32rpx; box-sizing: border-box; width: 100%;
+  /* 输入栏已脱离文档流（fixed 在底）→ 给滚动内容留出等高的下留白，末条消息不被压住 */
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom)); }
+.examples { padding-top: var(--sp-xs); display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+/* 标题独占一行，间隔由 .examples 的 gap 统一给 */
+.examples > .text-muted { width: 100%; margin-bottom: 0; }
+.msg { display: flex; margin-bottom: var(--sp-sm2); }
+.msg.user { justify-content: flex-end; }
+.msg.assistant { justify-content: flex-start; }
+.bubble { max-width: 72%; min-width: 0; padding: var(--sp-card-gap) var(--sp-md); border-radius: var(--radius); font-size: var(--font-md); line-break: strict; overflow-wrap: anywhere; }
+.user-bubble { background: var(--brand-strong); color: var(--white); border-top-right-radius: var(--radius-xs); } /* 白字实底取品牌最深档：全主题白字 ≥4.87 */
+/* 载体取 --shadow-inset 描边环（同 s-chip 口径）：neutral（墨玉）把 --bg-surface 与
+   --bg-canvas 同定为纯白且 --shadow-1 为 none，靠 --shadow-1 撑载体的气泡在该主题白压白 */
+.assistant-bubble { background: var(--bg-surface); border: 0; box-shadow: var(--shadow-inset); color: var(--text); border-top-left-radius: var(--radius-xs); }
+/* 回答改由 s-md-view 渲染服务端 blocks，.msg-link（前端切段时代的可点文本）已无消费方，整删 */
+/* 思考中 loading 动画 */
+.thinking { display: flex; align-items: center; }
+.thinking-spin {
+  width: 30rpx; height: 30rpx; margin-right: var(--sp-xs2);
+  border: 3rpx solid var(--brand-weak);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: loading-rotate 0.8s linear infinite;
+}
+.thinking-text { color: var(--text-muted); }
+/* 输入栏：固定贴底（fixed，脱离 flex 流），底边由 keyboardBehavior 下发（kbBottomPx）。
+   键盘未弹起时底留白含安全区；弹起后键盘已覆盖 home indicator → .lifted 去掉安全区留白，
+   否则输入栏会与键盘之间多一条 34px 空隙。 */
+.input-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: flex; align-items: center; padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: var(--bg-surface); border-top: 0.5px solid var(--border);
+  box-sizing: border-box;
+}
+.input-bar.lifted { padding-bottom: 16rpx; }
+/* 发送行迁 s-search（输入框+按钮一体），send-btn/独立 s-button 作废 */
+
+/* 加载更早 */
+.load-more { text-align: center; padding: 24rpx 0 12rpx; font-size: var(--font-sm); color: var(--text-muted); }
+
+/* 会话历史抽屉（.history-*）为死代码——qa.wxml 无对应 DOM、toggleHistory 无消费方，样式整删；
+   内联 historyMessages（Δ历史）功能保留，历史抽屉 UI 弃用登记 P3 */

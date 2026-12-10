@@ -1,0 +1,10 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-assignee-line"/>
+<view class="assignee-line">
+  <view wx:if="{{modeText}}" class="assignee-mode-tag">{{modeText}}</view>
+  <view wx:for="{{chips}}" wx:key="userId" class="assignee-chip {{item.done ? 'done' : 'pending'}}">
+    <!-- 单人负责时不显示逐个完成圈（行首整体完成圈已表达完成态） -->
+    <view wx:if="{{!singleAssignee}}" class="chip-circle">{{item.done ? '✓' : ''}}</view>
+    <s-user userId="{{item.userId}}" name="{{item.name}}" size="24" />
+  </view>
+  <text wx:if="{{progressText}}" class="assignee-progress">{{progressText}}</text>
+</view>

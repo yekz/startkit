@@ -1,0 +1,10 @@
+{
+  "//": "测试侧类型检查专用配置。主 tsconfig 的 exclude 里有 \"tests\"，所以 `tsc -p tsconfig.json` 从来不检查测试代码——本文件把它纳进来，用于 `npm run typecheck:tests`。",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "./"
+  },
+  "include": ["tests/**/*.ts"],
+  "exclude": ["node_modules", "build"]
+}

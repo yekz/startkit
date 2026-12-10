@@ -1,0 +1,58 @@
+/* ===== 主题：my-melody（美乐蒂 · 蜜桃粉）=====
+   来源：三丽鸥 · 柔雾蜜桃（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-my-melody {
+  --ink: #402733;
+  --text: #402733;
+  --muted: #7A5466;
+  --text-secondary: #7A5466;
+  --text-muted: #866477;
+  --paper: #FFF2F6;
+  --bg-canvas: #FFF2F6;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #FFE9F1;
+  --row-bg: #FFE9F1;
+  --line: #FFD6E4;
+  --border: #FFD6E4;
+  --border-control: #BC99A6;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #B63A66;
+  --brand-strong: #98284F;
+  --brand-ink: #7A1F3F;
+  --brand-weak: rgba(182,58,102, 0.08);
+  --brand-glow: rgba(244,166,192, 0.14);
+  --brand-light: #FFE9F1;
+  --brand-night: #7A1F3F;
+  --brand-on-dark: #F4A6C0;
+  --blue: #FFE9F1;
+  --lavender: #F5E5F2;
+  --mint: #EAF7EF;
+  --butter: #FFF3DC;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #FFD9E5;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #402733;
+  --nav-sub: #7A5466;
+  --nav-line: #F4A6C0;
+  --dot-active: #B63A66;
+  --top-round: #FFE9F1;
+  --unread: #EF3340;
+  --intro-glow: rgba(244,166,192, 0.10);
+  --dark-glow: rgba(244,166,192, 0.16);
+  --progress-end: #F4A6C0;
+  --td-brand-color: #B63A66;
+  --shadow-2: 0 16rpx 48rpx rgba(176,58,104, 0.10), 0 0 0 0.5px rgba(255,214,228, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(176,58,104, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(176,58,104, 0.12), 0 0 0 0.5px rgba(255,214,228, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(176,58,104, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(176,58,104, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(64,39,51, 0.10);
+}

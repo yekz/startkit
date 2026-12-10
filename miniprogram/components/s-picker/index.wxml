@@ -1,0 +1,57 @@
+<!-- s-picker：自研选择器（方案 A，底部弹层选项列表）。
+     单列模式：点选项触发 change（回传 [idx]）→ 取消/遮罩触发 cancel。
+     级联模式（cascade）：树形逐级下钻，叶子直选；非根层「选定本级」支持中间层确认；
+     返回 + 面包屑由 drillLevels 栈自持。 -->
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-picker"/>
+<s-sheet visible="{{visible}}" title="{{title}}" bind:close="onCancel" class="{{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 投影进 s-sheet slot 的内容根必须无条件：根上带 wx:if 时，本组件被**另一个组件**渲染
+       会让 exparser 首次插入条件节点即抛 NotFoundError -->
+  <view class="sheet-content">
+  <!-- 单列模式 -->
+  <view wx:if="{{!cascade}}" class="s-picker-list">
+    <view
+      wx:for="{{options}}"
+      wx:key="index"
+      class="s-picker-item {{value[0] === index ? 's-picker-item-active' : ''}}"
+      bindtap="onOptionTap"
+      data-index="{{index}}"
+      hover-class="hover-scale"
+    >
+      <text class="s-picker-label">{{item[keys.label] || item.label || item}}</text>
+      <view wx:if="{{value[0] === index}}" class="s-picker-check">
+        <s-icon name="check" size="{{11}}" color="#ffffff" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 级联模式 -->
+  <view wx:else class="s-picker-list">
+    <view wx:if="{{drillLevels.length > 1}}" class="s-picker-cascade-nav">
+      <view class="s-picker-cascade-back" bindtap="onCascadeBack" hover-class="hover-scale">‹ 返回</view>
+      <text class="s-picker-cascade-path">{{drillPathText}}</text>
+    </view>
+    <!-- 非根层：确认当前已选路径（停在中间层，对应原滚轮任意层确认语义） -->
+    <view
+      wx:if="{{drillLevels.length > 1 && drillPathText}}"
+      class="s-picker-item s-picker-item-active"
+      bindtap="onCascadeConfirm"
+      hover-class="hover-scale"
+    >
+      <text class="s-picker-label">选定「{{drillParentText}}」</text>
+      <view class="s-picker-check"><s-icon name="check" size="{{11}}" color="#ffffff" /></view>
+    </view>
+    <view
+      wx:for="{{drillNodes}}"
+      wx:key="index"
+      class="s-picker-item"
+      bindtap="onOptionTap"
+      data-index="{{index}}"
+      hover-class="hover-scale"
+    >
+      <text class="s-picker-label">{{item.label}}</text>
+      <view wx:if="{{item.children && item.children.length}}" class="s-picker-more">›</view>
+    </view>
+  </view>
+  </view>
+  <slot name="content" />
+</s-sheet>

@@ -1,0 +1,4 @@
+# 品牌位的唯一运行时源 = canon.d/config.yaml::system.project_name（默认「示例项目」）。
+# 本文件只保留与具体项目名无关的技术标识；禁在此再写品牌字面量。
+appId: "wxb98292b4a827de37"                       # 小程序 appId（公开包标识，进 git）
+

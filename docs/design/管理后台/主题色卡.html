@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 主题色卡（深色/浅色双主题）</title>
+<style>
+:root {
+  --bg-page: #0e1116;
+  --bg-panel: #161b22;
+  --bg-elevated: #1c2333;
+  --bg-hover: #1a2030;
+  --border: #2a3142;
+  --text-primary: #e6e9f0;
+  --text-secondary: #9aa4b8;
+  --text-muted: #5c6474;
+  --brand: #3b82f6;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --td-brand-color: #3b82f6;
+  --td-brand-color-hover: #60a5fa;
+  --td-brand-color-active: #1d4ed8;
+  --td-brand-color-focus: rgba(59, 130, 246, 0.2);
+  --td-error-color: #ef4444;
+  --td-success-color: #22c55e;
+  --td-warning-color: #f59e0b;
+  --td-bg-color-page: #0e1116;
+  --td-bg-color-container: #161b22;
+  --td-bg-color-container-hover: #1a2030;
+  --td-bg-color-container-active: #1c2333;
+  --td-bg-color-secondarycontainer: #1c2333;
+  --td-text-color-primary: #e6e9f0;
+  --td-text-color-secondary: #9aa4b8;
+  --td-text-color-placeholder: #5c6474;
+  --td-border-level-1-color: #2a3142;
+  --td-border-level-2-color: #2a3142;
+  --td-bg-color-component: #1c2333;
+  --td-bg-color-component-hover: #1a2030;
+  --td-bg-color-component-active: #1c2333;
+  --td-bg-color-component-disabled: #161b22;
+  --td-bg-color-specialcomponent: #1c2333;
+  --td-bg-color-container-select: #1c2333;
+  --td-bg-color-secondarycomponent: #1c2333;
+  --td-component-border: #2a3142;
+  --td-text-color-disabled: #5c6474;
+  --td-text-color-anti: #ffffff;
+  --td-text-color-brand: #3b82f6;
+  --td-text-color-link: #3b82f6;
+  --td-mask-background: rgba(0, 0, 0, 0.6);
+  --td-scrollbar-color: #2a3142;
+  --td-scrollbar-hover-color: #3a4254;
+  --td-scroll-track-color: transparent;
+}
+:root[data-theme="light"] {
+  --bg-page: #f4f5f8;
+  --bg-panel: #ffffff;
+  --bg-elevated: #eef1f6;
+  --bg-hover: #eef1f6;
+  --border: #dde3ec;
+  --text-primary: #1e2633;
+  --text-secondary: #5c6474;
+  --text-muted: #9aa4b8;
+  --brand: #2563eb;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --td-brand-color: #2563eb;
+  --td-brand-color-hover: #1d4ed8;
+  --td-brand-color-active: #1e40af;
+  --td-brand-color-focus: rgba(37, 99, 235, 0.15);
+  --td-error-color: #dc2626;
+  --td-success-color: #16a34a;
+  --td-warning-color: #d97706;
+  --td-bg-color-page: #f4f5f8;
+  --td-bg-color-container: #ffffff;
+  --td-bg-color-container-hover: #eef1f6;
+  --td-bg-color-container-active: #e5e9f1;
+  --td-bg-color-secondarycontainer: #eef1f6;
+  --td-text-color-primary: #1e2633;
+  --td-text-color-secondary: #5c6474;
+  --td-text-color-placeholder: #9aa4b8;
+  --td-border-level-1-color: #dde3ec;
+  --td-border-level-2-color: #dde3ec;
+  --td-bg-color-component: #ffffff;
+  --td-bg-color-component-hover: #eef1f6;
+  --td-bg-color-component-active: #e5e9f1;
+  --td-bg-color-component-disabled: #f4f5f8;
+  --td-bg-color-specialcomponent: #ffffff;
+  --td-bg-color-container-select: #eef1f6;
+  --td-bg-color-secondarycomponent: #eef1f6;
+  --td-component-border: #dde3ec;
+  --td-text-color-disabled: #9aa4b8;
+  --td-text-color-anti: #ffffff;
+  --td-text-color-brand: #2563eb;
+  --td-text-color-link: #2563eb;
+  --td-mask-background: rgba(0, 0, 0, 0.6);
+  --td-scrollbar-color: #dde3ec;
+  --td-scrollbar-hover-color: #bcc4d2;
+  --td-scroll-track-color: transparent;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  padding: 24px;
+  transition: background .3s, color .3s;
+}
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+h1 { font-size: 20px; font-weight: 600; }
+.theme-toggle {
+  display: flex; gap: 4px;
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: 8px; padding: 3px;
+}
+.theme-btn {
+  padding: 6px 14px; border-radius: 6px; border: none;
+  background: transparent; color: var(--text-secondary);
+  cursor: pointer; font-size: 13px; transition: all .2s;
+}
+.theme-btn.active {
+  background: var(--bg-panel); color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.section { margin-bottom: 32px; }
+.section-title {
+  font-size: 15px; font-weight: 600; margin-bottom: 12px;
+  color: var(--text-primary);
+}
+.color-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.color-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+  transition: background .3s, border-color .3s;
+}
+.color-swatch {
+  height: 60px; position: relative;
+}
+.color-swatch.large { height: 80px; }
+.color-label {
+  padding: 8px 10px; font-size: 12px;
+}
+.color-label .name { color: var(--text-primary); font-weight: 500; display: block; }
+.color-label .hex { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.color-label .usage { color: var(--text-secondary); font-size: 10px; margin-top: 1px; }
+.badge-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px;
+}
+.badge-brand { background: var(--brand); color: #fff; }
+.badge-success { background: rgba(34,197,94,.15); color: var(--success); }
+.badge-danger { background: rgba(239,68,68,.15); color: var(--danger); }
+.badge-warn { background: rgba(245,158,11,.15); color: var(--warning); }
+.badge-muted { background: rgba(90,100,116,.2); color: var(--text-secondary); }
+.functional-note {
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+}
+.functional-note strong { color: var(--brand); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>管理后台 · 主题色卡</h1>
+  <div class="theme-toggle">
+    <button class="theme-btn active" onclick="switchTheme('dark')" id="btn-dark">深色主题</button>
+    <button class="theme-btn" onclick="switchTheme('light')" id="btn-light">浅色主题</button>
+  </div>
+</div>
+
+<div class="functional-note">
+  <strong>⚡ 功能性色彩（Functional Color）</strong> · 品牌色 #<span id="brand-hex">3b82f6</span> 仅用于信息与操作，禁止装饰。<br>
+  来源：Google Material Design 3。每屏 ≤ 1 品牌色焦点。
+</div>
+
+<!-- Semantic Colors -->
+<div class="section">
+  <div class="section-title">语义色</div>
+  <div class="color-grid">
+    <div class="color-card">
+      <div class="color-swatch large" style="background:var(--brand)"></div>
+      <div class="color-label"><span class="name">品牌色 brand</span><span class="hex" id="brand-val">#3b82f6</span><span class="usage">功能性焦点：主操作/链接/选中</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch large" style="background:var(--success)"></div>
+      <div class="color-label"><span class="name">成功 success</span><span class="hex" id="success-val">#22c55e</span><span class="usage">正常/通过</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch large" style="background:var(--danger)"></div>
+      <div class="color-label"><span class="name">危险 danger</span><span class="hex" id="danger-val">#ef4444</span><span class="usage">错误/异常/报废</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch large" style="background:var(--warning)"></div>
+      <div class="color-label"><span class="name">警告 warning</span><span class="hex" id="warn-val">#f59e0b</span><span class="usage">待审/临期</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Background Colors -->
+<div class="section">
+  <div class="section-title">背景色</div>
+  <div class="color-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--bg-page); border-bottom:1px solid var(--border)"></div>
+      <div class="color-label"><span class="name">页面底 bg-page</span><span class="hex" id="bg-page-val">#0e1116</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--bg-panel); border-bottom:1px solid var(--border)"></div>
+      <div class="color-label"><span class="name">面板 bg-panel</span><span class="hex" id="bg-panel-val">#161b22</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--bg-elevated); border-bottom:1px solid var(--border)"></div>
+      <div class="color-label"><span class="name">浮层 bg-elevated</span><span class="hex" id="bg-elevated-val">#1c2333</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--bg-hover); border-bottom:1px solid var(--border)"></div>
+      <div class="color-label"><span class="name">悬停 bg-hover</span><span class="hex" id="bg-hover-val">#1a2030</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Text Colors -->
+<div class="section">
+  <div class="section-title">文字色</div>
+  <div class="color-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--text-primary)"></div>
+      <div class="color-label"><span class="name">主文字</span><span class="hex" id="text-primary-val">#e6e9f0</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--text-secondary)"></div>
+      <div class="color-label"><span class="name">次要文字</span><span class="hex" id="text-secondary-val">#9aa4b8</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--text-muted)"></div>
+      <div class="color-label"><span class="name">弱化文字</span><span class="hex" id="text-muted-val">#5c6474</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--border); border: 1px dashed var(--text-muted)"></div>
+      <div class="color-label"><span class="name">边框 border</span><span class="hex" id="border-val">#2a3142</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TDesign Brand Overrides -->
+<div class="section">
+  <div class="section-title">TDesign 品牌变量覆盖</div>
+  <div class="color-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--td-brand-color)"></div>
+      <div class="color-label"><span class="name">td-brand-color</span><span class="hex" id="td-brand-val">#3b82f6</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--td-brand-color-hover)"></div>
+      <div class="color-label"><span class="name">td-brand-hover</span><span class="hex" id="td-brand-hover-val">#60a5fa</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--td-brand-color-active)"></div>
+      <div class="color-label"><span class="name">td-brand-active</span><span class="hex" id="td-brand-active-val">#1d4ed8</span></div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:var(--td-brand-color-focus)"></div>
+      <div class="color-label"><span class="name">td-brand-focus</span><span class="hex" id="td-brand-focus-val">rgba(59,130,246,.2)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Badge Preview -->
+<div class="section">
+  <div class="section-title">徽标预览</div>
+  <div class="badge-row">
+    <span class="badge badge-brand">品牌</span>
+    <span class="badge badge-success">正常</span>
+    <span class="badge badge-danger">异常</span>
+    <span class="badge badge-warn">待审</span>
+    <span class="badge badge-muted">已归档</span>
+  </div>
+</div>
+
+<script>
+const darkTokens = {
+  brand:'#3b82f6',success:'#22c55e',danger:'#ef4444',warning:'#f59e0b',
+  bgPage:'#0e1116',bgPanel:'#161b22',bgElevated:'#1c2333',bgHover:'#1a2030',
+  textPrimary:'#e6e9f0',textSecondary:'#9aa4b8',textMuted:'#5c6474',border:'#2a3142',
+  tdBrand:'#3b82f6',tdBrandHover:'#60a5fa',tdBrandActive:'#1d4ed8',tdBrandFocus:'rgba(59,130,246,.2)'
+};
+const lightTokens = {
+  brand:'#2563eb',success:'#16a34a',danger:'#dc2626',warning:'#d97706',
+  bgPage:'#f4f5f8',bgPanel:'#ffffff',bgElevated:'#eef1f6',bgHover:'#eef1f6',
+  textPrimary:'#1e2633',textSecondary:'#5c6474',textMuted:'#9aa4b8',border:'#dde3ec',
+  tdBrand:'#2563eb',tdBrandHover:'#1d4ed8',tdBrandActive:'#1e40af',tdBrandFocus:'rgba(37,99,235,.15)'
+};
+function switchTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('btn-dark').classList.toggle('active', t==='dark');
+  document.getElementById('btn-light').classList.toggle('active', t==='light');
+  const tk = t==='dark' ? darkTokens : lightTokens;
+  document.getElementById('brand-hex').textContent = tk.brand;
+  document.getElementById('brand-val').textContent = '#'+tk.brand;
+  document.getElementById('success-val').textContent = '#'+tk.success;
+  document.getElementById('danger-val').textContent = '#'+tk.danger;
+  document.getElementById('warn-val').textContent = '#'+tk.warning;
+  document.getElementById('bg-page-val').textContent = '#'+tk.bgPage;
+  document.getElementById('bg-panel-val').textContent = '#'+tk.bgPanel;
+  document.getElementById('bg-elevated-val').textContent = '#'+tk.bgElevated;
+  document.getElementById('bg-hover-val').textContent = '#'+tk.bgHover;
+  document.getElementById('text-primary-val').textContent = '#'+tk.textPrimary;
+  document.getElementById('text-secondary-val').textContent = '#'+tk.textSecondary;
+  document.getElementById('text-muted-val').textContent = '#'+tk.textMuted;
+  document.getElementById('border-val').textContent = '#'+tk.border;
+  document.getElementById('td-brand-val').textContent = '#'+tk.tdBrand;
+  document.getElementById('td-brand-hover-val').textContent = '#'+tk.tdBrandHover;
+  document.getElementById('td-brand-active-val').textContent = '#'+tk.tdBrandActive;
+  document.getElementById('td-brand-focus-val').textContent = tk.tdBrandFocus;
+}
+</script>
+</body>
+</html>

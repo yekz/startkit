@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

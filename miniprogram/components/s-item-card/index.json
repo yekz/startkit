@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-box-tag": "/components/s-box-tag/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

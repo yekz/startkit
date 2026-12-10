@@ -1,0 +1,139 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-card：卡片容器统一收口
+   规格对齐 s-section ：bg-card + shadow-2 + radius(32rpx) + padding 20px 17px
+   标题 token 收口：--font-lg(40rpx)/650 消费 --font-lg token，杜绝页面手写标题类 */
+.s-card {
+  margin: var(--sp-md2) 0; /* 28rpx = 14px × 2，卡片间距单源 --sp-md2（原全局 .card 已删，s-card 唯一入口） */
+  padding: var(--sp-card-pad-y) var(--sp-card-pad-x); /* 20px 17px × 2，收口 --sp-card-pad*/
+  border-radius: var(--radius, 32rpx);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-2, 0 16rpx 48rpx rgba(94, 88, 84, 0.10));
+  /* 标题 color:inherit 兜底 --text（深色主题提亮，防继承原生黑） */
+  color: var(--text);
+}
+
+.s-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-bottom: var(--sp-lg);
+}
+
+.s-card-head--link {
+  align-items: center;
+}
+
+/* 头部右位槽：贴右 + 垂直居中于标题行（head 是 baseline 轴，align-self 单独拉居中） */
+.s-card-head-right {
+  margin-left: auto;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+}
+
+.s-card-titles {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  min-width: 0;
+}
+
+/* L1 卡片标题（40rpx/650）—— 消费 --font-lg token，页面禁止自定义标题类 */
+.s-card-title {
+  font-size: var(--font-lg); /* 20px × 2 */
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+/* L2 紧凑标题（32rpx/600）—— 紧凑卡/次级卡 */
+.s-card-title--md {
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+
+.s-card-subtitle {
+  font-size: var(--font-xs); /* 12px × 2 */
+  font-weight: 550;
+  color: var(--text-muted);
+  margin-left: var(--sp-sm);
+}
+
+/* 结构化副标题档：人名走 s-user、尾随文案走文本节点，与上面纯文本档互斥。
+   ① 行内以 flex 居中排，**不走行内流的基线**——s-user 宿主是 inline-flex + vertical-align:middle，
+      与相邻纯文本的基线不同基准，行内流下会上下不齐（同列表页 .log-meta 流水行的踩坑）；
+   ② align-self:center 让本档在标题行内自带居中，不依赖父级（.s-card-titles／.s-card-head 是 baseline）
+      的基线推导——头像（34rpx 圆）与标题（40rpx 文本）不是同一基线族；
+   ③ 副标题通体 --text-muted（保住「副标题一色」）：s-user 姓名有显式 color、不吃容器继承，故按同档下发。 */
+.s-card-subtitle--meta {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--sp-xs);
+  --s-user-name-color: var(--text-muted);
+}
+
+/* 深色／品牌卡桥：深色卡副标题走白字，s-user 姓名须经同一通道下发（否则落 --text 黑字不可见，
+   同的色桥姿势） */
+.s-card-dark .s-card-subtitle--meta,
+.s-card-brand .s-card-subtitle--meta {
+  --s-user-name-color: var(--white);
+}
+
+.s-card-link {
+  flex-shrink: 0;
+  margin-left: var(--sp-md);
+  font-size: var(--font-sm);
+  font-weight: 550;
+  color: var(--brand-ink);
+  white-space: nowrap;
+}
+
+/* 卡片内链按压：与卡片根节点同口径（全局 hover-scale 缩放），样式隔离下自带本地类 */
+.s-card-link--hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+
+/* 深色红卡变体（原 s-section dark：霞光径向渐变底 + 白字，5.41 AA）。
+   s-card 吞并 s-section 后统一收口，header/dark 两分支合流。 */
+.s-card-dark {
+  border-radius: var(--radius-lg, 48rpx); /* 24px 深色卡角 */
+  background: radial-gradient(circle at 95% 0%, var(--dark-glow), transparent 24%), var(--brand-strong);
+  color: var(--white);
+  box-shadow: var(--shadow-4, 0 16rpx 36rpx rgba(20, 28, 34, 0.18));
+  position: relative;
+  overflow: hidden;
+}
+
+.s-card-dark .s-card-subtitle {
+  color: var(--white);
+}
+
+/* 品牌主色卡变体（mine 用户卡去深暗、改贴主题主色）：
+   与 dark 同构（霞光 + 白字体系 + 大圆角），随主题联动；
+   白字实底取品牌最深档 --brand-strong（同 app.wxss 品牌卡先例）——--brand 上压白字不达 AA */
+.s-card-brand {
+  border-radius: var(--radius-lg, 48rpx);
+  background: radial-gradient(circle at 95% 0%, var(--brand-glow), transparent 24%), var(--brand-strong);
+  color: var(--white);
+  box-shadow: var(--shadow-4, 0 16rpx 36rpx rgba(20, 28, 34, 0.18));
+  position: relative;
+  overflow: hidden;
+}
+
+.s-card-brand .s-card-subtitle {
+  color: var(--white);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

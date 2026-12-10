@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "我的",
+  "usingComponents": {
+    "s-navbar": "/components/s-navbar/index",
+    "s-card": "/components/s-card/index",
+    "s-button": "/components/s-button/index",
+    "s-toast": "/components/s-toast/index",
+    "s-user": "/components/s-user/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

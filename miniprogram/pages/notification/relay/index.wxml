@@ -1,0 +1,6 @@
+<!-- pages/notification/relay/index.wxml — 通知转发层 -->
+<s-watermark />
+<view class="relay {{themeClass}}">
+  <text class="relay-text">正在打开…</text>
+</view>
+<s-toast id="s-toast"/>

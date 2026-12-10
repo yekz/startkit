@@ -1,0 +1,42 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-fab：悬浮操作按钮（Floating Action Button）
+   定位统一：fixed + right 浮动，bottom 由属性传入（默认避让 tabBar + 间距），
+   与首页 AI 问答触发按钮、库存页「＋」按钮共用同一视觉/定位基线。 */
+.s-fab {
+  position: fixed;
+  right: 48rpx;
+  border-radius: 50%;
+  /* 玻璃化（无色玻璃，与店铺选择器胶囊同款配方）：
+     底 = --nav-cap-* 半透明玻璃底（浅色=白玻璃/深色主题自动暗玻璃），alpha 需保住遮挡与边界，
+     通透感不靠压低 alpha（背后是页面内容，过低即「全透」）；
+     模糊走导航档 --glass-nav-blur（5px 轻磨砂）——悬浮钮背后是页面内容，磨砂重了发脏；
+     白色 radial 顶部高光模拟玻璃边缘反光。 */
+  background:
+    radial-gradient(circle at 72% 22%, rgba(255, 255, 255, 0.45), transparent 42%),
+    var(--nav-cap-bg, rgba(255, 255, 255, 0.85));
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate));
+  /* 单层描边：边界只由 --shadow-3 承载——浅色主题是真模糊影（无环），
+     4 硬朗风（olive/neutral/red-maple/black-red）是 0.5px 外扩环；环与内描边 border 同叠时，
+     圆轮廓上生成两条错位弧（四边粗细不一、圆角别扭），故本组件仅留 --shadow-3。
+     设计源 demo .s-fab 亦只有 --shadow-3。 */
+  box-shadow: var(--shadow-3);
+  color: var(--nav-cap-fg, #191819);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  z-index: 70;
+  pointer-events: auto;   /* 修复：ask-wrap 容器 pointer-events:none，宿主需自开点击，否则首页 AI 按钮点了没反应 */
+  box-sizing: border-box;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

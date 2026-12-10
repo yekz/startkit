@@ -1,0 +1,256 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-vue/tailwind.css';
+
+/* 后台样式：preset a5TIvp0z（2026-08-26 用户指定）——lyra 风格（boxy/sharp）+ neutral 色板（oklch）+ JetBrains Mono 字体。
+   2026-08-26 主题配置器：dark: 变体绑定 .dark class（teams/theme.ts 深浅色 toggle；色板变量由 JS 按用户配置覆盖）。 */
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn 语义色（preset neutral 色板，light 值） */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* 字体：跨平台中文优先栈兜底，零外链。PingFang 仅 macOS/iOS 内置；Windows 命中 'Microsoft YaHei UI'（'Microsoft YaHei' 在 Win10+ 未注册为 family 名），Linux/Android 命中 Noto Sans SC */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'PingFang TC', 'PingFang HK', 'Helvetica Neue', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans SC', system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* 自定义 token 桥接（页面 scoped 样式依赖；映射到 preset 色板，语义保持） */
+  --bg-page: var(--background);
+  --bg-panel: var(--card);
+  --bg-elevated: var(--secondary);
+  --bg-hover: var(--muted);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-muted: oklch(0.708 0 0);
+  --brand: var(--primary);
+  --success: oklch(0.65 0.16 150);
+  --danger: var(--destructive);
+  --warning: oklch(0.78 0.16 80);
+
+  /* 风格圆角驱动（2026-08-26 #50）：presets STYLES.vars 提供 --style-radius-factor（lyra=0 直角 / vega=1 圆润 / maia=1.2 更圆 ...），
+     此处派生两个消费变量——卡片/容器随 factor×--radius，控件（checkbox/input/badge 等小元素）取一半防胶囊化。
+     未 applyTheme 前 factor 兜底 0（直角）。切风格时 calc 惰性重算，卡片圆角随之联动。 */
+  --style-radius-factor: 0;
+  --style-card-radius: calc(var(--radius) * var(--style-radius-factor));
+  --style-elem-radius: calc(var(--radius) * var(--style-radius-factor) * 0.5);
+
+  /* 身材参数化（2026-08-26 #55 A1）：单因子缩放风格松紧。STYLES.vars 提供 --style-scale
+     （lyra=1 紧凑基准 / vega=1.15 舒展 / maia=1.3 更松 ...）；下方 calc 惰性跟随 →
+     控件高/卡片内边距/页面间距/表格密度随风格联动，切风格「整体身材」可感知变化。
+     各变量 lyra=1（scale=1）时精确等于原静态默认值（零回归）：
+       --ctl-xs=1.5rem(h-6) --ctl-sm=1.75rem(h-7) --ctl-h=2rem(h-8) --ctl-lg=2.25rem(h-9)
+       --card-p=1rem(p-4)  --page-p=1rem(p-4)  --page-p-lg=1.5rem(md:p-6)
+       --gap-base=0.5rem(gap-2)  --gap-md=0.75rem(gap-3)  --gap-lg=1rem(gap-4)
+       --btn-px/--input-px=0.625rem(px-2.5)
+       --cell-p=0.5rem(p-2)  --row-p=0.25rem(py-1)  --head-p=0.375rem(py-1.5) */
+  --style-scale: 1;
+  --ctl-xs: calc(0.5rem * var(--style-scale) + 1rem);
+  --ctl-sm: calc(0.25rem * var(--style-scale) + 1.5rem);
+  --ctl-h: calc(0.5rem * var(--style-scale) + 1.5rem);
+  --ctl-lg: calc(0.25rem * var(--style-scale) + 2rem);
+  --card-p: calc(1rem * var(--style-scale));
+  --page-p: calc(1rem * var(--style-scale));
+  --page-p-lg: calc(1.5rem * var(--style-scale));
+  --gap-base: calc(0.5rem * var(--style-scale));
+  --gap-md: calc(0.75rem * var(--style-scale));
+  --gap-lg: calc(1rem * var(--style-scale));
+  --btn-px: calc(0.625rem * var(--style-scale));
+  --input-px: calc(0.625rem * var(--style-scale));
+  --cell-p: calc(0.5rem * var(--style-scale));
+  --cell-p-sm: calc(0.375rem * var(--style-scale));
+  --row-p: calc(0.25rem * var(--style-scale));
+  --head-p: calc(0.375rem * var(--style-scale));
+}
+
+/* preset dark 色板（保留；dark: 变体绑定 data-theme='dark' 永假，实际不触发） */
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Tailwind v4 主题映射：颜色/圆角/字体工具类（bg-background、border-border、rounded-lg、font-sans 等）→ 上述变量 */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  /* 恢复 16px rem 基准（2026-08-26 对齐修复）：写死 14px 会导致 shadcn 组件
+     text-sm=0.875rem→12.25px、text-xs=10.5px，整体比 preset 小一号 */
+}
+
+/* ============================================================
+   旧样式体系已全量移除（2026-08-26 preset a5TIvp0z 全量落地）：
+   - .page/.page-title/.page-head/.page-actions → Tailwind utility（p-4 md:p-6 等）
+   - .card → rounded-lg border bg-card p-4
+   - .text-secondary/.text-muted → text-muted-foreground；.text-danger → text-destructive
+   - .text-success → text-success（--color-success 已入 @theme，Tailwind 原生 utility）
+   - .badge/.badge-* → Badge 组件（variant: success/warning/destructive/secondary）
+   - .empty → py-12 text-center text-muted-foreground
+   - .op-cell → flex flex-wrap items-center gap-2
+   - .row-non-primary → 迁移至 RegionDashboardView scoped
+   ============================================================ */
+
+/* ============================================================
+   Style 覆盖层消费者（2026-08-26 主题配置器）：teams/theme.ts applyTheme
+   按 STYLES 预设写入 data-style / data-density / --style-radius-factor / --style-shadow，
+   此处为对应消费规则——风格切换的可见差异经此落地。
+   载体选择真实 data-slot（dialog/drawer/select/dropdown 浮层、侧边菜单）——
+   页面主体 89 处手写 bg-card 直角卡片属 lyra 预设本体，不做密度/阴影改写（零回归）。
+   - 阴影：vega/maia/luma/rhea 柔和漂浮，lyra/nova/mira/sera 直角利落（无阴影）
+   - 密度：data-density='compact' 收紧侧边菜单项间距
+   ============================================================ */
+
+:root[data-style='vega'] [data-slot='dialog-content'],
+:root[data-style='vega'] [data-slot='drawer-content'],
+:root[data-style='vega'] [data-slot='select-content'],
+:root[data-style='vega'] [data-slot='dropdown-menu-content'] { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+:root[data-style='maia'] [data-slot='dialog-content'],
+:root[data-style='maia'] [data-slot='drawer-content'],
+:root[data-style='maia'] [data-slot='select-content'],
+:root[data-style='maia'] [data-slot='dropdown-menu-content'] { box-shadow: 0 8px 32px rgba(0,0,0,0.14); }
+:root[data-style='luma'] [data-slot='dialog-content'],
+:root[data-style='luma'] [data-slot='drawer-content'],
+:root[data-style='luma'] [data-slot='select-content'],
+:root[data-style='luma'] [data-slot='dropdown-menu-content'] { box-shadow: 0 4px 20px rgba(0,0,0,0.10); }
+:root[data-style='rhea'] [data-slot='dialog-content'],
+:root[data-style='rhea'] [data-slot='drawer-content'],
+:root[data-style='rhea'] [data-slot='select-content'],
+:root[data-style='rhea'] [data-slot='dropdown-menu-content'] { box-shadow: 0 2px 12px rgba(0,0,0,0.10); }
+
+/* 密度：compact 收紧侧边菜单项纵向间距（原来 p-2） */
+[data-density='compact'] [data-slot='sidebar-menu-button'] { padding-block: 0.375rem; }
+[data-density='normal'] [data-slot='sidebar-menu-button'] { padding-block: 0.5rem; }
+
+/* ============================================================
+   可点击元素手型（2026-08-26 全站补齐）：Tailwind v4 preflight 仅重置
+   button 为 appearance:button 且不给 cursor:pointer（浏览器默认 default），
+   导致所有按钮/开关/下拉等点击无手型反馈。统一在全局为交互元素补手型，
+   禁用手态（disabled）保持 default（aria-disabled 同理）。
+   ============================================================ */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='menuitem']:not([aria-disabled='true']),
+[role='option']:not([aria-disabled='true']),
+[role='tab']:not([aria-disabled='true']),
+[role='switch']:not([aria-disabled='true']),
+[role='checkbox']:not([aria-disabled='true']),
+[role='radio']:not([aria-disabled='true']),
+[data-slot='select-trigger']:not([aria-disabled='true']),
+label[data-slot='label'] {
+  cursor: pointer;
+}
+
+button:disabled,
+[role='button'][aria-disabled='true'],
+[role='menuitem'][aria-disabled='true'],
+[role='option'][aria-disabled='true'] {
+  cursor: default;
+}

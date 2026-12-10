@@ -1,0 +1,21 @@
+# ===== 三端契约层阶段一验收「三元组」committed 基线件（SSOT）=====
+# 数值单源 = 现查重钉：python3 tools/gen_contract_baseline.py --write
+# 漂移闸（判据与取数口径见 tools/gen_contract_baseline.py 头注，逐条可解释）：
+#   python3 tools/gen_contract_baseline.py --check   # 基线 vs 现查不一致 exit 1（精确对账）
+#   python3 tools/gen_contract_baseline.py --ratchet # 棘轮闸（门禁挂此项：退步 exit 1，收敛判绿并提示重钉）
+#   python3 tools/gen_contract_baseline.py --list    # 站点明细（守卫红了据此排查）
+# 禁手写数字：本文件数值只允许由 --write 产出；散文文档与本表只留指针，禁复制数值副本。
+# asOf = 最近一次现查重钉取证日期；渲染出口 = docs/system/STATE_CANON.md（GEN:BLOCK state）。
+
+version: 2
+note: 契约层阶段一验收基线（②＝②a 口径对照＋②b 真裸模型面双数入册；③＝真接线口径，名册分歧见 --list；④甲＝在用而未落籍的 Transformer 面数，按增量棘轮只降不升；现查重钉，禁手填）。
+asOf: '2026-11-09'
+tool: 'python3 tools/gen_contract_baseline.py --write'
+bypassSites: 0
+implicitBareFaces: 40
+bareOutFaces: 0
+bareOutUnknownFaces: 0
+bareOutRowProjectionFaces: 0
+transformerDomainsWired: 19
+transformerDomainsTotal: 22
+unregisteredTransformerFaces: 0

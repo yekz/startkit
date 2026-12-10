@@ -1,0 +1,58 @@
+/* ===== 主题：little-prince（小王子 · 星夜蓝）=====
+   来源：沙漠星夜 · 金玫瑰蓝（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-little-prince {
+  --ink: #2A2740;
+  --text: #2A2740;
+  --muted: #5A6072;
+  --text-secondary: #5A6072;
+  --text-muted: #646B78;
+  --paper: #EDF1FA;
+  --bg-canvas: #EDF1FA;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F1F4FB;
+  --row-bg: #F1F4FB;
+  --line: #D8E0F0;
+  --border: #D8E0F0;
+  --border-control: #9B9FB2;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #34518C;
+  --brand-strong: #22335C;
+  --brand-ink: #1C2C54;
+  --brand-weak: rgba(52,81,140, 0.08);
+  --brand-glow: rgba(74,111,191, 0.14);
+  --brand-light: #F1F4FB;
+  --brand-night: #1C2C54;
+  --brand-on-dark: #4A6FBF;
+  --blue: #E2E9F5;
+  --lavender: #EAE6F5;
+  --mint: #E7F0EA;
+  --butter: #FAF0D8;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F6E1EA;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #2A2740;
+  --nav-sub: #5A6072;
+  --nav-line: #4A6FBF;
+  --dot-active: #34518C;
+  --top-round: #F1F4FB;
+  --unread: #EF3340;
+  --intro-glow: rgba(74,111,191, 0.10);
+  --dark-glow: rgba(74,111,191, 0.16);
+  --progress-end: #4A6FBF;
+  --td-brand-color: #34518C;
+  --shadow-2: 0 16rpx 48rpx rgba(46,74,122, 0.10), 0 0 0 0.5px rgba(216,224,240, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(46,74,122, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(46,74,122, 0.12), 0 0 0 0.5px rgba(216,224,240, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(46,74,122, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(46,74,122, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(42,39,64, 0.10);
+}

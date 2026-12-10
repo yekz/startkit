@@ -1,0 +1,14 @@
+{
+  "navigationBarTitleText": "智能问答",
+  "usingComponents": {
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index",
+    "s-input": "/components/s-input/index",
+    "s-button": "/components/s-button/index",
+    "s-search": "/components/s-search/index",
+    "s-divider": "/components/s-divider/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-md-view": "/components/s-md-view/index",
+    "s-chip": "/components/s-chip/index"
+  }
+}

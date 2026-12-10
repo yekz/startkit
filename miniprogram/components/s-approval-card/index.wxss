@@ -1,0 +1,155 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-approval-card：通用审批卡（重构为飞书式 label-value 网格行）
+   卡片语言对齐视觉规范 §7.6：--bg-surface 底 + --shadow-inset 内阴影，无外描边；
+   待处理（pending/review）状态显示左侧品牌红信号线（--signal-bar霞光信号：红=待审批） */
+.s-approval-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius);
+  padding: var(--sp-lg);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* 待处理信号线：pending/review 态显示（红=待审批） */
+.s-approval-card--pending::before,
+.s-approval-card--review::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 28rpx;
+  bottom: 28rpx;
+  width: var(--signal-bar, 0rpx);
+  border-radius: 2rpx;
+  background: var(--signal, #EF3340);
+}
+
+.s-approval-hover {
+  transform: scale(0.985);
+  box-shadow: inset 0 0 0 2rpx var(--chrome, #1A1919);
+}
+
+.s-approval-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+}
+
+.s-approval-titlewrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+
+.s-approval-type {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-approval-serial {
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+  letter-spacing: 0.5rpx;
+}
+
+.s-approval-status-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.s-approval-unread {
+  position: absolute;
+  top: -18rpx;
+  right: -16rpx;
+  display: grid;
+  place-items: center;
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 8rpx;
+  border: 4rpx solid var(--white);
+  border-radius: 999rpx;
+  background: var(--signal);
+  color: var(--white);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--shadow-badge);
+}
+
+/* ── 飞书式 label-value 网格行（核心） ── */
+.s-approval-fields {
+  margin-top: var(--sp-sm);
+  padding-top: var(--sp-sm);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.s-field-row {
+  display: flex;
+  align-items: flex-start;
+  font-size: var(--font-sm);
+  line-height: 1.5;
+}
+
+.s-field-label {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  min-width: 140rpx;
+}
+
+.s-field-value {
+  flex: 1;
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-approval-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  margin-top: var(--sp-sm);
+  padding-top: var(--sp-sm);
+  border-top: 0.5px solid var(--border);
+}
+
+.s-approval-owner {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+}
+
+.s-approval-time {
+  margin-left: auto;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.s-approval-actions {
+  display: flex;
+  gap: var(--sp-xs);
+  margin-top: var(--sp-sm);
+  padding-top: var(--sp-sm);
+  border-top: 0.5px solid var(--border);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

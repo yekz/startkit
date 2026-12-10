@@ -1,0 +1,172 @@
+<!-- schema-form：通用表单渲染器（form-create rule 子集九类型）
+
+  按 rule.type 渲染：
+    text           → s-input
+    textarea       → s-input isTextarea
+    number         → s-input inputType=number
+    single_select  → s-picker 底部弹层（options 来自规则静态配置）
+    person_select  → s-picker 底部弹层（options 来自动态 personOptions prop，值为 user_id）
+    multi_select   → 原生 checkbox-group
+    datetime       → 原生 picker mode=date + mode=time 组合
+    image          → s-upload（业务接入后补真实上传）
+    checklist      → 原生 checkbox-group（items[].key 作 value）
+
+  外部契约：
+    properties: rules, formData, errorMap, personOptions
+    events:     change({field, value}) → 父页面统一收集
+
+  条件可见（「条件字段」）：规则带 visible_when 时按 visibleMap 决定渲染与否
+  （判据单源 utils/form-rules.ts；隐藏字段的必填豁免/出参剔除在容器 form-mount-panel）。
+
+  ⚠️ WXML 表达式限制：模板里 || / && 左值/右值解析有坑，统一用三元 ? a : b
+     wx:if 的 || 或 && 条件表达式也会被卡，改成分开的三元或在 JS 层算好 map 再引用
+     （内层 wx:for 一律显式 wx:for-item 别名，禁默认 item/index 遮蔽外层）
+-->
+<block wx:for="{{rules}}" wx:key="field">
+  <s-form-item
+    wx:if="{{visibleMap[item.field]}}"
+    label="{{item.title}}"
+    required="{{item.required}}"
+    error="{{errorMap[item.field] ? errorMap[item.field] : ''}}"
+  >
+  <!-- 默认槽无条件 wrapper（先例＝s-picker 的 .sheet-content）：七个字段分支根的 wx:if/wx:elif
+       不得直投 s-form-item 默认槽（槽前有 .s-form-item-label 条件兄弟），否则渲染基座首插抛
+       NotFoundError；wrapper 让投影根恒为编译期节点（见 G-SLOT-PROJ）。 -->
+  <view class="schema-field-body">
+
+  <!-- text / textarea / number -->
+  <s-input
+    wx:if="{{item.type === 'text' ? true : (item.type === 'textarea' ? true : (item.type === 'number' ? true : false))}}"
+    value="{{formData[item.field]}}"
+    placeholder="{{item.placeholder ? item.placeholder : ''}}"
+    isTextarea="{{item.type === 'textarea'}}"
+    inputType="{{item.type === 'number' ? 'number' : 'text'}}"
+    disabled="{{readonly}}"
+    bind:input="onInput"
+    data-field="{{item.field}}"
+    error="{{!!errorMap[item.field]}}"
+  />
+
+  <!-- single_select → s-select 触发器 + s-picker 弹层（只读态 handler 自拦，仅展示值）
+       value 的下标链带兜底：selectedIdx 由本组件观察者落定，晚于宿主写 formData 那一波，
+       裸取 label 会把 undefined 喂进 s-select 的 String 型 value（真机基础库刷 type-uncompatible warning，测试基座不校验属性类型＝测不到） -->
+  <s-select
+    wx:elif="{{item.type === 'single_select'}}"
+    value="{{formData[item.field] ? (item.options[selectedIdx[item.field]] ? item.options[selectedIdx[item.field]].label : '') : ''}}"
+    placeholder="{{item.placeholder ? item.placeholder : '请选择'}}"
+    readonly="{{readonly}}"
+    bindtap="openPicker"
+    data-field="{{item.field}}"
+  />
+
+  <!-- person_select → s-select 触发器 + s-picker 弹层（选项来自动态 personOptions prop，值为 user_id） -->
+  <s-select
+    wx:elif="{{item.type === 'person_select'}}"
+    value="{{formData[item.field] ? (personOptions[selectedIdx[item.field]] ? personOptions[selectedIdx[item.field]].label : '') : ''}}"
+    placeholder="{{item.placeholder ? item.placeholder : '请选择'}}"
+    readonly="{{readonly}}"
+    bindtap="openPicker"
+    data-field="{{item.field}}"
+  />
+
+  <!-- multi_select → 原生 checkbox-group -->
+  <checkbox-group
+    wx:elif="{{item.type === 'multi_select'}}"
+    bind:change="onMultiChange"
+    data-field="{{item.field}}"
+    class="schema-checkbox-group"
+  >
+    <label
+      wx:for="{{item.options}}"
+      wx:for-item="o"
+      wx:key="value"
+      class="schema-checkbox-item"
+    >
+      <checkbox value="{{o.value}}" checked="{{(multiValues[item.field][o.value])}}" disabled="{{readonly}}" />
+      <text class="schema-checkbox-label">{{o.label}}</text>
+    </label>
+  </checkbox-group>
+
+  <!-- datetime → 日期 + 时间 组合（原生 picker 承载滚轮属 明文豁免，触发器统一走 s-select；只读态由 s-select 自持） -->
+  <view wx:elif="{{item.type === 'datetime'}}" class="schema-datetime">
+    <picker
+      mode="date"
+      value="{{datePart[item.field] ? datePart[item.field] : ''}}"
+      bindchange="onDateChange"
+      data-field="{{item.field}}"
+      disabled="{{readonly}}"
+      class="schema-datetime-picker"
+    >
+      <s-select value="{{datePart[item.field] ? datePart[item.field] : ''}}" placeholder="日期" readonly="{{readonly}}" />
+    </picker>
+    <picker
+      mode="time"
+      value="{{timePart[item.field] ? timePart[item.field] : ''}}"
+      bindchange="onTimeChange"
+      data-field="{{item.field}}"
+      disabled="{{readonly}}"
+      class="schema-datetime-picker"
+    >
+      <s-select value="{{timePart[item.field] ? timePart[item.field] : ''}}" placeholder="时间" readonly="{{readonly}}" />
+    </picker>
+  </view>
+
+  <!-- image → 原生网格：点击网格选图 + 已选缩略图网格（只读态仅预览，无添加/删除） -->
+  <view wx:elif="{{item.type === 'image'}}" class="schema-image">
+    <view class="schema-image-grid" wx:if="{{imageFiles[item.field].length}}">
+      <view
+        wx:for="{{imageFiles[item.field]}}"
+        wx:for-item="img"
+        wx:key="index"
+        class="schema-image-cell"
+        catchtap="onImagePreview"
+        data-field="{{item.field}}"
+        data-index="{{index}}"
+      >
+        <image class="schema-image-thumb" src="{{img.thumb || img.url}}" webp mode="aspectFill" data-field="{{item.field}}" data-index="{{index}}" bind:error="onThumbError" />
+        <view wx:if="{{!readonly}}" class="schema-image-del" catchtap="onImageRemove" data-field="{{item.field}}" data-index="{{index}}">×</view>
+      </view>
+    </view>
+    <view
+      wx:if="{{!readonly && imageFiles[item.field].length < (item.maxCount ? item.maxCount : 9)}}"
+      class="schema-image-add"
+      bindtap="onImagePick"
+      data-field="{{item.field}}"
+    >
+      <text class="schema-image-add-icon">＋</text>
+      <text class="schema-image-add-text">添加</text>
+    </view>
+  </view>
+
+  <!-- checklist → 原生 checkbox-group，以 items[].key 为 value -->
+  <checkbox-group
+    wx:elif="{{item.type === 'checklist'}}"
+    bind:change="onChecklistChange"
+    data-field="{{item.field}}"
+    class="schema-checkbox-group schema-checklist"
+  >
+    <label
+      wx:for="{{item.items}}"
+      wx:for-item="it"
+      wx:key="key"
+      class="schema-checkbox-item"
+    >
+      <checkbox value="{{it.key}}" checked="{{!!(formData[item.field] && formData[item.field][it.key])}}" disabled="{{readonly}}" />
+      <text class="schema-checkbox-label">{{it.title}}</text>
+    </label>
+  </checkbox-group>
+
+  </view>
+  </s-form-item>
+</block>
+
+<!-- s-picker 弹层（按触发字段 title + options） -->
+<s-picker
+  visible="{{pickerVisible}}"
+  title="{{pickerTitle}}"
+  value="{{pickerValue}}"
+  options="{{pickerOptions}}"
+  keys="{{pickerKeys}}"
+  bind:change="onPickerConfirm"
+  bind:cancel="onPickerCancel"
+/>

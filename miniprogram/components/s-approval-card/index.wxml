@@ -1,0 +1,32 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-approval-card"/>
+<view class="s-approval-card s-approval-card--{{status}} {{_sDebugOn ? 's-debug-ring' : ''}}" catchtap="onTap" hover-class="s-approval-hover">
+  <!-- 头部：类型名主标题 + 状态徽标 -->
+  <view class="s-approval-head">
+    <view class="s-approval-titlewrap">
+      <text class="s-approval-type">{{typeName}}</text>
+      <text wx:if="{{serial}}" class="s-approval-serial">{{serial}}</text>
+    </view>
+    <view class="s-approval-status-wrap">
+      <s-tag status="{{status}}" text="{{statusText}}"></s-tag>
+      <view wx:if="{{unread > 0}}" class="s-approval-unread">{{unread}}</view>
+    </view>
+  </view>
+
+  <!-- 飞书式 label-value 网格行：后端返回的 fields 数组直接渲染 -->
+  <view wx:if="{{fields && fields.length}}" class="s-approval-fields">
+    <view wx:for="{{fields}}" wx:key="index" class="s-field-row">
+      <text class="s-field-label">{{item.label}}：</text>
+      <text class="s-field-value">{{item.value}}</text>
+    </view>
+  </view>
+
+  <!-- 底部：头像+姓名 + 时间 -->
+  <view class="s-approval-foot">
+    <s-user wx:if="{{applicantId || owner}}" userId="{{applicantId}}" name="{{owner}}" fallback="{{owner}}" size="sm"></s-user>
+    <s-time wx:if="{{time}}" class="s-approval-time" value="{{time}}" />
+  </view>
+
+  <view wx:if="{{showActions}}" class="s-approval-actions">
+    <slot name="actions"></slot>
+  </view>
+</view>

@@ -1,0 +1,170 @@
+<s-watermark />
+<view class="page page--safe {{themeClass}}">
+  <!-- 沉浸式导航：店铺选择器上移导航条 slot left -->
+  <s-navbar show-back="{{false}}">
+    <view slot="left" class="nav-team">
+      <s-team-picker teams="{{teams}}" value="{{teamIdx}}" show-all="{{true}}" bind:change="onTeamChange" />
+    </view>
+  </s-navbar>
+
+  <!-- 一级 tabs（角色维度） -->
+  <s-tabs tabs="{{tabList}}" active="{{tabIndex}}" bind:change="onTabChange"></s-tabs>
+
+  <!-- 二级 filter（时间维度）+ 完成状态下拉（迁 s-picker：触发器保留原视图，弹层在页尾）。
+       「待核验」tab 由 status 定态（服务端下推 status='submitted'），不显示这两枚筛选器。 -->
+  <view class="filter-row" wx:if="{{tab !== 'verify'}}">
+    <s-filter options="{{filterList}}" value="{{filterValue}}" bind:change="onFilterChange" />
+    <view bindtap="openStatusPicker">
+      <view class="status-picker">{{statusDropdown[statusDropdownValue]}} <text class="picker-arrow">▾</text></view>
+    </view>
+  </view>
+
+  <!-- 今日视图 = 时间轴（左列大时刻 + 贯穿竖线 + 状态节点 + 右侧任务卡） -->
+  <view wx:if="{{filterValue === 'today'}}" class="timeline-view">
+    <s-loading wx:if="{{todayLoading && todayItems.length === 0}}" />
+    <s-card wx:elif="{{todayItems.length === 0}}"><s-empty title="{{ filterList[0].count ? '今日任务已全部完成' : '今日暂无任务' }}" /></s-card>
+    <view wx:else class="timeline">
+      <s-timeline-item
+        wx:for="{{todayItems}}" wx:key="id"
+        time-text="{{item._timeText}}"
+        state="{{item._completed ? 'done' : (item._overdue ? 'overdue' : 'current')}}"
+        node-done="{{item._completed}}"
+        last="{{index === todayItems.length - 1}}"
+        data-id="{{item.id}}" data-team="{{item.team_id}}"
+        bind:tap="goDetail"
+      >
+        <!-- 右列：任务卡（轻量卡，区别于列表） -->
+        <view class="row between">
+          <view class="tl-name"><text wx:if="{{item._teamName}}" class="team-tag">{{item._teamName}} · </text>{{item.name}}</view>
+          <view wx:if="{{item.priority}}" class="pri pri-{{item._priClass}}"></view>
+        </view>
+        <!-- 状态胶囊行：逾期 / 驳回 / 完成 -->
+        <view class="tl-status-row">
+          <text wx:if="{{item._overdue && !item._completed}}" class="tl-status overdue">已逾期</text>
+          <text wx:if="{{item.reject_count > 0}}" class="tl-status rejected">已驳回 {{item.reject_count}} 次</text>
+          <text wx:if="{{item._completed}}" class="tl-status done">已完成</text>
+        </view>
+        <!-- 负责人行：会签/或签 chip 列表（人名统一 s-user：状态圈表完成态 + 头像+姓名） -->
+        <s-assignee-line wx:if="{{item._assigneeChips.length > 0}}" chips="{{item._assigneeChips}}" mode-text="{{item._modeText}}" single-assignee="{{item._singleAssignee}}" progress-text="{{item._signProgressText}}" />
+        <view wx:if="{{item._completed && item.completed_at}}" class="text-success mt8"><s-time value="{{item.completed_at}}" prefix="完成于 " /></view>
+        <!-- 卡内混合进展时间线（核验 + 评论按时间混排）：条数上限由服务端 system.list_activity_count 裁，
+             空数组整块不渲染，组件自身不打点击区（整行跳详情由宿主 bind:tap 承担） -->
+        <s-activity-feed items="{{item.activity_feed}}" />
+      </s-timeline-item>
+    </view>
+  </view>
+
+  <!-- 非今日（逾期 / 全部）：统一列表渲染 -->
+  <s-loading wx:elif="{{listLoading && viewItems.length === 0}}" />
+  <s-card wx:elif="{{viewItems.length === 0}}"><s-empty title="{{tab === 'verify' ? '暂无待核验任务' : '暂无待办'}}" /></s-card>
+  <view wx:else>
+    <!-- 按清单分组。组头沿用仓内既有约定（pages/inventory 的「名称 + n 条」），
+         「未分类」组恒末位；卡片本体结构与分组前逐字一致（只把 item 换成 t）。 -->
+    <view wx:for="{{viewGroups}}" wx:key="key" wx:for-item="group" class="list-group">
+      <view class="list-group-head">
+        <text class="list-group-name">{{group.label}}</text>
+        <text class="list-group-count">{{group.count}} 条</text>
+      </view>
+      <s-card hoverable wx:for="{{group.rows}}" wx:for-item="t" wx:key="id" bindtap="goDetail" data-id="{{t.id}}" data-team="{{t.team_id}}">
+        <view class="row">
+          <view class="ck-wrap">
+            <s-check-mark wx:if="{{t._completed}}"></s-check-mark>
+            <view wx:else class="ck-unchecked"></view>
+          </view>
+          <view class="grow">
+            <view class="row between">
+              <view class="task-name"><text wx:if="{{t._teamName}}" class="team-tag">{{t._teamName}} · </text>{{t.name}}</view>
+              <view wx:if="{{t.priority}}" class="pri pri-{{t._priClass}}"></view>
+            </view>
+            <view class="text-secondary"><s-time value="{{t.due_at}}" prefix="截止 " /></view>
+            <!-- 负责人行：会签/或签 chip 列表（人名统一 s-user） -->
+            <s-assignee-line wx:if="{{t._assigneeChips.length > 0}}" chips="{{t._assigneeChips}}" mode-text="{{t._modeText}}" single-assignee="{{t._singleAssignee}}" progress-text="{{t._signProgressText}}" />
+            <view wx:if="{{t._completed && t.completed_at}}" class="text-success mt8"><s-time value="{{t.completed_at}}" prefix="完成于 " /></view>
+            <view wx:if="{{t.reject_count > 0}}" class="text-danger hint">已驳回 {{t.reject_count}} 次</view>
+            <!-- 卡内混合进展时间线（核验 + 评论按时间混排）：条数上限由服务端 system.list_activity_count 裁 -->
+            <s-activity-feed items="{{t.activity_feed}}" />
+          </view>
+        </view>
+      </s-card>
+    </view>
+    <view wx:if="{{listLoading}}" class="load-more-hint">加载中...</view>
+    <view wx:elif="{{listFinished && listTotal}}" class="load-more-hint">已显示全部 {{listTotal}} 条</view>
+  </view>
+
+  <!-- 新建任务 FAB -->
+  <s-fab bind:tap="openCreate"></s-fab>
+
+  <!-- 新建任务 sheet -->
+  <s-sheet visible="{{showCreate}}" title="新建任务" bind:close="closeCreate">
+    <view class="sheet-body sheet-content">
+      <!-- 所属团队：弹窗内独立选店（show-all=false），列表处于「全部店铺」时也可直接建单；
+           切店后负责人/关注人候选按新店重拉，已选重置（后端要求指派成员属于目标店） -->
+      <s-form-item label="所属团队" required>
+        <view class="inline-team-picker">
+          <s-team-picker teams="{{teams}}" value="{{createTeamIdx}}" show-all="{{false}}" bind:change="onCreateTeamChange" />
+        </view>
+      </s-form-item>
+
+      <s-form-item label="任务名称" required>
+        <s-input value="{{createForm.name}}" placeholder="必填，如 晚市陈列补货" bind:input="onCreateName" />
+      </s-form-item>
+
+      <!-- 负责人（必填 ≥1） -->
+      <s-form-item label="负责人" required>
+        <view bindtap="onOpenAssigneePicker" class="member-line">
+          <view wx:if="{{assigneeLoading}}" class="member-placeholder">加载成员中…</view>
+          <block wx:elif="{{selectedAssigneeList.length > 0}}">
+            <view wx:for="{{selectedAssigneeList}}" wx:key="user_id" class="member-chip">
+              <s-user userId="{{item.user_id}}" size="sm" name="{{item.name}}" />
+            </view>
+            <view class="member-add">+ 添加</view>
+          </block>
+          <view wx:else class="member-placeholder">点击选择负责人</view>
+        </view>
+      </s-form-item>
+
+      <!-- 〔平台化·follow 域删除〕原「关注人（可多选）」表单项随关注面整域下线移除。 -->
+
+      <!-- 截止时间 -->
+      <s-form-item label="截止时间">
+        <view class="due-line">
+          <picker mode="date" value="{{createForm.dueDate}}" bindchange="onDueDateChange" class="due-picker">
+            <s-select value="{{createForm.dueDate}}" placeholder="选择日期" />
+          </picker>
+          <picker mode="time" value="{{createForm.dueTime}}" bindchange="onDueChange" class="due-picker">
+            <s-select value="{{createForm.dueTime}}" placeholder="" />
+          </picker>
+        </view>
+      </s-form-item>
+
+      <!-- 优先级（迁 s-picker：触发器保留原展示视图，弹层在页尾） -->
+      <s-form-item label="优先级">
+        <s-select value="{{createForm.priLabel}}" bindtap="openPriPicker" />
+      </s-form-item>
+
+      <!-- 说明 -->
+      <s-form-item label="说明">
+        <s-input isTextarea value="{{createForm.description}}" placeholder="选填，≤500 字" bind:input="onDescInput" />
+      </s-form-item>
+
+      <s-button type="primary" block text="创建" loading="{{creating}}" bind:tap="submitCreate"></s-button>
+    </view>
+  </s-sheet>
+
+  <!-- 成员多选弹层（负责人；原「关注人」共用模式〔follow 域删除〕随关注面移除） -->
+  <s-member-picker
+    visible="{{showAssigneePicker}}"
+    title="选择负责人"
+    options="{{memberOptions}}"
+    value="{{assigneeIds}}"
+    bind:confirm="onMemberConfirm"
+    bind:cancel="onMemberCancel"
+  />
+
+  <!-- 完成状态下拉弹层（s-picker：change 回传 [idx]） -->
+  <s-picker visible="{{showStatusPicker}}" title="完成状态" value="{{[statusDropdownValue]}}" options="{{statusDropdown}}" bind:change="onStatusDropdownChange" bind:cancel="closeStatusPicker" />
+
+  <!-- 优先级弹层（s-picker：嵌于新建 s-sheet 之上，弹层嵌套理由集见 component-modal-nesting 守卫） -->
+  <s-picker visible="{{showPriPicker}}" title="优先级" value="{{[priIndex]}}" options="{{priorityOptions}}" bind:change="onPriChange" bind:cancel="closePriPicker" />
+</view>
+<s-toast id="s-toast"/>

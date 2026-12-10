@@ -1,0 +1,73 @@
+:host {
+  position: relative;
+  display: block; /* 宿主默认 inline 会让页面给的外边距外部类静默失效（守卫） */
+}
+
+.sil-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sil-label-w, 128rpx) minmax(0, 1fr);
+  column-gap: 16rpx;
+  align-items: center;
+  padding: 12rpx 0;
+}
+
+/* 行间发丝线：绝对定位 ::after 非末行，禁 border-bottom 撑高 */
+.sil-row--hair:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.5px;
+  background: var(--border);
+}
+
+.sil-label {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.sil-value {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+.sil-link {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  color: var(--brand-ink);
+}
+
+/* link 行整行按压态（方案  契约档） */
+.sil-row--hover {
+  background: var(--press);
+}
+
+.sil-arrow {
+  font-size: var(--font-md); /* 箭头比正文高一档（裸值棘轮收进 token） */
+  line-height: 1;
+  font-weight: 600;
+}
+
+/* text 行的值后缀（到货日期「（到货N天后上报）」）：--brand 转主题色 */
+.sil-suffix {
+  margin-left: 8rpx;
+  font-weight: 500;
+}
+
+.sil-suffix--brand {
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

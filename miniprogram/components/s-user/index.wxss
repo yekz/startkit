@@ -1,0 +1,53 @@
+/* s-user：小头像 + 姓名（内联展示；头像直径=字号×1.4，垂直居中不撑行） */
+:host {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.s-user {
+  display: inline-flex;
+  align-items: center;
+  /* gap 由宿主内联 style 下发（data.gapCss）——rpx 档固定 8rpx，px 档按字号折算，
+     见 index.ts resolve()：rpx 间距在横屏同样被放大，写死在此会与 px 档打架 */
+  max-width: 100%;
+}
+
+.s-user-avatar,
+.s-user-avatar-fallback {
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.s-user-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* 四色轮转底（走 --avatar-bg-* 专用通道，缺省回落分类色；深色主题由通道给中性灰阶梯防圆底隐形） */
+.s-avatar-color-0 { background: var(--avatar-bg-0, var(--blue, #fdf1f2)); }
+.s-avatar-color-1 { background: var(--avatar-bg-1, var(--lavender, #fbe7e9)); }
+.s-avatar-color-2 { background: var(--avatar-bg-2, var(--mint, #f6e0e2)); }
+.s-avatar-color-3 { background: var(--avatar-bg-3, var(--butter, #f3d6d9)); }
+
+/* 姓名文字色可经 --s-user-name-color 覆写（缺省 --text）：供暗色卡片类宿主下发白字（如
+   s-timeline-item 暗卡；CSS 变量继承穿透样式隔离，同 --tl-* 变量桥姿势） */
+.s-user-name {
+  color: var(--s-user-name-color, var(--text));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 调试紫边 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

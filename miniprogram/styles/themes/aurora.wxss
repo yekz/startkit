@@ -1,0 +1,49 @@
+/* ===== 主题：aurora（现行 · 极光雾感）=====
+   来源：品牌色融入-Red032C-方案对比.html · base
+   说明：低饱和冷灰雾感、近黑主操作，品牌红仅作点缀（危险语义）。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-aurora {
+  --ink: #151719;
+  --text: #151719;
+  --muted: #535E66;
+  --text-secondary: #535E66;
+  --text-muted: #646B78;
+  --paper: #EEF1F3;
+  --bg-canvas: #EEF1F3;
+  --soft: #F3F4F4;
+  --line: #E2E6E8;
+  --border: #E2E6E8;
+  --border-control: #9A9EA0;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --row-bg: #F6F9FB;
+  --blue: #E4EAED;
+  --lavender: #EBE9ED;
+  --mint: #E5EBE7;
+  --butter: #EFEDE6;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #E5EBE7;
+  --brand: #17191B;
+  --brand-strong: #C92B36;
+  --intro-glow: rgba(203, 215, 223, 0.38);
+  --dark-glow: rgba(203, 215, 223, 0.26);
+  --progress-end: #7F8F99;
+  --dot-active: #17191B;
+  --unread: #E53935;
+  --top-round: #F0F4F7;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #151719;
+  --nav-sub: #535E66;
+  --nav-line: #151719;
+  --td-brand-color: #17191B;
+  --shadow-2: 0 16rpx 48rpx rgba(70, 84, 94, 0.10), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --shadow-3: 0 8rpx 30rpx rgba(70, 84, 94, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(70, 84, 94, 0.12), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --shadow-up: 0 -18rpx 50rpx rgba(70, 84, 94, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(70, 84, 94, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(70, 84, 94, 0.10);
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@app/common",
+  "version": "0.1.0",
+  "description": "三端共享层（函数级共享；常量/类型仍走 canon 生成式共享）",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "type": "commonjs",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.mjs"
+    },
+    "./canon-enums": {
+      "import": "./canon-enums.types.ts",
+      "require": "./canon-enums.types.ts",
+      "default": "./canon-enums.types.ts"
+    }
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

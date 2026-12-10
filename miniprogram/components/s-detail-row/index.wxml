@@ -1,0 +1,5 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-detail-row"/>
+<view class="s-detail-row {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <text class="s-detail-row-label">{{label}}</text>
+  <text class="s-detail-row-value">{{value}}</text>
+</view>

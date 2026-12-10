@@ -1,0 +1,19 @@
+/* 加入店铺：口令录入卡片（说明／输入框／提交／一次性提示） */
+.jn-lead {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.jn-field {
+  margin: var(--sp-md) 0;
+}
+
+.jn-note {
+  display: block;
+  margin-top: var(--sp-sm);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  line-height: 1.6;
+}

@@ -1,0 +1,136 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-modal： 遮罩层（玻璃化分层）
+   本层只做定位与手势放行，不承载背景、模糊与任何 opacity 动画：它是面板玻璃（s-sheet / s-dialog）的祖先，
+   祖先一旦带 backdrop-filter 或 opacity<1 就会建立新的 backdrop root，后代的 backdrop-filter 只能采样该
+   root 内部——iOS 上表现为面板完全不模糊（玻璃退化为半透明白块）。故暗化归 .s-modal-scrim、模糊归面板自身，
+   本层保持「全透明 + 恒 opacity:1」。 */
+.s-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80; /* 弹层层级：高于页面内 s-fab(z-index:70) 等悬浮层。tabBar 在框架原生容器，无法被 z-index 覆盖，全屏弹层时由页面 setHidden 隐藏（见 custom-tab-bar）。 */
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.s-modal-show {
+  pointer-events: auto;
+}
+
+/* 退场期间继续拦截：撤下 s-modal-show 后本层已 pointer-events:none，若不补这一条，
+   退场那 0.16s 内点击会穿透到页面（能看到弹层在消失、手指却已经点到下面的列表）。 */
+.s-modal--closing {
+  pointer-events: auto;
+}
+
+/* 遮罩层（玻璃化）：暗化与手势拦截的唯一载体。
+   独立成层而非内容层的祖先——CSS touch-action 在祖先链上取交集，挂在祖先上会连带废掉 .s-sheet-body 的
+     滚动（本仓 workbench 打卡弹窗实证：「拦截会把 .s-sheet-body 原生滚动一并吃掉」）。
+   淡入用 animation：遮罩节点随 rendered 新建，新节点不触发 transition（首帧即终态，无「变化前值」）。 */
+.s-modal-scrim {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  background: var(--glass-mask);
+}
+
+.s-modal-show .s-modal-scrim {
+  animation: s-modal-fade-in var(--dur-enter-scrim, 0.10s ease-out);
+}
+
+/* 居中对话框（s-dialog / center=true）退场：与底部弹层同走 --closing 单步收口——
+   面板缩小+淡出、遮罩淡出，消除「面板在遮罩淡完后瞬间消失」的卡顿感（老板）。
+   面板 opacity<1 会建 backdrop root 使玻璃短暂失去对页面的模糊——退场是快速淡出且随后摘节点，观感无损。 */
+.s-modal--closing.s-modal-center .s-modal-scrim {
+  animation: s-modal-fade-out var(--dur-exit-scrim, 0.12s ease-in) forwards;
+}
+
+.s-modal--closing.s-modal-center .s-modal-content {
+  animation: s-modal-content-center-out var(--dur-exit-panel, 0.16s ease-in) forwards;
+}
+
+@keyframes s-modal-content-center-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.92); }
+}
+
+/* 底部弹层退场（到本底座）：面板归位下移 + 遮罩淡出，与入场同源、方向相反。
+   位移归面板、淡出归遮罩：面板是玻璃，其自身或祖先 opacity<1 会建 backdrop root → 退场期间玻璃返白，
+     故面板只做 transform，禁碰 opacity。
+   时长只准引用令牌（--dur-exit-*，定义在 styles/themes/_base.wxss）：全仓退场时长单一来源，
+     禁写裸时长，否则各弹层退场观感各自漂移。守卫：tests/test_components.py 。
+   摘节点定时器（utils/motion.ts 的 MODAL_EXIT_MS）不得短于 --dur-exit-panel，否则动画被截断。 */
+.s-modal--closing:not(.s-modal-center) .s-modal-scrim {
+  animation: s-modal-fade-out var(--dur-exit-scrim, 0.12s ease-in) forwards;
+}
+
+.s-modal--closing:not(.s-modal-center) .s-modal-content {
+  animation: s-modal-content-out var(--dur-exit-panel, 0.16s ease-in) forwards;
+}
+
+@keyframes s-modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes s-modal-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.s-modal-dark .s-modal-scrim {
+  background: var(--mask-dark, rgba(17, 20, 22, 0.72));
+}
+
+.s-modal-center {
+  align-items: center;
+  justify-content: center;
+}
+
+/* 内容层：入场只做缩放（对齐后台 Dialog zoom-in-95），不做淡入、不做位移。
+   不做淡入：opacity<1 会为后代面板玻璃建立 backdrop root，入场那 0.16s 玻璃返白；
+   不做位移：面板贴屏底，向下的位移动线会溢出视口、把页面撑出滚动（背景被顶高实证）。
+   入场动画挂 s-modal-show：节点随 rendered 新建，新节点不触发 transition（无「变化前值」），只有 animation 能播。
+   （退场方向相反，位移是安全的——面板正在离开视口且随后被摘除；见上方 --closing 规则。） */
+.s-modal-content {
+  position: relative;
+  z-index: 1; /* 必居：遮罩层是绝对定位兄弟，定位盒必然盖过静态盒——不加定位会被遮罩盖住（既看不见也点不到） */
+  width: 100%;
+  transform-origin: center bottom;
+}
+
+.s-modal-show .s-modal-content {
+  animation: s-modal-content-in var(--dur-enter-panel, 0.12s ease-out);
+}
+
+@keyframes s-modal-content-in {
+  from { transform: scale(0.95); }
+  to { transform: none; }
+}
+
+@keyframes s-modal-content-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.s-modal-center .s-modal-content {
+  width: auto;
+  max-width: 100%;
+  transform-origin: center;
+}
+
+/* 带标准弹层内容边距（40×32）的底座，供页面自造弹层复用（对应决策一 A） */
+.s-modal-content--padded {
+  padding: var(--sp-card-pad-y) var(--sp-lg);
+  box-sizing: border-box;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

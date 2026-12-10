@@ -1,0 +1,17 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-cell"/>
+<view class="s-cell {{isFirstChild && !card ? 's-cell-first' : ''}} {{isLastChild && !card ? 's-cell-last-pad' : ''}} {{(isLastChild || last) ? 's-cell-last' : ''}} {{flush ? 's-cell-flush' : ''}} {{card ? 's-cell--card' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" catchtap="onTap" hover-class="s-cell-hover">
+  <view class="s-cell-icon" wx:if="{{hasIconSlot}}">
+    <slot name="icon"></slot>
+  </view>
+  <view class="s-cell-content">
+    <text class="s-cell-title">{{title}}</text>
+    <text class="s-cell-subtitle" wx:if="{{subtitle}}">{{subtitle}}</text>
+    <text class="s-cell-desc" wx:if="{{desc}}">{{desc}}</text>
+  </view>
+  <view class="s-cell-right">
+    <slot name="note"></slot>
+    <block wx:if="{{hasNoteSlot}}"><slot name="noteSlot"></slot></block>
+    <text class="s-cell-note" wx:elif="{{note}}">{{note}}</text>
+    <text class="s-cell-arrow" wx:if="{{arrow}}">›</text>
+  </view>
+</view>

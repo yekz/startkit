@@ -1,0 +1,144 @@
+# canon.d/data.holidays.yaml — 中国法定节假日静态表（年度维护单一事实源）
+#
+# 数据来源：国务院办公厅年度节假日安排通知（官方已核实）。
+# 本表只收录已公布年份（每年秋末发文）；未收录年份由 isStatutoryHoliday/isMakeupWorkday 返回 false（不误判、不编造第三方预测值）。
+#
+# 语义：
+#   type: statutory  法定节假日（放假）
+#   type: makeup     调休补班（周末上班）
+# 每条：date(YYYY-MM-DD) / name(节日或补班名) / type。
+#
+# 维护（内置静态表，年度维护，不接外部 API）：
+#   每年国务院放假安排公布后，更新本文件并重跑 `python tools/gen_holidays_js.py`（api + cron 同步重生成）。
+
+"2026":
+  # —— 元旦：1/1-1/3 放假；1/4（周日）补班 ——
+  - date: "2026-01-01"
+    name: "元旦"
+    type: statutory
+  - date: "2026-01-02"
+    name: "元旦"
+    type: statutory
+  - date: "2026-01-03"
+    name: "元旦"
+    type: statutory
+  - date: "2026-01-04"
+    name: "元旦调休补班"
+    type: makeup
+
+  # —— 春节：2/15-2/23 放假（9 天）；2/14、2/28（周六）补班 ——
+  - date: "2026-02-14"
+    name: "春节调休补班"
+    type: makeup
+  - date: "2026-02-15"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-16"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-17"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-18"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-19"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-20"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-21"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-22"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-23"
+    name: "春节"
+    type: statutory
+  - date: "2026-02-28"
+    name: "春节调休补班"
+    type: makeup
+
+  # —— 清明节：4/4-4/6 放假，不调休 ——
+  - date: "2026-04-04"
+    name: "清明"
+    type: statutory
+  - date: "2026-04-05"
+    name: "清明"
+    type: statutory
+  - date: "2026-04-06"
+    name: "清明"
+    type: statutory
+
+  # —— 劳动节：5/1-5/5 放假；5/9（周六）补班 ——
+  - date: "2026-05-01"
+    name: "劳动节"
+    type: statutory
+  - date: "2026-05-02"
+    name: "劳动节"
+    type: statutory
+  - date: "2026-05-03"
+    name: "劳动节"
+    type: statutory
+  - date: "2026-05-04"
+    name: "劳动节"
+    type: statutory
+  - date: "2026-05-05"
+    name: "劳动节"
+    type: statutory
+  - date: "2026-05-09"
+    name: "劳动节调休补班"
+    type: makeup
+
+  # —— 端午节：6/19-6/21 放假，不调休 ——
+  - date: "2026-06-19"
+    name: "端午"
+    type: statutory
+  - date: "2026-06-20"
+    name: "端午"
+    type: statutory
+  - date: "2026-06-21"
+    name: "端午"
+    type: statutory
+
+  # —— 中秋节：9/25-9/27 放假；9/20（周日）补班 ——
+  - date: "2026-09-20"
+    name: "中秋节调休补班"
+    type: makeup
+  - date: "2026-09-25"
+    name: "中秋"
+    type: statutory
+  - date: "2026-09-26"
+    name: "中秋"
+    type: statutory
+  - date: "2026-09-27"
+    name: "中秋"
+    type: statutory
+
+  # —— 国庆节：10/1-10/7 放假（7 天）；10/10（周六）补班 ——
+  - date: "2026-10-01"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-02"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-03"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-04"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-05"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-06"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-07"
+    name: "国庆"
+    type: statutory
+  - date: "2026-10-10"
+    name: "国庆节调休补班"
+    type: makeup

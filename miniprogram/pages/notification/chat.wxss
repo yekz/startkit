@@ -1,0 +1,76 @@
+/* pages/notification/chat.wxss — 通知中心·分类内对话子页 */
+/* 根节点用全局 .page 原语（app.wxss，含背景/padding/文字色）；本页禁重定义 .page */
+
+/* 布局：整页 flex 列（s-navbar fixed 占位 + scroll-view 弹性撑满 = 列表全屏）。
+   撤玻璃顶区（顶部不该有蒙层，回归「全屏 + 返回钮」系统标准形态）
+   ——原 --ntf-head-h 顶区几何变量与 scroll 内留白一并移除，列表自导航占位下缘起满屏滚动。 */
+.ntf-page-chat {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.ntf-chat-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 顶部尽头/加载态（旧在上，最旧端尽头在列表最顶） */
+.ntf-topline { padding: 20rpx 0 12rpx; text-align: center; }
+.ntf-topline-text { font-size: var(--font-xs); color: var(--text-muted); }
+
+/* 日历日分组分割线（→ s-divider）。
+   两端发丝线由组件自带双侧 ::before/::after 渲染（0.5px + --border，与原值逐项等值）；
+   页面选择器打不进组件影内，故只留宿主自己的上下留白，标签字号/色由 .ntf-group-label 在 slot 内容上生效。 */
+.ntf-group-divider {
+  padding: 20rpx 8rpx 12rpx;
+}
+.ntf-group-label {
+  flex: 0 0 auto;
+  font-size: var(--font-tiny);
+  color: var(--text-muted);
+}
+
+/* 通知项（对话卡片形态；时间正序纵向堆叠；卡片间距对齐分类会话列表 16rpx） */
+/* 通知项卡本体走 s-card（底色/圆角/内距由组件单源）；本类只承载行布局与描边覆写 */
+.ntf-item {
+  display: block;
+  margin-bottom: var(--sp-sm);
+}
+.ntf-item .s-card { border: 0.5px solid var(--border); }
+.ntf-item-row { display: flex; align-items: flex-start; gap: 20rpx; }
+/* 来源头像（方案）：系统=「系统」文字块；真人=头像图，无图用姓名首字文字块 */
+.ntf-ava {
+  position: relative;
+  width: 72rpx;
+  height: 72rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--brand-weak);
+  overflow: visible;
+}
+.ntf-ava-img { width: 72rpx; height: 72rpx; border-radius: 50%; }
+.ntf-ava-txt { font-size: var(--font-xs); color: var(--brand-ink); font-weight: 600; }
+/* 未读点：头像右上角角标（不占布局位） */
+.ntf-dot {
+  position: absolute;
+  top: -2rpx;
+  right: -2rpx;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 2rpx solid var(--bg-surface);
+  box-sizing: border-box;
+}
+.ntf-main { flex: 1; display: flex; flex-direction: column; gap: 8rpx; }
+.ntf-name { font-size: var(--font-md); color: var(--text); font-weight: 600; line-height: 1.4; }
+.ntf-content { font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.5; }
+.ntf-meta { display: flex; align-items: center; gap: 16rpx; }
+.ntf-time { font-size: var(--font-tiny); color: var(--text-muted); }
+.ntf-arrow { align-self: center; font-size: var(--font-sm); color: var(--text-muted); }
+
+/* 未读项：加粗标题 + 品牌色描边（视觉可分辨） */
+.ntf-item.ntf-unread .s-card { border-color: var(--brand-weak); }

@@ -1,0 +1,168 @@
+/* 任务详情页样式。
+   仅定义本页特有样式（主卡四段结构、检查标准、照片、问题清单、点位）；
+   共享类（.text-*、.row、.pri-* 等）
+   统一由 app.wxss 全局设计系统提供，本页不重复定义。
+   单位统一 rpx（1rpx = 2rpx）。设计令牌见 docs/design/小程序端/视觉规范.md。 */
+
+/* ────────── 操作底栏（瑕疵/售后详情页范式：固定底部 + 并排按钮） ──────────
+   底部留白走全局原语 .page--ops（app.wxss，200rpx）——本页不再重复定义（validate_design ⑨ 收口：
+   页面禁重定义全局原语）；根的 page--ops 由 wxml 按「底栏是否会渲染」条件挂载。 */
+.ops { position: fixed; left: 0; right: 0; bottom: 0; padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom)); background: var(--bg-surface); box-shadow: var(--shadow-up); display: flex; flex-direction: column; gap: 16rpx; }
+.ops-row { display: flex; gap: 16rpx; }
+/* 并排底栏：s-button 宿主平分宽度（宿主非 virtualHost，页面 wxss 可直接命中标签） */
+.ops-row > s-button { flex: 1; min-width: 0; }
+
+/* ────────── 任务主卡（四段式重设计：标题行 → 状态带 → 协作区 → 溯源脚注） ────────── */
+
+/* ① 标题行：任务主名 + 优先级胶囊 */
+/* 类名词根避开 title/head——页面自定义标题类由设计守卫 ⑦ 收口（遵循列表页 .task-name 先例） */
+.tk-top { display: flex; align-items: flex-start; gap: var(--sp-sm); }
+.tk-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-lg);            /* 20px：收在卡片标题档，不再沿用 48rpx 页标题档（裸值 38rpx 就近归入本档） */
+  font-weight: 650;
+  color: var(--text);
+  line-height: 1.35;
+  letter-spacing: -0.4rpx;
+  overflow: hidden;
+  display: -webkit-box;        /* 极端长名最多两行，不再无限撑高卡片 */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* 尾部括号内容（如任务日期）：降级为次级色小字——信息保留，视觉层级让给任务主名 */
+.tk-name-suffix { margin-left: 8rpx; font-size: var(--font-xs); font-weight: 500; color: var(--text-muted); }
+
+/* ② 状态带：把「状态」与「什么时候」绑成一条 */
+.tk-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  margin-top: var(--sp-xs2);
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.tk-status-dot { flex: 0 0 auto; width: 12rpx; height: 12rpx; border-radius: 50%; background: var(--text-muted); }
+.tk-status-text { font-size: var(--font-xs); font-weight: 650; color: var(--text-secondary); }
+.tk-status-meta { flex: 0 0 auto; margin-left: auto; font-size: var(--font-2xs); color: var(--text-muted); }
+
+/* 逾期：本屏唯一功能性焦点色（其余形态走中性/成功色，遵守「每屏 ≤ 1 品牌色焦点」） */
+.tk-status--overdue { background: var(--rejected-bg); }
+.tk-status--overdue .tk-status-dot { background: var(--rejected-fg); }
+.tk-status--overdue .tk-status-text,
+.tk-status--overdue .tk-status-meta { color: var(--rejected-fg); }
+
+/* 待我完成：品牌弱底——这是「需要用户执行的信息」 */
+.tk-status--mine { background: var(--signal-weak); }
+.tk-status--mine .tk-status-dot { background: var(--signal); }
+.tk-status--mine .tk-status-text { color: var(--signal-ink); }
+.tk-status--mine .tk-status-meta { color: var(--signal-ink); opacity: 0.75; }
+
+/* 我已完成、等待其他负责人：中性弱化（任务整体仍未完成，不给成功色） */
+.tk-status--me .tk-status-dot { background: var(--border); }
+
+/* 已完成：成功色 */
+.tk-status--done { background: var(--done-bg); }
+.tk-status--done .tk-status-dot { background: var(--success); }
+.tk-status--done .tk-status-text { color: var(--done-fg); }
+.tk-status--done .tk-status-meta { color: var(--done-fg); opacity: 0.75; }
+
+/* ③ 协作区：会签进度 + 负责人 chip（chip 类由 app.wxss 提供，与任务列表页同一套）
+   卡内不再画 hairline——状态带的色块已经是强分隔，
+   协作区/脚注改用「间距 + 字号层级」拉开，卡内 0 条分割线。 */
+.tk-collab { margin-top: var(--sp-md2); }
+.tk-collab-top { display: flex; align-items: baseline; justify-content: space-between; }
+.tk-collab-label { font-size: var(--font-xs); color: var(--text-secondary); }
+.tk-collab-count { font-size: var(--font-sm); font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+/* 会签进度条收口 s-progress（thin+chrome 变体，规格取自本页手写形态），宿主类只留间距 */
+.tk-progress { margin-top: var(--sp-xs); }
+
+/* ④ 溯源脚注：创建/关注信息降到最低权重（不画线，靠字号最小 + 间距最大区分层级） */
+.tk-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4rpx;
+  margin-top: var(--sp-md2);
+  font-size: var(--font-tiny);
+  color: var(--text-muted);
+}
+
+/* 检查标准 / 说明（自主卡拆出的独立一块） */
+/* 检查标准内容卡走 s-card（底色/圆角/内距由组件单源）；本类只承载文字层级 */
+.rule-box {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.tk-note { margin-top: var(--sp-xs2); font-size: var(--font-sm); color: var(--text-muted); line-height: 1.6; }
+
+/* 交接内容（交接班会签任务）：来源交接单只读回显。
+   长文本保留换行（pre-wrap）——交接内容是给人读的多行文字，折成一行会丢可读性。
+   层级语言与「检查标准」一致：字段名小字次级色 → 内容正文色，块内靠间距分段、不画分割线。 */
+.hd-item { margin-top: var(--sp-sm2); }
+.hd-item:first-child { margin-top: 0; }
+.hd-label { font-size: var(--font-xs); color: var(--text-muted); }
+.hd-text { margin-top: var(--sp-capsule-y); font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.hd-remark { margin-top: var(--sp-sm2); font-size: var(--font-xs); color: var(--text-muted); }
+
+/* 待办卡面（异常卡／日报结论卡）：文案全由服务端预格式化下发，端上只排版式。
+   层级三档＝卡标题 --font-lg（s-card 单源）> 行指标 --font-md 墨色等宽数字 > 主行 --font-sm；
+   指标刻意比标题低一档，两枚不同抢层级。卡内条目靠间距分段、不画分割线
+   （异常卡是只读清单，禁做出「可点」的视觉暗示）。 */
+.cd-item { margin-top: var(--sp-sm2); }
+.cd-item:first-child { margin-top: 0; }
+.cd-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-sm2); }
+.cd-item-main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.cd-item-metric {
+  flex: none;
+  font-size: var(--font-md);
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: var(--font-num);
+}
+.cd-item-sub { margin-top: var(--sp-2xs); font-size: var(--font-xs); color: var(--text-muted); }
+/* 货品行卡宿主＝s-item-card compact（图条带与名称/元信息行全归组件单源）：
+   自定义组件宿主默认 inline ⇒ 垂直 margin 静默失效，须显式块级 */
+.cd-goods { display: block; margin-top: var(--sp-xs2); }
+.cd-foot { display: flex; justify-content: flex-end; margin-top: var(--sp-sm2); }
+
+/* 照片 */
+.photo-box { margin-bottom: var(--sp-sm); }
+.photo { width: 100%; height: 400rpx; border-radius: var(--radius-sm); margin-bottom: var(--sp-xs); }
+
+/* 驳回问题清单 */
+.issues { margin-top: var(--sp-sm); padding: var(--sp-sm2); background: var(--danger-weak); border-radius: var(--radius-sm); }
+.issue-title { font-weight: 600; color: var(--brand-ink); margin-bottom: var(--sp-xs); }
+.issue-item { margin-bottom: var(--sp-sm); }
+.issue-sub { margin: 8rpx 0 8rpx 16rpx; }
+
+/* 核验历史（任务详情单独一块展示每次核验/驳回记录；标题走 s-section title/subtitle） */
+.vh-item { padding: var(--sp-row-y) 0; border-bottom: 0.5px solid var(--border); }
+.vh-item:last-child { border-bottom: none; }
+.vh-status { font-weight: 600; }
+.vh-ok { color: var(--success-ink); }
+.vh-mid { color: var(--signal-ink); }
+.vh-wait { color: var(--text-secondary); }
+.vh-bad { color: var(--danger); }
+.vh-summary { margin-top: 4rpx; }
+.vh-note { margin-top: var(--sp-tight); }
+.vh-cp { margin-top: 8rpx; }
+.vh-issue { margin: 4rpx 0 4rpx 16rpx; }
+
+/* 多点位 */
+.checkpoint-item { padding: 16rpx 0; border-bottom: 0.5px solid var(--border); }
+.checkpoint-name { font-weight: 600; font-size: var(--font-lg); }
+
+/* 小尺寸幽灵按钮（重拍） */
+.mini { display: inline-block; padding: 8rpx 20rpx; font-size: var(--font-xs); }

@@ -1,0 +1,230 @@
+# 系统配置注册表 · 单一真相源
+#
+# 格式：每条含 key / default / type / description / category
+# - default: canon 默认值（DB 未覆盖时 ConfigService 返回此值）
+# - type: string | number | boolean | json
+# - description: 人类可读描述（admin UI 展示）
+# - category: 分类（admin UI 按分类分组展示）
+# - min / max / multiple_of: 数值域约束（仅 type=number 生效；缺省 = 不约束）
+#   单一事实源——ConfigService.configSet 据此拒绝越界写入，admin-web 配置中心据此渲染
+#   输入框上下限与步长。**消费方禁再写第二份范围字面量**（铁律 2.6 SSOT 收归；
+# - scope: platform（缺省）= 平台级单一值，租户不可覆盖；
+#          tenant = 租户级，租户可在 tenant_configs 表覆盖平台值，未覆盖则继承平台值。
+# - sensitive: true = 值承载凭据/口令/个人标识，API 回显必须脱敏（缺省 = 非敏感）。
+#   单一事实源——admin.configList 据此掩码。**禁按 key 名正则猜敏感**：正则只覆盖部分键，
+#   漏网键（如 system.invite_code）被任意登录用户读到后可经 auth.inviteLogin 换取高权限
+#   登录态，构成完整提权链）。
+#
+# 运行时消费方：server/app/services/ConfigService.ts（load_canon() 加载）
+# Seed 消费方：database/seeder_lib/seed_system.ts（默认值从此读取）
+# Admin API 消费方：admin.configList（registry + DB 值合并返回）
+
+version: 1
+note: 配置 key 注册表。所有业务侧引用的 global_config key 必须先在此注册。
+
+categories:
+  approval: 审批流程
+  task: 任务系统
+  system: 系统级
+  wechat: 微信小程序凭证
+  feishu: 飞书凭证与告警
+  ai: AI 大模型（通义千问）
+
+keys:
+
+  # ── 审批流程 ──
+  - key: approval.remind_throttle_ms
+    default: 3600000
+    type: number
+    description: 同一申请单两次催办的最小间隔（毫秒），默认 1 小时
+    category: approval
+    scope: tenant
+  - key: task.escalate_enabled
+    default: false
+    type: boolean
+    description: 任务逾期/超拒自动升级总开关（false = 只扣分不升级；键位保留给需要自动升级的部署）
+    category: task
+    scope: tenant
+  - key: task.max_reject
+    default: 3
+    type: number
+    description: 任务被驳回 N 次后自动升级到 escalation 状态（仅在 task.escalate_enabled=true 时生效；关闭时核验不通过恒为 rejected 退回重做）
+    category: task
+    scope: tenant
+  - key: task.max_verify_history
+    default: 50
+    type: number
+    description: 核验历史记录保留上限（超出时自动截断最旧记录）
+    category: task
+    scope: tenant
+  - key: task.deadline_hours
+    default: 4
+    type: number
+    description: 任务模板逾期阈值默认小时数（新建模板未显式指定时采用；模板行 TaskTemplates.deadline_hours 逐条覆盖，运行期逾期判定仍读模板列）
+    category: task
+    scope: tenant
+
+  # ── 营业时间 ──
+  # ── 系统级 ──
+  - key: system.backup_max_files
+    default: 200
+    type: number
+    description: uploads 备份名单（backup_logs.file_ids）入册条数上限（全量名单见 uploads/.manifest.tsv）
+    category: system
+  - key: system.backup_max_file_bytes
+    default: 10485760
+    type: number
+    description: 备份中单个文件大小上限（字节）
+    category: system
+  - key: system.backup_snapshot_link_live
+    default: false
+    type: boolean
+    description: uploads 夜快照里「未变件」的硬链接指向**现役原件**（开）还是**前一夜快照**（关＝当前默认）。开＝快照不再长期持有一份独立基线，那份基线可随 7 天保留窗自然轮转释放；关＝夜增只有日增量、但基线被最新一夜长期钉住。切换只需在后台系统配置页改本键，不必再发一次版
+    category: system
+  - key: system.upload_max_bytes
+    default: 5242880
+    type: number
+    description: 单文件体积上限（字节）——前端 multipart 上传共用的服务端体积闸
+    category: system
+  - key: system.bind_max_fail
+    default: 5
+    type: number
+    description: 微信绑定失败锁定阈值（超过则视为锁定态）
+    category: system
+  - key: system.api_rate_limit_per_min
+    default: 300
+    type: number
+    min: 1
+    description: POST /api 主入口的 IP 粗粒度限流阈值（次/分钟）——全部 action 共用一个 IP 桶，防单机异常流量打挂服务。取值须容纳「多名成员共用同一店铺出口 IP」的正常业务量
+    category: system
+  - key: system.login_rate_limit_per_min
+    default: 10
+    type: number
+    min: 1
+    description: 登录类 action 的 IP 严桶阈值（次/分钟）——仅 auth.login / auth.inviteLogin / admin.loginQr 三个「发起凭据尝试」的 action 命中，与 RESTful 面 POST /api/auth/login 同口径
+    category: system
+  - key: system.ai_rate_limit_per_min
+    default: 30
+    type: number
+    min: 1
+    description: AI 计费类 action 的桶阈值（次/分钟，按 IP+userId）——仅 ai.ask 会真扣千问费用并命中（读类 ai.conversation* 不计入）。定档依据：一次 AI 提问需人工阅读回答后才提下一次，属人工低频动作，故取粗桶的十分之一量级；分到 userId 头上可避免一人狂问把同店同事一起限掉
+    category: system
+  - key: system.default_theme
+    default: 'signal-ink'
+    type: string
+    description: 新用户的默认主题
+    category: system
+    scope: tenant
+  - key: system.invite_code
+    default: ''
+    type: string
+    description: 邀请口令（输入后可直接以内置管理员身份登录；空串=禁用）
+    category: system
+    sensitive: true
+  - key: system.list_activity_count
+    default: 3
+    type: number
+    min: 0
+    max: 5
+    description: 任务列表卡片内嵌「最近进展 + 评论」混合时间线的条数上限（0 = 列表不返回、卡片不渲染）。条数在服务端裁剪，客户端不感知 N
+    category: system
+    scope: tenant
+  - key: system.project_name
+    default: '示例项目'
+    type: string
+    description: 项目名称。所有端上可见的品牌位与外发通知标题统一读本键，禁再写第二份字面量
+    category: system
+
+  # ── 微信小程序凭证 ──
+  - key: wechat.app_id
+    default: ''
+    type: string
+    description: 微信小程序 AppID（wx 开头，用于 code2session 登录）
+    category: wechat
+  - key: wechat.app_secret
+    default: ''
+    type: string
+    description: 微信小程序 AppSecret（敏感；生产从环境变量注入，后台仅作备份覆盖）
+    category: wechat
+    sensitive: true
+  - key: wechat.tpl_approval_progress
+    default: '6V60XXUFcQbrDwp30P3KZh8VW_fhIKqEJy-MM4OU0SuqOvdIngZvWAfUm9U5mWKb'
+    type: string
+    description: 微信用工关系「审批进度通知」模板 ID（覆盖审批族 5 个通知点；空串=未登记 → 微信通道降级 skipped）
+    category: wechat
+  - key: wechat.tpl_task_expiry
+    default: 'j6OXnWAFzWp8XNP-tF81udswaJ4WwA-H6QfJS3FlVHY'
+    type: string
+    description: 微信用工关系「任务待办提醒」模板 ID（覆盖 task_remind / task_escalate 两个通知点；空串=未登记 → 微信通道降级 skipped）
+    category: wechat
+  - key: wechat.tpl_doc_follow
+    default: '0PBIva_zoYJRIbF-BMyEr-wkDyPRxeaNgc_SB90o3FyqOvdIngZvWAfUm9U5mWKb'
+    type: string
+    description: 微信用工关系「单据关注动态提醒」模板 ID（覆盖点清单单源＝data.wx_employee_templates.yaml 的 notify_types，此处不抄副本；空串=未登记 → 微信通道降级 skipped）
+    category: wechat
+
+  # ── 飞书凭证与告警 ──
+  - key: feishu.app_id
+    default: ''
+    type: string
+    description: 飞书自建应用 App ID（用于获取 tenant_access_token 发应用消息）
+    category: feishu
+  - key: feishu.app_secret
+    default: ''
+    type: string
+    description: 飞书自建应用 App Secret（敏感；生产从环境变量注入）
+    category: feishu
+    sensitive: true
+  - key: feishu.alert_webhook
+    default: ''
+    type: string
+    description: 飞书群告警 Webhook URL（cron 告警用；notify_channels 已单独配置通知通道）
+    category: feishu
+    sensitive: true
+
+  # ── AI 大模型（通义千问）──
+  - key: ai.qwen_api_key
+    default: ''
+    type: string
+    description: 阿里云 DashScope API Key（敏感；生产从环境变量注入，AI 质检/问答用）
+    category: ai
+    sensitive: true
+  - key: ai.qwen_host
+    default: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+    type: string
+    description: DashScope 兼容模式主机地址（默认阿里云官方端点；可改自建/代理）
+    category: ai
+  - key: ai.qwen_vl_model
+    default: 'qwen-vl-plus'
+    type: string
+    description: 视觉理解模型名（AI 拍照核验用）
+    category: ai
+  - key: ai.qwen_turbo_model
+    default: 'qwen-turbo'
+    type: string
+    description: 文本生成模型名（AI 意图分类/问答用）
+    category: ai
+    # 无 env fallback（与上面四项凭据不同）：本键读侧走 _numClamped（DB → canon 默认），
+    # 而 CONFIG_KEY_TO_ENV 只对 _configOrEnv 的字符串键生效——把 QWEN_TIMEOUT_MS 登记进映射表
+    # 会让后台 configListWithValues 谎报 source='env'、运行时却从不读它，故刻意不映射。
+  - key: ai.qwen_timeout_ms
+    default: 30000
+    type: number
+    min: 1000
+    max: 120000
+    multiple_of: 500
+    description: 单次 AI 外呼（chat/completions）超时上限（毫秒）；表单 image 核验按字段并发外呼，整请求上界≈本值（不随核验字段数叠加），并受 ai.inspect_request_budget_ms 的整请求预算截断
+    category: ai
+  - key: ai.inspect_request_budget_ms
+    default: 30000
+    type: number
+    min: 1000
+    max: 120000
+    multiple_of: 500
+    description: 一次提交内全部 image 字段 AI 核验的整请求预算上限（毫秒）；到点仍未收口的字段按降级转人工核验，在途外呼不撤回、其结果不落库。默认与 ai.qwen_timeout_ms 同值＝默认不额外截断；调小＝拿核验收全率换员工提交等待上限。同键无 env fallback（读侧走 _numClamped，理由见 ai.qwen_timeout_ms 上方注释）
+    category: ai
+
+  # 规则 key 全量登记（每条规则固定 enabled / consecutive 两键），admin 设置页按分类自动渲染
+  # （min/max 由 ConfigService 后端强制，越界拒绝落库）。
+  # enabled（关＝不评估，存量信号下轮过期）与 consecutive（连击防抖档，1＝当日即出）。
+  # ── 引擎 ──

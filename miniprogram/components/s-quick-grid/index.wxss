@@ -1,0 +1,76 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-quick-grid： 快捷入口
+   列数沿革：4 → 5（工作台首页去「物品管理／我的换班／店规知识」后剩 5 枚，须一行放完）；
+   售后域删除撤「售后管理」→ 回到 4 列；同批瑕疵域删除再撤「瑕疵管理」→ 剩 3 列；
+   同日积分域整域删除再撤「我的鸡腿」→ 剩 2 列（报销/请假，仍一行放完）。
+   宽度余量：卡内可用宽 750 − 页面 24×2 − 卡片 34×2 = 634rpx，2 列 1 缝（20rpx）⇒ 每格 307rpx ≥ 圆底 92rpx。
+   圆底四色轮转仍按 `index % 4`（可用通道只有 --avatar-bg-0..3 四枚，与列数无关）。 */
+.s-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx; /* 10px × 2 */
+}
+
+.s-quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.s-quick-icon {
+  display: grid;
+  place-items: center;
+  width: 92rpx; /* 46px × 2 */
+  height: 92rpx;
+  border-radius: 50%;
+  font-size: 46rpx; /* 23px × 2 */
+}
+
+/* 圆底四色轮转（由分类色通道改挂头像底通道）：black-red／red-obsidian 两枚深色主题下
+   `--blue/--mint` 与 `--bg-surface` 同值或近值（现算对卡面 1.00~1.22:1）→ 圆底整个消失，而快捷入口
+   的「信息」就是这个圆；`--avatar-bg-0..3` 是头像首字圆同症状立册的通道（浅色主题 alias
+   分类色＝零视觉变更，深色主题给中性灰阶梯＝对卡面 1.86~3.63，由 `tests/test_theme_contrast.py` G-C4 硬断）。 */
+.s-quick-icon-color-0 { background: var(--avatar-bg-0); }
+.s-quick-icon-color-1 { background: var(--avatar-bg-1); }
+.s-quick-icon-color-2 { background: var(--avatar-bg-2); }
+.s-quick-icon-color-3 { background: var(--avatar-bg-3); }
+
+/* 按压态：小程序无 hover，`hover-class` 即按下帧；老板全站按压单源＝缩放（不动透明度），
+   且组件样式隔离使全局 `.hover-scale` 进不到组件内，故本地自带同名效果的类。 */
+.s-quick-item-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+
+.s-quick-label {
+  font-size: 20rpx; /* 10px × 2 */
+  color: var(--text-secondary);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}
+
+/* 快捷项红标（临期/借用/库存不足未读计数，右上角定位） */
+.s-quick-item { position: relative; }
+.s-quick-badge {
+  position: absolute;
+  top: -6rpx;
+  right: -4rpx;
+  z-index: 2;
+}
+.s-quick-item-active .s-quick-icon {
+  outline: 2rpx solid var(--brand, #EF3340);
+  outline-offset: -2rpx;
+}
+.s-quick-item-active .s-quick-label {
+  color: var(--brand, #EF3340);
+  font-weight: 600;
+}

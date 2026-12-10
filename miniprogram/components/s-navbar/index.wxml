@@ -1,0 +1,36 @@
+<!-- s-navbar：沉浸式导航栏（状态栏/胶囊测量 + 固定定位 + 胶囊避让 + 返回/slot）。
+     结构：外层 .s-navbar（文档流占位，高度=状态栏+导航条，页面内容自然下推）
+          └ 内层 .s-navbar-fixed（position:fixed 顶格，导航不随页面滚动）
+              ├ .s-navbar-status（状态栏色带：bg transparent 透页面渐变 / solid 跟随画布）
+              └ .s-navbar-bar（与微信胶囊同排；右侧 padding-right 避让胶囊）
+     右上角胶囊为微信原生控件悬浮最上层，导航条内容通过 rightPad 动态避让。
+     页面不渲染标题（所有页面不要标题，导航条仅保留返回/左右 slot）。 -->
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-navbar"/>
+<view class="s-navbar {{themeClass}} {{edge ? '' : 's-navbar-inline'}} {{_sDebugOn ? 's-debug-ring' : ''}}" id="s-navbar-anchor" style="height:{{statusBarHeight + navBarHeight + extraPadPx}}px; --nav-cap-h:{{capH}}px;">
+  <!-- 内层：fixed=true 钉视口顶（导航不随页面滚动）；fixed=false 回退文档流（聊天/非滚动页） -->
+  <view class="s-navbar-fixed {{fixed ? '' : 's-navbar-static'}}">
+    <!-- 状态栏色带：恒透明——导航区不给整条背景（页面内容直接穿过，全屏沉浸口径） -->
+    <view class="s-navbar-status" style="height:{{statusBarHeight}}px;"></view>
+    <!-- 导航条：与胶囊同排；右侧留出 rightPad（胶囊右侧空白）做避让 -->
+    <view class="s-navbar-bar" style="height:{{navBarHeight}}px; padding-right:{{rightPad}}px;">
+      <view class="s-navbar-left">
+        <!-- 圆形返回按钮：直径=capH 与胶囊同高，s-icon chevron_left 图标（圆钮 + 换掉 ‹ 丑图标） -->
+        <view wx:if="{{showBack}}" class="s-navbar-back" style="width:{{capH}}px; height:{{capH}}px;" bindtap="onBack" hover-class="hover-scale" aria-role="button" aria-label="返回">
+          <s-icon name="back" size="{{capH * 0.6}}" color="{{navCapFg}}" />
+        </view>
+        <slot name="left"></slot>
+      </view>
+      <view class="s-navbar-right">
+        <slot></slot>
+      </view>
+    </view>
+    <!-- 导航条下方附属区（随导航条 fixed，不遮挡、可点击）。
+         高度由 extraHeight rpx 撑起，外层占位已把附加高度计入，不遮页面首个区块。
+         〔#15 残骸清理〕slot 名由 `impersonate` 改为中性的 `banner`：原命名绑死
+         模拟登录提示条这一已退役产品面（`slot="impersonate"` 现查零占用、`globalData.impersonating`
+         全仓零写入），而 extra 机制本身仍保留供将来任意横幅复用。 -->
+    <view wx:if="{{extra}}" class="s-navbar-extra" style="height:{{extraHeight}}rpx;">
+      <slot name="banner"></slot>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,70 @@
+/* 团队列表：当前团队回显 + 可见团队行（名称／状态／角色／设为当前） */
+.tm-cur {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-xs2);
+  padding: var(--sp-xs) 0 var(--sp-sm);
+}
+
+.tm-cur-label {
+  flex: none;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.tm-cur-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* 行容器不带自身底色：卡片视觉由 s-card 承载，页面层禁再造容器 */
+.tm-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs2);
+  padding: var(--sp-sm) 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.tm-row:last-child {
+  border-bottom: none;
+}
+
+.tm-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+
+.tm-name {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tm-role {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.tm-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2xs);
+}
+
+.tm-action {
+  font-size: var(--font-xs);
+  color: var(--brand-ink);
+}
+
+.tm-action-cur {
+  color: var(--text-muted);
+}

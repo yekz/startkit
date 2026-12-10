@@ -1,0 +1,35 @@
+/* 主题系统汇总（基层化更新）：app.wxss 顶部 @import 本文件。
+   基层 _base.wxss 定义唯一 page 块（主题无关 token，基准=signal-ink，DEFAULT_THEME 见 utils/theme.ts）；
+   各主题文件仅定义 .theme-<id> 差异覆盖块，运行时页面根节点挂 themeClass（如 .theme-red-obsidian）完成切换。 */
+
+@import "_base.wxss";
+/* 以下主题 @import 由 canon.d/design.yaml 的 themeRegistry 生成（标记块内禁手改）。
+   单一事实源 = canon；新增主题只改 canon → 跑 python tools/gen_theme_code.py。 */
+/* >>> GEN:BLOCK theme-imports */
+@import "signal-ink.wxss";
+@import "red-obsidian.wxss";
+@import "olive.wxss";
+@import "black-red.wxss";
+@import "red-maple.wxss";
+@import "neutral.wxss";
+@import "hello-kitty.wxss";
+@import "my-melody.wxss";
+@import "kuromi.wxss";
+@import "linabell.wxss";
+@import "little-prince.wxss";
+@import "doraemon.wxss";
+@import "labubu.wxss";
+@import "snoopy.wxss";
+@import "zhang-linghe.wxss";
+@import "liu-yuning.wxss";
+@import "red-reef.wxss";
+@import "gold-velvet.wxss";
+@import "signal-glow.wxss";
+@import "warm-seal.wxss";
+@import "warm-aurora.wxss";
+@import "aurora.wxss";
+@import "seal-red.wxss";
+@import "rose-mist.wxss";
+@import "duotone.wxss";
+@import "warm-white.wxss";
+/* <<< GEN:BLOCK theme-imports */

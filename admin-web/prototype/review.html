@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>审核中心 · SAMPLE APP</title>
+<link rel="stylesheet" href="css.css">
+</head>
+<body data-page="review">
+
+<!-- ================= 顶部导航 ================= -->
+<nav class="topnav"><div class="nav-in">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>示例应用<em>SAMPLE APP</em></span>
+  <div class="nav-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input placeholder="搜索物品名 / 审核单号…"></div>
+  <span class="nav-user"><span class="avatar">王</span>王老板 · 老板</span>
+</div></nav>
+
+<div class="layout">
+  <!-- ================= 侧栏 ================= -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <div class="sn-h">工作台</div>
+      <a class="side-link" data-page="index" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>库存总览<span class="cnt">128</span></a>
+      <a class="side-link" data-page="review" href="review.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>审核中心<span class="cnt alert">3</span></a>
+      <a class="side-link" data-page="reports" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>统计报表</a>
+      <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>审计日志</a>
+      <a class="side-link" data-page="settings" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>备份与设置</a>
+    </nav>
+    <div class="sn-h">快捷入口</div>
+    <div class="ft-new"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>发起入库</div>
+  </aside>
+
+  <!-- ================= 主内容 ================= -->
+  <main class="main">
+    <div class="page-title">审核中心</div>
+    <div class="page-sub">店员提交的敏感操作（丢失 / 报废 / 用掉 / 删除 / 借出）需老板审核后才生效</div>
+
+    <div class="tab-bar">
+      <div class="tab active" data-tab="pending">待审核<span class="badge" id="pendingBadge">3</span></div>
+      <div class="tab" data-tab="approved">已通过</div>
+      <div class="tab" data-tab="rejected">已驳回</div>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn btn-sm" id="btnExportHist">导出历史 CSV</button>
+    </div>
+
+    <div id="reviewList"><!-- JS 渲染 --></div>
+
+    <div class="empty hidden" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      <b>这里空空如也</b><span>没有该状态的审核单</span>
+    </div>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  const reviews = MOCK.reviews;
+  const $ = function (id) { return document.getElementById(id); };
+  let tab = 'pending';
+
+  function render() {
+    const list = reviews.filter(function (r) { return r.status === tab; });
+    $('emptyState').classList.toggle('hidden', list.length > 0);
+    $('pendingBadge').textContent = reviews.filter(function (r) { return r.status === 'pending'; }).length;
+    $('reviewList').innerHTML = list.map(function (r) {
+      return '<div class="review-card" data-id="' + r.id + '">' +
+        '<div class="rc-head"><b>' + r.id + '</b>' +
+        '<span class="tag tag-orange">' + esc(r.type) + '</span>' +
+        roleTag(r.role) + '<span class="t">' + esc(r.who) + ' · ' + esc(r.team) + ' · ' + r.time + '</span>' +
+        '<span style="margin-left:auto">' + statusTag(r.status) + '</span></div>' +
+        '<div class="rc-body">' +
+        '<div class="f"><span class="k">物品</span>' + esc(r.item) + '</div>' +
+        '<div class="f"><span class="k">数量</span>' + r.qty + '</div>' +
+        '<div class="f"><span class="k">原因备注</span>' + esc(r.reason) + '</div>' +
+        '</div>' +
+        (r.status === 'pending' ?
+          '<div class="rc-actions"><input placeholder="审核备注（驳回必填）…">' +
+          '<button class="btn btn-green btn-sm" data-act="approved">通过</button>' +
+          '<button class="btn btn-danger btn-sm" data-act="rejected">驳回</button></div>' :
+          '<div class="rc-actions"><span class="t" style="color:var(--tx3);font-size:12px">审核人：王老板 · 08-11 14:21</span></div>') +
+        '</div>';
+    }).join('');
+  }
+
+  $('reviewList').addEventListener('click', function (e) {
+    const card = e.target.closest('.review-card');
+    const btn = e.target.closest('[data-act]');
+    if (!card || !btn) return;
+    const input = card.querySelector('input');
+    if (btn.dataset.act === 'rejected' && input && !input.value.trim()) {
+      alert('驳回必填备注，请填写原因后重试');
+      return;
+    }
+    const r = reviews.find(function (x) { return x.id === card.dataset.id; });
+    if (r) {
+      r.status = btn.dataset.act;
+      r.time = '08-11 14:2x';
+      r.reviewer = '王老板';
+      if (input) r.reason = r.reason + '（审核备注：' + input.value.trim() + '）';
+    }
+    render();
+  });
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      tab = t.dataset.tab;
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === t); });
+      render();
+    });
+  });
+  $('btnExportHist').addEventListener('click', function () {
+    alert('导出历史 CSV（原型占位：工程版导出审核记录，含审核人/时间/结果）');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

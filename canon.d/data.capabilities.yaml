@@ -1,0 +1,42 @@
+# 审批域能力矩阵（SSOT）
+# 用途：审批中心/各审批域「哪些操作可用」的唯一事实源；docs/prd/APPROVAL_CAPABILITIES.md 由它生成。
+# 模型：common=公共能力（所有域标配，不可关闭）；optional=可选能力（按域启用，domains.optional 列出）。
+# 编辑后跑：python tools/validate_canon.py && python tools/build_docs.py --compile
+desc: |
+  审批域能力矩阵。设计原则：操作是「可插拔能力」而非「每域对称功能」——
+  公共能力（通过/驳回/评论/催办）全域标配；可选能力（撤回/撤销/重提/转交/退回）
+  按业务场景逐个启用。共享骨架 task-service 按此矩阵实现「核心+可选」结构。
+common:
+  approve:
+    label: 通过
+    desc: 审批人通过当前节点任务，推进到下一节点或终态
+  reject:
+    label: 驳回
+    desc: 审批人驳回当前节点任务，单进入终态 rejected
+  comment:
+    label: 评论
+    desc: 相关方在单上留言留痕（公共能力，全域标配）
+  remind:
+    label: 催办
+    desc: 申请人催当前节点审批人尽快处理（公共能力，全域标配）
+optional:
+  cancel:
+    label: 撤回
+    desc: 待审批中发起人反悔，直接撤回（单未生效，终态 cancelled）
+  withdraw:
+    label: 撤销
+    desc: 已生效后发起人反悔，走原审批链生成撤销确认任务（终态 withdrawn）
+  resubmit:
+    label: 重新提交
+    desc: 被驳回后原单关联重提（原单记 modified_to 指向新单）
+  transfer:
+    label: 转交
+    desc: 节点审批人不在场，转交他人审批
+  rollback:
+    label: 退回
+    desc: 审批人退回上一节点或申请人修改/补充
+# 审批引擎作为通用能力保留：`approval_*`／`approval_flow.*` 机制、19 枚 action、
+# 后台审批中心与审批流页保留，等待平台化后的新业务类型挂入。挂新 kind 的姿势＝
+# 在本 `domains` 下加条目 → 跑 `python tools/canon_orchestrator.py --all` 重出
+# `server/app/approval-registry.generated.ts`（判据 `tools/gen_approval_registry.py`）。
+domains: {}

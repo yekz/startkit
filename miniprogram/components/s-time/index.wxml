@@ -1,0 +1,2 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-time"/>
+<text class="s-time {{toggle ? 's-time--tap' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" hover-class="{{toggle ? 's-time--hover' : ''}}" catchtap="onTap">{{prefix}}{{display}}</text>

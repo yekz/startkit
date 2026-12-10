@@ -1,0 +1,11 @@
+<!-- 启动品牌闪屏：登录确认前展示（非 tabBar 页，不显示底部导航）
+     展示 logo + 品牌名 + 加载转圈，等静默登录完成后再分流 -->
+<view class="splash {{themeClass}}">
+  <view class="brand-box">
+    <image class="logo" src="/assets/logo.png" mode="aspectFit" />
+    <view class="brand">{{projectName}}</view>
+    <view class="slogan">SAMPLE APP</view>
+  </view>
+  <s-loading class="splash-spinner" size="small" />
+</view>
+<s-toast id="s-toast"/>

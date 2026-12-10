@@ -1,0 +1,5 @@
+<!-- 顶层两节点必须紧邻、不留空白行：宿主是页面根级挂载的零占位容器（见 index.wxss :host 注释），
+     节点之间的空白文本节点会带来非零行高 → 表现为页面底部多出可滑动的一小截。 -->
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-toast"/><view class="s-toast {{visible ? 's-toast-show' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" wx:if="{{rendered}}">
+  <text wx:if="{{icon}}" class="s-toast-glyph">{{icon}}</text><text>{{message}}</text>
+</view>

@@ -1,0 +1,19 @@
+# 展示文案单源（SSOT）——用户可见文案的登记面
+#
+#
+# 产物三件由 tools/gen_display_names.py 生成（禁手改，改这里后跑 `python tools/canon_orchestrator.py --all`）：
+#   - server/app/services/lib/display-names.generated.ts （server 读侧）
+#   - miniprogram/utils/display-names.generated.ts       （小程序读侧）
+#   - docs/data/展示名.md                                 （派生台账）
+# 校验面 tools/check_display_names.py（由 tests/test_display_names_guard.py 挂进根 pytest，即 pre-commit）：
+#   判据 A 产物新鲜度对账（canon ↔ 三产物逐字一致，漂移即红）
+#   判据 B 手写命中基线（已登记文案仍被内联手写的存量＝只减不增的 INLINE_BASELINE）
+#
+# 条目语义：
+#   key      稳定标识 `<域>.<槽位>`；代码经生成物按 key 取值，禁再内联抄串
+#   zh       现行展示文案（逐字，含标点与空格）
+#   surface  可见端：server | mp | admin
+#   note     登记来由（仅说明用，不进产物断言）
+entries:
+  # 登记面暂为空（[]）。框架保留（生成器/守卫/三产物仍在位），后续保留域需要文案单源时直接追加条目。
+  []

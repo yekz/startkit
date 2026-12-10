@@ -1,0 +1,13 @@
+/* 弹层内容层唯一类
+   老板体验版复核后拍板：弹窗内业务内容左右与顶部标题、关闭按钮同线——
+   面板层 .s-sheet-body 左右 --sp-lg(32) 既是标题线也是内容线，
+   故内容层水平 padding = 0（slot 内容根直接落 32 线）。
+   全仓 s-sheet 的 slot 内容根仍统一挂本类：类是内容层唯一收口点，
+   将来口径再变只改这一个值（0 → 24 即全仓回 56 线），不用逐页动。
+   唯一值源：页面经 app.wxss @import 生效；样式隔离的自定义组件在自身 wxss @import 本文件，
+   全仓禁止再写第二份内容层水平 padding（守卫 validate_dialog_style.py「内容层唯一定义」规则）。
+   只管水平；垂直节奏由各内容容器自定。 */
+.sheet-content {
+  padding-left: 0;
+  padding-right: 0;
+}

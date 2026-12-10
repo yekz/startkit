@@ -1,0 +1,54 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-progress： 进度条 */
+.s-progress {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.s-progress-track {
+  flex: 1;
+  height: 16rpx; /* 8px × 2 */
+  border-radius: var(--radius-pill);
+  background: var(--soft); /* 轨道（对齐 component-demo） */
+  overflow: hidden;
+}
+
+.s-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand), var(--brand-strong)); /* 品牌红 → 深红（方案②） */
+  transition: width var(--dur-slow, .2s ease);
+}
+
+/* 品牌变体：品牌红主题渐变（#EF3340 → #C92B36） */
+.s-progress-brand .s-progress-fill {
+  background: linear-gradient(90deg, var(--brand), var(--brand-strong));
+}
+
+/* 细条档：8rpx 轨道（轻量进度指示，首个消费 task-detail 会签进度，视觉取自其原手写规格） */
+.s-progress-thin .s-progress-track {
+  height: 8rpx;
+}
+
+/* 中性填充：var(--chrome) 纯色（协作/会签等非品牌语义进度，替代手写形态的墨色条） */
+.s-progress-chrome .s-progress-fill {
+  background: var(--chrome);
+  transition: width var(--dur-mid);
+}
+
+.s-progress-label {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

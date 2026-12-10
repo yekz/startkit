@@ -1,0 +1,62 @@
+<s-watermark />
+<view class="page {{themeClass}}">
+  <s-navbar show-back="true" />
+
+  <!-- 表单筛选＝多选下拉（触发器 s-select + 弹层 s-sheet，蓝本 components/s-tag-picker） -->
+  <view class="fd-filter">
+    <s-select full value="{{filterText}}" bindtap="openSchemaSheet" />
+  </view>
+
+  <s-loading wx:if="{{loading}}" />
+  <s-empty wx:elif="{{rows.length === 0}}" title="暂无表单提交数据" desc="{{selectedIds.length ? '所选表单在当前筛选条件下没有提交记录' : '打卡／任务／审批等挂载点填写后会出现在这里'}}" />
+
+  <view wx:else class="fd-list">
+    <view wx:for="{{rows}}" wx:key="key" class="fd-item">
+      <view class="fd-head">
+        <text class="fd-name">{{item.schemaName}}</text>
+        <text wx:if="{{item.teamName}}" class="fd-team">{{item.teamName}}</text>
+      </view>
+      <view class="fd-meta">
+        <text>提交人：</text>
+        <s-user user-id="{{item.submitterId}}" name="{{item.submitterName}}" fallback="未记录" size="20" />
+        <text wx:if="{{item.refTitle}}">　关联：{{item.refTitle}}</text>
+      </view>
+      <!-- 填写内容＝整行注入 + 当时版本规则快照，渲染成表单样子（挂载点中文名／选项文案／勾选项／图片／姓名） -->
+      <form-submission-view class="fd-body" submission="{{item.row}}" rules="{{item.rules}}" />
+    </view>
+    <view wx:if="{{loadingMore}}" class="fd-more">加载中…</view>
+    <view wx:elif="{{rows.length > 0 && rows.length >= total}}" class="fd-more">共 {{total}} 条，已全部加载</view>
+  </view>
+
+  <!-- 多选弹层：确认制草稿（遮罩关闭／取消 = 丢弃），确定才落 storage 并重拉列表 -->
+  <s-sheet visible="{{sheetOpen}}" title="选择表单" bind:close="onSheetClose">
+    <view class="sheet-content">
+      <s-empty wx:if="{{!draftOptions.length}}" title="暂无表单" desc="可在管理后台表单库创建" />
+      <block wx:else>
+        <view class="fd-sheet-bar">
+          <text class="fd-sheet-count">已选 {{draftIds.length}}/{{draftOptions.length}}</text>
+          <view class="fd-sheet-acts">
+            <text class="fd-sheet-act" bindtap="onDraftSelectAll">全选</text>
+            <text class="fd-sheet-act" bindtap="onDraftClearAll">清空</text>
+          </view>
+        </view>
+        <scroll-view scroll-y class="fd-sheet-list">
+          <view
+            wx:for="{{draftOptions}}"
+            wx:key="id"
+            class="fd-sheet-row"
+            data-id="{{item.id}}"
+            bindtap="onDraftToggle"
+            hover-class="fd-sheet-row-hover"
+            hover-stay-time="60"
+          >
+            <text class="fd-sheet-name">{{item.name}}</text>
+            <s-check-mark wx:if="{{item.checked}}"></s-check-mark>
+          </view>
+        </scroll-view>
+        <s-button type="primary" block class="mt24" text="确定" bindtap="confirmSheet"></s-button>
+      </block>
+    </view>
+  </s-sheet>
+</view>
+<s-toast id="s-toast"/>

@@ -1,0 +1,5 @@
+# 已应用迁移清单（产物移出 git 后的 B1/B2 基线，tools/check_migration_history.py 消费）
+# 每行一枚简名：一枚迁移在生产落地就逐枚登记一枚；简名与 server/database/migrations/ 前缀同判。
+# 清单本身随 git 跟踪；迁移件是生成物，出 git 后由 canon 重编，故不能拿 git ls-tree HEAD 当基线。
+100_init_mysql_schema.ts
+101_drop_ai_corrections.ts

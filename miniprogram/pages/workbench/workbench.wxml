@@ -1,0 +1,243 @@
+<s-watermark />
+<view class="page page--safe wb-page page-bg-gradient {{themeClass}}">
+  <!-- 登录确认/数据加载中：挡住内容，不闪空数据或报错态 -->
+  <s-loading wx:if="{{loading}}" />
+
+  <block wx:else>
+  <!-- 联名主题水印：首页顶部右侧淡显当前主题的 IP 图（themeImg 非空才显示） -->
+  <image wx:if="{{themeImg}}" class="theme-watermark" src="{{themeImg}}" webp mode="aspectFit" />
+  <!-- 沉浸式导航条（custom 全屏）：左侧店名胶囊与微信胶囊同排，右侧自动避让原生胶囊 -->
+  <s-navbar show-back="{{false}}">
+    <view slot="left" class="nav-team">
+      <s-team-picker
+        teams="{{teams}}"
+        value="{{allMode ? -1 : teamIdx}}"
+        show-all="{{true}}"
+        all-label="全部店铺"
+        bind:change="onTeamChange"
+      />
+    </view>
+  </s-navbar>
+
+  <!-- 标题行：左槽＝本人头像（点头像就地换头像，空态红圈内写「上传头像」），整头像即热区
+       （与「更多」页 裁定同形态：小胶囊热区过小，真机点不中）。
+       bind:tap 是隐私兜底：未同意《隐私指引》时 chooseavatar 永不回调，
+       tap 是唯一能让官方弹窗出现的时机（与「更多」页同绑 ensurePrivacy）。 -->
+  <s-card hasHeaderSlot>
+    <view slot="header" class="s-schedule-head">
+      <button
+        class="sch-avatar-btn"
+        open-type="chooseAvatar"
+        bind:tap="ensurePrivacy"
+        bind:chooseavatar="onChooseAvatar"
+        hover-class="sch-avatar-btn--hover"
+      >
+        <s-avatar wx:if="{{userAvatarUrl}}" src="{{userAvatarUrl}}" size="{{34}}"></s-avatar>
+        <view wx:else class="sch-avatar-upload"><text class="sch-avatar-upload-text">上传头像</text></view>
+      </button>
+    </view>
+  </s-card>
+
+  <!-- 待核验区块：核验型任务提交后停在 submitted（待核验），
+       老板/店长原先在小程序端零显示零提醒。数据源 = task.list status='submitted'
+       （服务端管理态跨店返回可见店全量）；仅核验人（owner/manager）拉取，空则不渲染。
+       不限今日——待核验任务不因截止日滑动而消失。 -->
+  <s-card
+    wx:if="{{verifyItems.length > 0}}"
+    title="待核验"
+    subtitle="{{verifyTotal > verifyItems.length ? '共 ' + verifyTotal + ' 条' : verifyItems.length + ' 条'}}"
+  >
+    <view class="verify-list">
+      <view
+        wx:for="{{verifyItems}}"
+        wx:key="id"
+        class="verify-item"
+        data-type="verifyItem"
+        data-id="{{item.id}}"
+        data-team="{{item.team_id}}"
+        bindtap="goTodayDetail"
+        hover-class="hover-scale-soft"
+      >
+        <view class="verify-item-main">
+          <view class="verify-item-name">{{item._teamName}}{{item.name}}</view>
+          <view class="verify-item-meta">
+            <text class="verify-tag">待核验</text>
+            <!-- 时刻走 s-time 并喂 raw due_at（姓名与人性化时间统一方案：独立时刻禁在文本位裸渲） -->
+            <view class="verify-meta-time"><s-time wx:if="{{item.due_at}}" value="{{item.due_at}}" prefix="截止 " /></view>
+            <text wx:if="{{item.reject_count > 0}}" class="verify-meta-rej">已驳回 {{item.reject_count}} 次</text>
+          </view>
+        </view>
+        <text class="verify-item-arrow">›</text>
+      </view>
+    </view>
+  </s-card>
+
+  <!-- 今日看板（需求：每位用户的核心看板 = 今日任务 + 重点关注计数；
+       售后域删除后「待跟进售后」轨注销（原 aftersale 暗卡 + 跟进倒计时一并下线）
+       时间轴样式与任务列表页「今日」同构（app.wxss 全局 .timeline-*，双端共享单一事实源）
+       无卡头：不传 hasHeaderSlot，也不挂 slot="header" ⇒ s-card 三个头部
+       分支全不进，卡顶直接接时间轴，不留占位。任务总览的可达性由底部 tabBar「任务」页承担。 -->
+  <s-card wx:if="{{!todayBoardLoading || todayBoardItems.length > 0}}">
+    <!-- 今日看板（「今日/通知」双 tab 撤除，通知改头像旁铃铛直达，本页只剩今日时间轴） -->
+    <s-loading wx:if="{{todayBoardLoading && todayBoardItems.length === 0}}" size="small" />
+    <view wx:elif="{{todayBoardItems.length === 0}}" class="timeline-view wb-today">
+      <s-empty title="今日暂无待办" />
+    </view>
+    <view wx:else class="timeline-view wb-today">
+      <view class="timeline">
+        <s-timeline-item
+          wx:for="{{todayBoardItems}}"
+          wx:key="id"
+          time-text="{{item._timeText}}"
+          state="{{item._type === 'approval' ? 'current' : (item._completed ? 'done' : (item._overdue ? 'overdue' : 'current'))}}"
+          node-done="{{item._type === 'task' && item._completed}}"
+          type="{{item._type}}"
+          last="{{index === todayBoardItems.length - 1}}"
+          data-type="{{item._type}}"
+          data-id="{{item.id}}"
+          data-team="{{item.team_id}}"
+          bind:tap="goTodayDetail"
+        >
+          <!-- 审批「现在」节点（待我审批进时间轴，一个节点+卡内前3条+
+               「还有 X 条」链接；卡片点击 → 审批详情页（免二次跳转列表）） -->
+          <block wx:if="{{item._type === 'approval'}}">
+            <view class="tl-head">
+              <text class="tl-kicker approval">审批</text>
+              <view class="tl-name">待我审批</view>
+            </view>
+            <view class="tl-appr-list">
+              <view
+                wx:for="{{item._items}}"
+                wx:key="id"
+                class="tl-appr-item"
+                data-type="approvalItem"
+                data-id="{{item.id}}"
+                data-kind="{{item.kind}}"
+                data-team="{{item.team_id}}"
+                catchtap="goTodayDetail"
+                hover-class="hover-scale-soft"
+              >
+                <view class="tl-appr-item-main">
+                  <view class="tl-appr-item-name">{{item._titleText}}</view>
+                  <text wx:if="{{item._subText}}" class="tl-appr-item-sub">{{item._subText}}</text>
+                </view>
+                <text class="tl-appr-item-arrow">›</text>
+              </view>
+              <view
+                wx:if="{{item._more > 0}}"
+                class="tl-appr-link"
+                data-type="approvalMore"
+                catchtap="goTodayDetail"
+              >
+                <text class="tl-appr-link-text">还有 {{item._more}} 条待审批</text>
+                <text class="tl-appr-link-arrow">›</text>
+              </view>
+            </view>
+          </block>
+          <!-- 任务卡片（售后域删除后仅剩任务一种非审批卡） -->
+          <block wx:else>
+            <view class="tl-head">
+              <!-- 类型角标（任务需与审批可区分，app.wxss 全局 .tl-kicker） -->
+              <text class="tl-kicker {{item._type}}">任务</text>
+              <view class="tl-name">{{item.name}}</view>
+              <text wx:if="{{item._type === 'task' && item.priority}}" class="pri pri-{{item._priClass}}"></text>
+            </view>
+            <!-- 状态胶囊行 -->
+            <view class="tl-status-row">
+              <text wx:if="{{item._type === 'task' && item._overdue && !item._completed}}" class="tl-status overdue">已逾期</text>
+              <text wx:if="{{item._type === 'task' && item.reject_count > 0}}" class="tl-status rejected">已驳回 {{item.reject_count}} 次</text>
+              <text wx:if="{{item._type === 'task' && item._completed}}" class="tl-status done">已完成</text>
+            </view>
+            <!-- 负责人行（人名统一 s-user） -->
+            <s-assignee-line wx:if="{{item._type === 'task' && item._assigneeChips.length > 0}}" chips="{{item._assigneeChips}}" mode-text="{{item._modeText}}" single-assignee="{{item._singleAssignee}}" progress-text="{{item._signProgressText}}" />
+          </block>
+        </s-timeline-item>
+      </view>
+    </view>
+  </s-card>
+
+  <!-- 通知悬浮入口（铃铛改悬浮到原 s-ai-fab 的位置）：
+       right 48rpx／bottom calc(180rpx + 安全区)／z-index 72；盒 96rpx 见方（缩小，
+       再上抬 40rpx，逐字见 .notify-fab）；
+       整枚即热区，点击直达通知中心；未读数走 s-badge 角标（count=0 时组件自隐），
+       未读数不为 0 时整枚再加一圈主题色描边（样式见 .notify-fab--unread）。
+       恒显：未读数与当前选店无关（`notification.unread_count` 跨店聚合），故不随卡片数据门消失。 -->
+  <view class="notify-fab {{notifyUnread > 0 ? 'notify-fab--unread' : ''}}" bindtap="goNotificationCenter" hover-class="notify-fab--hover" aria-label="通知">
+    <text class="notify-icon">🔔</text>
+    <s-badge class="notify-badge" count="{{notifyUnread}}" size="sm" />
+  </view>
+
+  <!-- 提问浮窗遮罩（展开时盖住背后内容，点击收起） -->
+  <view class="ov-mask ask-mask {{askOpen ? 'show' : ''}}" bindtap="toggleAsk" aria-label="关闭提问浮层" hover-class="hover-scale"></view>
+
+  <!-- 提问浮窗：AI 悬浮卡片（红色外圈，输入框+对话框一体，助手=小明）
+       收起态触发按钮（s-ai-fab 发光球）自首页摘除 ⇒ 本浮窗当前无入口，
+       askOpen 恒 false（卡片 opacity:0 + visibility:hidden，不占位、不拦截点击），代码原样保留。 -->
+  <view class="ask-wrap {{askOpen ? 'open' : ''}}" style="bottom:{{kbBottomPx}}px;">
+    <view class="ask-card">
+      <view class="ask-head">
+        <text class="ask-title">小明</text>
+        <text class="ask-sub">明明明明～天見</text>
+        <text class="ask-expand" bindtap="goFull">全屏</text>
+        <s-close bind:close="toggleAsk"/>
+      </view>
+      <scroll-view class="ask-msgs" scroll-y scroll-into-view="{{scrollInto}}" bindscrolltoupper="loadMoreAskHistory">
+        <view class="msg-list">
+          <!-- 上拉加载更早历史 -->
+          <view wx:if="{{askHasMoreHistory}}" class="ask-load-more" bindtap="loadMoreAskHistory">
+            <text wx:if="{{askLoadingHistory}}">加载中…</text>
+            <text wx:else>加载更早 ↓</text>
+          </view>
+          <!-- 未开始对话：提示可以问什么 -->
+          <view wx:if="{{askMsgs.length === 0 && !askAsking && !askHasMoreHistory}}" class="ask-hint">
+            <text class="ask-hint-title">还没想好问什么？可以这样问：</text>
+            <view class="ask-examples">
+              <s-chip wx:for="{{askExamples}}" wx:key="*this" text="{{item}}" bind:tap="askExample" data-q="{{item}}" />
+            </view>
+          </view>
+          <view wx:for="{{askMsgs}}" wx:key="id" id="ask-msg-{{item.id}}" class="msg {{item.role === 'user' ? 'user' : 'bot'}}">
+            <!-- 助手回答：服务端 blocks 两层渲染（markdown 基础格式 + 实体可点 ref）；
+                 无 blocks（用户消息 / 老响应）回落纯文本 -->
+            <s-md-view
+              wx:if="{{item.role === 'assistant' && item.blocks && item.blocks.length}}"
+              blocks="{{item.blocks}}"
+              bind:reftap="onRefTap"
+            />
+            <text wx:else>{{item.content}}</text>
+          </view>
+          <view wx:if="{{askAsking}}" id="ask-typing" class="msg bot typing">
+            <view class="typing-dots"><text class="dot"></text><text class="dot"></text><text class="dot"></text></view>
+            <text class="typing-label">正在思考…</text>
+          </view>
+        </view>
+      </scroll-view>
+      <!-- 提问输入行：复用通用输入组件 s-search（输入框 + 操作按钮，按钮文案=提问）
+           收起态 wx:if 不渲染：iOS 原生 input 不吃祖先 visibility/transform，
+           靠 CSS 藏卡片时 placeholder 会漏画在底部导航上方，须节点级移除 -->
+      <view class="ask-input-row" wx:if="{{askOpen}}">
+        <s-search
+          placeholder="问小明，如：鸡蛋还剩几个？"
+          value="{{question}}"
+          buttonText="提问"
+          confirm-type="send"
+          focus="{{askFocus}}"
+          adjust-position="{{false}}"
+          bind:input="onQuestion"
+          bind:search="ask"
+          bind:focus="onFocus"
+          bind:blur="onBlur"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 品牌徽标区（品牌仪式锚点，页面最底部：滚动到底才看见，留足底部间距） -->
+  <view class="brand-bar">
+    <image class="brand-bar-logo" src="/assets/logo.png" mode="aspectFit" />
+    <text class="brand-bar-name">{{projectName}}</text>
+    <text class="brand-bar-sub">SAMPLE APP</text>
+  </view>
+  </block>
+</view>
+
+<s-toast id="s-toast"/>

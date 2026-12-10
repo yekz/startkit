@@ -1,0 +1,10 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-collapse"/>
+<view class="s-collapse {{expanded ? 's-collapse-expanded' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-collapse-trigger" bindtap="toggle">
+    <text class="s-collapse-title">{{title}}</text>
+    <text class="s-collapse-arrow">{{expanded ? '−' : '+'}}</text>
+  </view>
+  <view class="s-collapse-content" wx:if="{{expanded}}">
+    <slot></slot>
+  </view>
+</view>

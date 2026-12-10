@@ -1,0 +1,12 @@
+/* pages/notification/relay/index.wxss — 通知转发层 */
+.relay {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.relay-text {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}

@@ -1,0 +1,13 @@
+/* C 端登录页：仅复用全局主题 token，不新增样式体系 */
+.c-login {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 40rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+}
+.c-hero { text-align: center; padding: 80rpx 0 48rpx; }
+.c-logo { width: 132rpx; height: 132rpx; margin-bottom: var(--sp-sm); }
+.c-greeting { font-size: var(--font-3xl); font-weight: 700; color: var(--brand); }
+.c-sub { margin-top: var(--sp-xs); }
+.c-fail { margin-bottom: var(--sp-md); }

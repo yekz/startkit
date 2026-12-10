@@ -1,0 +1,3308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极光雾感 · 组件 Demo</title>
+<style>
+/* ========== 设计 token（与 miniprogram/app.wxss 同源，px 值 = rpx/2 for 375 稿） ========== */
+:root {
+  --warn: #F0C05A;
+  --success: #22c55e;
+  --danger: #e34d59;
+  --holiday: #8E1225;
+  --warn-weak: rgba(217, 185, 140, 0.22);
+  --danger-weak: rgba(229, 57, 53, 0.08);
+  --peach: #EEE9E6;
+  --amount-gain: #C84B45;
+  --amount-loss: #4F8065;
+  --press: rgba(51, 26, 30, 0.06);
+  --disabled-opacity: 0.34;
+  --mask: rgba(0, 0, 0, 0.38);
+  --mask-dark: rgba(17, 20, 22, 0.72);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --font-xl: 24px;
+  --font-lg: 20px;
+  --font-md: 16px;
+  --font-sm: 14px;
+  --font-xs: 12px;
+  --font-tiny: 11px;
+  --font-9: 9px;
+  --font-10: 10px;
+  --font-17: 17px;
+  --font-23: 23px;
+  --font-29: 29px;
+  --font-34: 34px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --dur-fast: 0.16s ease;
+  --dur-mid: 0.18s ease;
+  --dur-slow: 0.2s ease;
+  --review-fg: #FFFFFF; --review-bg: #C92B36; --review-line: #C92B36;
+  --pending-fg: #A7242D; --pending-bg: #FDF1F2; --pending-line: #F3D6D9;
+  --done-fg: #15803D; --done-bg: #DEF6E7; --done-line: #22c55e;
+  --rejected-fg: #E53935; --rejected-bg: #FCEDEE; --rejected-line: #E53935;
+  /* V4 红管信息：信号红=待办信息，chrome=导航/选中/操作 */
+  --signal: #EF3340; --signal-strong: #C92B36; --signal-ink: #A7242D; --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 0px; --chrome: #1A1919; --chrome-weak: rgba(26, 25, 25, 0.06);
+}
+/* ===== 主题切换（2026-08-16 新增：9 套主题，与 miniprogram/styles/themes 同源；点击左侧面板切换）===== */
+.theme-warm-aurora {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #191819;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #F0EFED;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E7E5E3;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #191819;
+  --muted: #595A5C;
+  --line: #E7E5E3;
+  --paper: #F0EFED;
+  --soft: #F5F4F2;
+  --white: #FFFFFF;
+  --blue-strong: #CFD9DF;
+  --blue: #E8EAEB;
+  --lavender: #EDE9EC;
+  --mint: #E7ECE7;
+  --butter: #F0EDE5;
+  --shadow-2: 0 8px 24px rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  --sh-float: 0 4px 15px rgba(104, 94, 88, 0.12);
+  --sh-dark: 0 8px 18px rgba(20, 28, 34, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(20, 25, 28, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(20, 28, 34, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FFFFFF;
+  --nav-fg: #191819;
+  --nav-sub: rgba(25, 24, 25, 0.6);
+  --nav-line: #191819;
+  --dot-active: #1A1919;
+  --top-round: #F2EFEC;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #B16671;
+}
+.theme-aurora {
+  --brand: #17191B;
+  --brand-strong: #C92B36;
+  --text: #151719;
+  --text-secondary: #535E66;
+  --text-muted: #6B7280;
+  --bg-canvas: #EEF1F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E2E6E8;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #151719;
+  --muted: #535E66;
+  --line: #E2E6E8;
+  --paper: #EEF1F3;
+  --soft: #F3F4F4;
+  --white: #FFFFFF;
+  --blue-strong: #D6DCE0;
+  --blue: #E4EAED;
+  --lavender: #EBE9ED;
+  --mint: #E5EBE7;
+  --butter: #EFEDE6;
+  --shadow-2: 0 8px 24px rgba(70, 84, 94, 0.10), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --sh-float: 0 4px 15px rgba(70, 84, 94, 0.12);
+  --sh-dark: 0 8px 18px rgba(70, 84, 94, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(70, 84, 94, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(70, 84, 94, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FFFFFF;
+  --nav-fg: #151719;
+  --nav-sub: #535E66;
+  --nav-line: #151719;
+  --dot-active: #17191B;
+  --top-round: #F0F4F7;
+  --unread: #E53935;
+  --intro-glow: rgba(203, 215, 223, 0.38);
+  --dark-glow: rgba(203, 215, 223, 0.26);
+  --progress-end: #7F8F99;
+}
+.theme-seal-red {
+  --brand: #17191B;
+  --brand-strong: #C92B36;
+  --text: #151719;
+  --text-secondary: #535E66;
+  --text-muted: #6B7280;
+  --bg-canvas: #EEF1F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E2E6E8;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #151719;
+  --muted: #535E66;
+  --line: #E2E6E8;
+  --paper: #EEF1F3;
+  --soft: #F3F4F4;
+  --white: #FFFFFF;
+  --blue-strong: #D6DCE0;
+  --blue: #E4EAED;
+  --lavender: #EBE9ED;
+  --mint: #E5EBE7;
+  --butter: #EFEDE6;
+  --shadow-2: 0 8px 24px rgba(70, 84, 94, 0.10), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --sh-float: 0 4px 15px rgba(70, 84, 94, 0.12);
+  --sh-dark: 0 8px 18px rgba(70, 84, 94, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(70, 84, 94, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(70, 84, 94, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FFFFFF;
+  --nav-fg: #151719;
+  --nav-sub: #535E66;
+  --nav-line: #151719;
+  --dot-active: #EF3340;
+  --top-round: #F0F4F7;
+  --unread: #EF3340;
+  --intro-glow: rgba(203, 215, 223, 0.38);
+  --dark-glow: rgba(203, 215, 223, 0.26);
+  --progress-end: #7F8F99;
+}
+.theme-rose-mist {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #151719;
+  --text-secondary: #535E66;
+  --text-muted: #6B7280;
+  --bg-canvas: #EEF1F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E2E6E8;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #151719;
+  --muted: #535E66;
+  --line: #E2E6E8;
+  --paper: #EEF1F3;
+  --soft: #F3F4F4;
+  --white: #FFFFFF;
+  --blue-strong: #D6DCE0;
+  --blue: #E4EAED;
+  --lavender: #EBE9ED;
+  --mint: #E5EBE7;
+  --butter: #EFEDE6;
+  --shadow-2: 0 8px 24px rgba(70, 84, 94, 0.10), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --sh-float: 0 4px 15px rgba(70, 84, 94, 0.12);
+  --sh-dark: 0 8px 18px rgba(70, 84, 94, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(70, 84, 94, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(70, 84, 94, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FFFFFF;
+  --nav-fg: #151719;
+  --nav-sub: #535E66;
+  --nav-line: #151719;
+  --dot-active: #EF3340;
+  --top-round: #F0F4F7;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #7F8F99;
+}
+.theme-duotone {
+  --brand: #17191B;
+  --brand-strong: #C92B36;
+  --text: #151719;
+  --text-secondary: #535E66;
+  --text-muted: #6B7280;
+  --bg-canvas: #EEF1F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E2E6E8;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #151719;
+  --muted: #535E66;
+  --line: #E2E6E8;
+  --paper: #EEF1F3;
+  --soft: #F3F4F4;
+  --white: #FFFFFF;
+  --blue-strong: #D6DCE0;
+  --blue: #E4EAED;
+  --lavender: #EBE9ED;
+  --mint: #E5EBE7;
+  --butter: #EFEDE6;
+  --shadow-2: 0 8px 24px rgba(70, 84, 94, 0.10), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --sh-float: 0 4px 15px rgba(70, 84, 94, 0.12);
+  --sh-dark: 0 8px 18px rgba(70, 84, 94, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(70, 84, 94, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(70, 84, 94, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FFFFFF;
+  --nav-fg: #151719;
+  --nav-sub: #535E66;
+  --nav-line: #151719;
+  --dot-active: #EF3340;
+  --top-round: #F0F4F7;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #B16671;
+}
+.theme-red-field {
+  --brand: #C92B36;
+  --brand-strong: #FF8A92;
+  --text: #331A1E;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #EF3340;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.20);
+  --brand-weak: rgba(255, 255, 255, 0.16);
+  --ink: #331A1E;
+  --muted: #6B7280;
+  --line: rgba(255, 255, 255, 0.20);
+  --paper: #EF3340;
+  --soft: #FFFFFF;
+  --white: #FFFFFF;
+  --blue-strong: #FFC2C6;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --shadow-2: 0 8px 24px rgba(122, 10, 20, 0.10), 0 0 0 0.5px rgba(239, 51, 64, 0.35);
+  --sh-float: 0 4px 15px rgba(122, 10, 20, 0.12);
+  --sh-dark: 0 8px 18px rgba(122, 10, 20, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(122, 10, 20, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(122, 10, 20, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #EF3340;
+  --nav-fg: #FFFFFF;
+  --nav-sub: rgba(255, 255, 255, 0.85);
+  --nav-line: #FFFFFF;
+  --dot-active: #FFFFFF;
+  --top-round: #C92B36;
+  --unread: #FFFFFF;
+  --intro-glow: rgba(255, 255, 255, 0.16);
+  --dark-glow: rgba(239, 51, 64, 0.55);
+  --progress-end: #B16671;
+}
+.theme-red-white {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #331A1E;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #FDF1F2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #F3D6D9;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #331A1E;
+  --muted: #595A5C;
+  --line: #F3D6D9;
+  --paper: #FDF1F2;
+  --soft: #FFFFFF;
+  --white: #FFFFFF;
+  --blue-strong: #FBE7E9;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --shadow-2: 0 8px 24px rgba(191, 60, 70, 0.10), 0 0 0 0.5px rgba(243, 214, 217, 0.6);
+  --sh-float: 0 4px 15px rgba(191, 60, 70, 0.12);
+  --sh-dark: 0 8px 18px rgba(191, 60, 70, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(191, 60, 70, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(191, 60, 70, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #EF3340;
+  --nav-fg: #FFFFFF;
+  --nav-sub: rgba(255, 255, 255, 0.85);
+  --nav-line: #EF3340;
+  --dot-active: #EF3340;
+  --top-round: #FBE7E9;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #B16671;
+}
+.theme-warm-white {
+  --brand: #EF3340;
+  --brand-strong: #E8963C;
+  --text: #3A241C;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #FDF9F4;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #F0E3D8;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #3A241C;
+  --muted: #595A5C;
+  --line: #F0E3D8;
+  --paper: #FDF9F4;
+  --soft: #FFFFFF;
+  --white: #FFFFFF;
+  --blue-strong: #F0E3D8;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --shadow-2: 0 8px 24px rgba(120, 80, 50, 0.10), 0 0 0 0.5px rgba(240, 227, 216, 0.6);
+  --sh-float: 0 4px 15px rgba(120, 80, 50, 0.12);
+  --sh-dark: 0 8px 18px rgba(120, 80, 50, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(120, 80, 50, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(120, 80, 50, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FDF9F4;
+  --nav-fg: #C92B36;
+  --nav-sub: #8A6A4F;
+  --nav-line: #EF3340;
+  --dot-active: #EF3340;
+  --top-round: #F0E3D8;
+  --unread: #EF3340;
+  --intro-glow: rgba(232, 150, 60, 0.12);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #B16671;
+}
+.theme-red-night {
+  --brand: #EF3340;
+  --brand-strong: #FFC2C6;
+  --text: #331A1E;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #8E1225;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.20);
+  --brand-weak: rgba(255, 194, 198, 0.18);
+  --ink: #331A1E;
+  --muted: #6B7280;
+  --line: rgba(255, 255, 255, 0.20);
+  --paper: #8E1225;
+  --soft: #FFFFFF;
+  --white: #FFFFFF;
+  --blue-strong: #A7242D;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --shadow-2: 0 8px 24px rgba(60, 5, 12, 0.10), 0 0 0 0.5px rgba(255, 194, 198, 0.2);
+  --sh-float: 0 4px 15px rgba(60, 5, 12, 0.12);
+  --sh-dark: 0 8px 18px rgba(60, 5, 12, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(60, 5, 12, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(60, 5, 12, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #8E1225;
+  --nav-fg: #FFC2C6;
+  --nav-sub: #FADDE0;
+  --nav-line: #FFC2C6;
+  --dot-active: #FFC2C6;
+  --top-round: #A7242D;
+  --unread: #FFC2C6;
+  --intro-glow: rgba(255, 194, 198, 0.22);
+  --dark-glow: rgba(255, 194, 198, 0.16);
+  --progress-end: #FFC2C6;
+}
+.theme-red-reef {
+  --brand: #1A1919;
+  --brand-strong: #0E0E0E;
+  --text: #331A1E;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #FDF1F2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #F3D6D9;
+  --brand-weak: rgba(26, 25, 25, 0.08);
+  --ink: #331A1E;
+  --muted: #595A5C;
+  --line: #F3D6D9;
+  --paper: #FDF1F2;
+  --soft: #FFFFFF;
+  --white: #FFFFFF;
+  --blue-strong: #FDF1F2;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --shadow-2: 0 8px 24px rgba(191, 60, 70, 0.10), 0 0 0 0.5px rgba(243, 214, 217, 0.6);
+  --sh-float: 0 4px 15px rgba(191, 60, 70, 0.12);
+  --sh-dark: 0 8px 18px rgba(26, 25, 25, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(26, 25, 25, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(26, 25, 25, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FDF1F2;
+  --nav-fg: #331A1E;
+  --nav-sub: #595A5C;
+  --nav-line: #EF3340;
+  --dot-active: #1A1919;
+  --top-round: #FBE7E9;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #C92B36;
+}
+.theme-red-obsidian {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #EEF1F3;
+  --text-secondary: #AAB4BC;
+  --text-muted: #AAB4BC;
+  --bg-canvas: #17191B;
+  --bg-surface: #1F2329;
+  --bg-control: #262B31;
+  --border: rgba(255, 255, 255, 0.10);
+  --brand-weak: rgba(255, 194, 198, 0.10);
+  --ink: #EEF1F3;
+  --muted: #AAB4BC;
+  --line: rgba(255, 255, 255, 0.10);
+  --paper: #17191B;
+  --soft: #262B31;
+  --white: #FFFFFF;
+  --blue-strong: #FFC2C6;
+  --blue: #1F2329;
+  --lavender: #262B31;
+  --mint: #1F2329;
+  --butter: #262B31;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  --sh-float: 0 4px 15px rgba(0, 0, 0, 0.45);
+  --sh-dark: 0 8px 18px rgba(0, 0, 0, 0.55);
+  --sh-btn: 0 3.5px 8px rgba(0, 0, 0, 0.55);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.35);
+  --sh-press: 0 2px 5px rgba(0, 0, 0, 0.5);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #17191B;
+  --nav-fg: #FFC2C6;
+  --nav-sub: #AAB4BC;
+  --nav-line: #EF3340;
+  --dot-active: #EF3340;
+  --top-round: #23282E;
+  --unread: #EF3340;
+  --intro-glow: rgba(255, 194, 198, 0.10);
+  --dark-glow: rgba(255, 194, 198, 0.26);
+  --progress-end: #F47079;
+}
+.theme-gold-velvet {
+  --brand: #1A1919;
+  --brand-strong: #0E0E0E;
+  --text: #3A241C;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #FDF9F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #F0E3D8;
+  --brand-weak: rgba(26, 25, 25, 0.08);
+  --ink: #3A241C;
+  --muted: #595A5C;
+  --line: #F0E3D8;
+  --paper: #FDF9F3;
+  --soft: #FBF2ED;
+  --white: #FFFFFF;
+  --blue-strong: #FDF1F2;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F0E3D8;
+  --shadow-2: 0 8px 24px rgba(191, 140, 60, 0.10), 0 0 0 0.5px rgba(240, 227, 216, 0.6);
+  --sh-float: 0 4px 15px rgba(191, 140, 60, 0.12);
+  --sh-dark: 0 8px 18px rgba(26, 25, 25, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(26, 25, 25, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(26, 25, 25, 0.10);
+
+  /* 首屏预览专用（2026-08-16，与小程序同源） */
+  --nav-bg: #FDF9F3;
+  --nav-fg: #3A241C;
+  --nav-sub: #595A5C;
+  --nav-line: #EF3340;
+  --dot-active: #1A1919;
+  --top-round: #FBF2ED;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #C92B36;
+}
+
+/* ===== V4 红管信息（2026-08-16：红=待办信息，黑=导航/筛选/操作）===== */
+.theme-signal-ink {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #191819;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #F0EFED;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E7E5E3;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #191819;
+  --muted: #595A5C;
+  --line: #E7E5E3;
+  --paper: #F0EFED;
+  --soft: #F5F4F2;
+  --white: #FFFFFF;
+  --blue-strong: #CFD9DF;
+  --blue: #E8EAEB;
+  --lavender: #EDE9EC;
+  --mint: #E7ECE7;
+  --butter: #F0EDE5;
+  --rose: #F1E1E0;
+  --shadow-2: 0 8px 24px rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  --sh-float: 0 4px 15px rgba(104, 94, 88, 0.12);
+  --sh-dark: 0 8px 18px rgba(20, 28, 34, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(20, 25, 28, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(20, 28, 34, 0.10);
+  --nav-bg: #FFFFFF;
+  --nav-fg: #191819;
+  --nav-sub: rgba(25, 24, 25, 0.6);
+  --nav-line: #191819;
+  --dot-active: #1A1919;
+  --top-round: #F2EFEC;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #B16671;
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #A7242D;
+  --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 0px;
+  --chrome: #1A1919;
+  --chrome-weak: rgba(26, 25, 25, 0.06);
+}
+.theme-signal-glow {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #191819;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --bg-canvas: #F2ECE7;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #E8E1DA;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #191819;
+  --muted: #595A5C;
+  --line: #E8E1DA;
+  --paper: #F2ECE7;
+  --soft: #F5F0EB;
+  --white: #FFFFFF;
+  --blue-strong: #E8DFD7;
+  --blue: #ECE5DE;
+  --lavender: #EFE8E2;
+  --mint: #E9E7E0;
+  --butter: #F0EDE5;
+  --rose: #F1E1E0;
+  --shadow-2: 0 8px 24px rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(232, 225, 218, 0.60);
+  --sh-float: 0 4px 15px rgba(104, 94, 88, 0.12);
+  --sh-dark: 0 8px 18px rgba(20, 28, 34, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(20, 25, 28, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(20, 28, 34, 0.10);
+  --nav-bg: #FFFFFF;
+  --nav-fg: #191819;
+  --nav-sub: rgba(25, 24, 25, 0.6);
+  --nav-line: #191819;
+  --dot-active: #1A1919;
+  --top-round: #F5F0EB;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #B16671;
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #A7242D;
+  --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 3px;
+  --chrome: #1A1919;
+  --chrome-weak: rgba(26, 25, 25, 0.06);
+}
+.theme-warm-seal {
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --text: #3A241C;
+  --text-secondary: #6B5A4C;
+  --text-muted: #8A7A6C;
+  --bg-canvas: #FDF9F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --border: #F0E3D8;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --ink: #3A241C;
+  --muted: #6B5A4C;
+  --line: #F0E3D8;
+  --paper: #FDF9F3;
+  --soft: #F6F0E8;
+  --white: #FFFFFF;
+  --blue-strong: #F3ECE2;
+  --blue: #F5EDE4;
+  --lavender: #F2E8E4;
+  --mint: #ECE9E0;
+  --butter: #F0E3D8;
+  --rose: #F1E1E0;
+  --shadow-2: 0 8px 24px rgba(191, 140, 60, 0.10), 0 0 0 0.5px rgba(240, 227, 216, 0.60);
+  --sh-float: 0 4px 15px rgba(191, 140, 60, 0.12);
+  --sh-dark: 0 8px 18px rgba(26, 25, 25, 0.18);
+  --sh-btn: 0 3.5px 8px rgba(26, 25, 25, 0.22);
+  --sh-badge: 0 1px 2.5px rgba(180, 28, 28, 0.24);
+  --sh-press: 0 2px 5px rgba(26, 25, 25, 0.10);
+  --nav-bg: #FFFFFF;
+  --nav-fg: #3A241C;
+  --nav-sub: rgba(58, 36, 28, 0.6);
+  --nav-line: #3A241C;
+  --dot-active: #1A1919;
+  --top-round: #FBF6EE;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #C92B36;
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #A7242D;
+  --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 0px;
+  --chrome: #1A1919;
+  --chrome-weak: rgba(26, 25, 25, 0.06);
+}
+
+
+/* 主题面板（2026-08-16） */
+.theme-panel { padding: 4px 0 12px; }
+.theme-panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.theme-panel-title { font-weight: 700; font-size: 14px; }
+.theme-current { font-size: 11px; color: var(--text-muted); }
+.theme-list { display: flex; flex-direction: column; gap: 8px; }
+.theme-item {
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  cursor: pointer; transition: all var(--dur-fast); background: var(--bg-surface);
+}
+.theme-item:hover { border-color: var(--brand); }
+.theme-item.active { border-color: var(--brand); box-shadow: 0 0 0 1.5px var(--brand-weak); }
+.theme-swatches { display: flex; gap: 4px; margin-bottom: 5px; }
+.theme-swatches i { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.06); }
+.theme-item-name { font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+.rec-badge {
+  display: inline-block; font-size: 9px; font-weight: 700; line-height: 1;
+  color: #fff; background: var(--brand); border-radius: 5px; padding: 2.5px 5px;
+  letter-spacing: 0.02em; flex-shrink: 0;
+}
+.theme-item-desc { font-size: 10px; color: var(--text-muted); line-height: 1.45; margin-top: 2px; }
+/* 主题微缩预览屏：局部作用域 .theme-<id> 提供真实 CSS 变量，每卡片独立取色（2026-08-16） */
+.theme-mini {
+  position: relative; display: flex; flex-direction: column;
+  height: 84px; border-radius: 9px; overflow: hidden;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  box-shadow: 0 2px 7px rgba(30, 30, 30, 0.12);
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+.theme-item:hover .theme-mini { transform: scale(1.018); }
+/* 顶部导航条：真实 --nav-bg / --nav-fg（无 --nav-bg 的主题回退 --brand） */
+.t-nav { display: flex; align-items: center; height: 21px; flex-shrink: 0; padding: 0 8px; background: var(--nav-bg, var(--brand, #fff)); gap: 4px; }
+.t-nav .t-title { width: 26px; height: 4px; border-radius: 2px; background: var(--nav-fg, #fff); opacity: 0.92; }
+.t-nav .t-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nav-sub, var(--nav-fg, #fff)); margin-left: auto; opacity: 0.8; }
+.t-nav .t-dot2 { width: 5px; height: 5px; border-radius: 50%; background: var(--nav-sub, var(--nav-fg, #fff)); opacity: 0.55; }
+/* 纸面层：真实 --bg-canvas / --bg-surface 叠层 */
+.t-page { flex: 1; background: var(--bg-canvas, #fff); padding: 5px; display: flex; }
+.t-card { flex: 1; background: var(--bg-surface, #fff); border-radius: 5px; padding: 4px 5px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+/* 文字层次：真实 --ink / --muted / --line */
+.t-row1 { display: flex; align-items: center; gap: 4px; }
+.t-row1 i { width: 34px; height: 4px; border-radius: 2px; background: var(--ink, #111); }
+.t-row1 .t-badge { width: 9px; height: 9px; border-radius: 50%; background: var(--brand, #EF3340); margin-left: auto; }
+.t-row2 { display: flex; gap: 3px; }
+.t-row2 i { height: 3px; border-radius: 1.5px; }
+.t-row2 i:nth-child(1) { width: 82%; background: var(--muted, #888); opacity: 0.7; }
+.t-row2 i:nth-child(2) { width: 55%; background: var(--line, #ddd); }
+/* 分类色轮转：真实 --blue / --lavender / --mint / --rose（缺省回退中性） */
+.t-cats { display: flex; gap: 4px; }
+.t-cats i { width: 7px; height: 7px; border-radius: 50%; }
+.t-cats i:nth-child(1) { background: var(--blue, #E4EAED); }
+.t-cats i:nth-child(2) { background: var(--lavender, #EBE9ED); }
+.t-cats i:nth-child(3) { background: var(--mint, #E5EBE7); }
+.t-cats i:nth-child(4) { background: var(--rose, var(--mint, #EEE4E6)); }
+/* 主操作按钮：真实 --brand */
+.t-cta { align-self: flex-start; width: 46%; height: 9px; border-radius: 4px; background: var(--brand, #EF3340); margin-top: 1px; }
+.t-cta::after { content: ''; display: block; width: 40%; height: 2.5px; background: #fff; opacity: 0.75; border-radius: 1.5px; margin: 3.2px 0 0 4.5px; }
+/* 主题 mini 右侧“live”标 */
+.theme-item .live-tag {
+  position: absolute; top: 3px; right: 3px; z-index: 2;
+  font-size: 7.5px; line-height: 1; font-weight: 700; letter-spacing: 0.06em;
+  color: #fff; background: var(--brand, #EF3340); border-radius: 3px; padding: 2px 3.5px;
+}
+.theme-item .live-tag.dim { background: rgba(127, 127, 127, 0.55); }
+.theme-divider { border-top: 1px solid var(--line); margin: 14px 0 4px; }
+.theme-group-title { font-size: 10.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.04em; margin: 10px 0 6px; text-transform: uppercase; }
+.theme-group-title:first-child { margin-top: 0; }
+
+/* ========== 基础重置 ========== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== 布局 ========== */
+.layout {
+  display: grid; grid-template-columns: 230px 500px 405px minmax(0, 1fr) 340px 200px;
+  height: 100vh; overflow: hidden;
+}
+/* ① 主题切换（竖排）/ ② 主题详情 / ③ 主题预览：固定列，独立滚动，组件库滚动时始终可见 */
+.theme-rail, .scheme-detail, .phone-preview, .align-report {
+  overflow-y: auto; background: var(--bg-surface);
+  border-right: 1px solid var(--line);
+  padding: 16px 14px 40px;
+}
+/* 对齐报告栏 */
+.align-head { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: baseline; }
+.align-head small { font-size: 10px; color: var(--text-muted); font-weight: 400; }
+.align-current { font-size: 11px; color: var(--text-secondary); background: var(--soft); border-radius: 8px; padding: 6px 10px; margin: 10px 0; }
+.align-list { display: flex; flex-direction: column; gap: 6px; }
+.align-item {
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
+  font-size: 11px; cursor: pointer; transition: all var(--dur-fast); background: var(--bg-surface);
+}
+.align-item:hover { border-color: var(--brand); }
+.align-item.highlight { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand-weak); background: var(--brand-weak); }
+.align-item .row1 { display: flex; justify-content: space-between; align-items: center; }
+.align-item .nm { font-weight: 650; color: var(--ink); }
+.align-item .st-ok { color: #15803D; font-weight: 700; }
+.align-item .st-diff { color: #e34d59; font-weight: 700; }
+.align-item .cls { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
+.align-item .diffs { font-size: 10px; color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
+.align-item .diffs li { margin-left: 12px; }
+.scheme-detail .scheme-brief { margin-bottom: 0; }
+.phone-preview .phone-frame[data-scheme="1"] {
+  --ink: #331A1E;
+  --muted: #6B7280;
+  --line: rgba(255, 255, 255, 0.20);
+  --paper: #EF3340;
+  --soft: #FFFFFF;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --white: #FFFFFF;
+  --row-bg: #FFFFFF;
+  --nav-bg: #EF3340;
+  --nav-fg: #FFFFFF;
+  --nav-sub: rgba(255, 255, 255, 0.85);
+  --nav-line: #FFFFFF;
+  --dot-active: #FFFFFF;
+  --top-round: #C92B36;
+  --brand-strong: #FF8A92;
+  --unread: #FFFFFF;
+  --intro-glow: rgba(255, 255, 255, 0.16);
+  --dark-glow: rgba(239, 51, 64, 0.55);
+  --progress-end: #B16671;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --brand-ink: #A7242D;
+  --brand-on-dark: #FFC2C6;
+  --brand: #C92B36;
+}
+.phone-preview .phone-frame[data-scheme="2"] {
+  --ink: #331A1E;
+  --muted: #595A5C;
+  --line: #F3D6D9;
+  --paper: #FDF1F2;
+  --soft: #FFFFFF;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --white: #FFFFFF;
+  --row-bg: #FFFFFF;
+  --nav-bg: #EF3340;
+  --nav-fg: #FFFFFF;
+  --nav-sub: rgba(255, 255, 255, 0.85);
+  --nav-line: #EF3340;
+  --dot-active: #EF3340;
+  --top-round: #FBE7E9;
+  --brand-strong: #C92B36;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #B16671;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --brand-ink: #A7242D;
+  --brand-on-dark: #FFC2C6;
+  --brand: #EF3340;
+}
+.phone-preview .phone-frame[data-scheme="3"] {
+  --ink: #3A241C;
+  --muted: #595A5C;
+  --line: #F0E3D8;
+  --paper: #FDF9F4;
+  --soft: #FFFFFF;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --white: #FFFFFF;
+  --row-bg: #FFFFFF;
+  --nav-bg: #FDF9F4;
+  --nav-fg: #C92B36;
+  --nav-sub: #8A6A4F;
+  --nav-line: #EF3340;
+  --dot-active: #EF3340;
+  --top-round: #F0E3D8;
+  --brand-strong: #E8963C;
+  --unread: #EF3340;
+  --intro-glow: rgba(232, 150, 60, 0.12);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #B16671;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --brand-ink: #A7242D;
+  --brand-on-dark: #FFC2C6;
+  --brand: #EF3340;
+}
+.phone-preview .phone-frame[data-scheme="4"] {
+  --ink: #331A1E;
+  --muted: #6B7280;
+  --line: rgba(255, 255, 255, 0.20);
+  --paper: #8E1225;
+  --soft: #FFFFFF;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F3D6D9;
+  --white: #FFFFFF;
+  --row-bg: #FFFFFF;
+  --nav-bg: #8E1225;
+  --nav-fg: #FFC2C6;
+  --nav-sub: #FADDE0;
+  --nav-line: #FFC2C6;
+  --dot-active: #FFC2C6;
+  --top-round: #A7242D;
+  --brand-strong: #FFC2C6;
+  --unread: #FFC2C6;
+  --intro-glow: rgba(255, 194, 198, 0.22);
+  --dark-glow: rgba(255, 194, 198, 0.16);
+  --progress-end: #FFC2C6;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --brand-ink: #A7242D;
+  --brand-on-dark: #FFC2C6;
+  --brand: #EF3340;
+}
+
+.scheme-note { margin-bottom: 10px; font-size: 11.5px; color: var(--text-secondary); line-height: 1.7; background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+.scheme-note b { color: var(--ink); }
+.phone-preview .phone-frame { width: 100%; }
+/* 中间：组件 Demo 库，限宽 375px（V2.1 手机稿宽度，rpx 按 375 稿折算）居中滚动 */
+.main {
+  overflow-y: auto; height: 100vh; padding: 20px 12px 60px;
+}
+.main > * { max-width: 375px; margin-left: auto; margin-right: auto; }
+/* 右侧：组件导航悬浮（sticky 跟随视口，内部可滚） */
+.toc {
+  position: sticky; top: 0; align-self: start;
+  background: var(--bg-surface); border-left: 1px solid var(--line);
+  border-radius: 0; padding: 16px 14px 40px;
+  overflow-y: auto; max-height: 100vh; font-size: 13px;
+}
+
+
+.toc summary { font-weight: 650; cursor: pointer; margin-bottom: 8px; font-size: 14px; }
+.toc ul { list-style: none; }
+.toc li { margin: 4px 0; }
+.toc a { color: var(--text-secondary); text-decoration: none; transition: color var(--dur-fast); }
+.toc a:hover { color: var(--brand); }
+
+/* 主内容 */
+.main { min-width: 0; }
+.section { margin-bottom: 32px; }
+.section-title {
+  font-size: var(--font-xl); font-weight: 700; margin-bottom: 16px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--line);
+}
+.section-capsule {
+  display: inline-block; margin-left: 10px; padding: 1px 8px;
+  border-radius: var(--radius-pill); border: 1px solid var(--danger);
+  background: var(--danger-weak); color: var(--danger);
+  font-size: var(--font-tiny); font-weight: 500; vertical-align: 3px;
+  font-family: var(--font-mono, monospace);
+}
+.subsection { margin-bottom: 20px; }
+.subsection-title { font-size: var(--font-lg); font-weight: 600; margin-bottom: 12px; color: var(--text-secondary); }
+
+/* 展示容器 */
+.demo-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.demo-card {
+  background: var(--bg-surface); border-radius: var(--radius); padding: 20px 16px;
+  box-shadow: var(--shadow-2);
+}
+.demo-label { font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: center; }
+
+/* ========== 组件样式（与 app.wxss 同源） ========== */
+.card {
+  background: var(--bg-surface); border-radius: var(--radius);
+  padding: 20px 17px; margin-bottom: 14px; box-shadow: var(--shadow-2);
+}
+/* 操作按钮组（s-action-group）：卡片/行内/垂直/对齐 */
+.action-group { display: flex; flex-direction: column; }
+.action-group:not(.action-group-card) { margin-top: 12px; } /* 行内模式与上方内容拉开（邻近原则） */
+.action-group-card { background: var(--bg-surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-2); }
+.action-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.action-group-title { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: inherit; }
+.action-group-subtitle { font-size: var(--font-xs); font-weight: 550; color: var(--text-muted); }
+.action-group-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } /* 组内 8px < 组件间 12px */
+.action-group-align-left { justify-content: flex-start; }
+.action-group-align-center { justify-content: center; }
+.action-group-align-right { justify-content: flex-end; }
+.action-group-vertical .action-group-body { flex-direction: column; align-items: stretch; }
+.btn-primary {
+  display: inline-block; background: var(--brand-strong);
+  color: var(--white); border-radius: var(--radius-pill); text-align: center;
+  padding: 9px 24px; font-size: var(--font-sm); box-shadow: var(--sh-btn);
+  border: none; cursor: pointer; font-weight: 500;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.btn-primary:hover { transform: scale(1.02); box-shadow: 0 5px 11px rgba(20,25,28,0.20); }
+.btn-primary:active { transform: scale(0.98); box-shadow: var(--sh-press); }
+.btn-danger {
+  display: inline-block; background: var(--bg-surface); color: var(--danger);
+  border: 1px solid var(--danger); border-radius: var(--radius-pill); text-align: center;
+  padding: 8px 24px; font-size: var(--font-sm); border: none; cursor: pointer;
+  background: var(--bg-surface); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger);
+}
+.btn-ghost {
+  display: inline-block; background: transparent; color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: var(--radius-pill); text-align: center;
+  padding: 9px 24px; font-size: var(--font-md); cursor: pointer;
+}
+.btn-success {
+  display: inline-block; background: var(--bg-surface); color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success); border-radius: var(--radius-pill); text-align: center;
+  padding: 9px 24px; font-size: var(--font-sm); cursor: pointer; font-weight: 500;
+  transition: transform var(--dur-fast);
+}
+.btn-success:hover { transform: scale(1.02); }
+.btn-success:active { transform: scale(0.98); }
+.btn-mini {
+  display: inline-block; padding: 4px 12px; border-radius: var(--radius-pill);
+  font-size: var(--font-tiny); cursor: pointer; border: none; min-width: 44px;
+}
+.btn-mini-primary { background: var(--brand-weak); color: var(--brand); }
+.btn-mini-danger { background: #FCEDEE; color: var(--danger); }
+.btn-mini-success { background: var(--done-bg); color: var(--success); }
+.btn-mini-accent { background: var(--signal-weak); color: var(--signal-ink); }
+.btn-mini-ghost { background: var(--warn-weak); color: var(--brand-strong); }
+.btn-mini-muted { background: var(--brand-weak); color: var(--text-secondary); }
+/* mini-solid 实心变体（2026-08-16 新增）：对齐大按钮配色，白字强视觉 */
+.btn-mini-solid {
+  display: inline-block; padding: 4px 12px; border-radius: var(--radius-pill);
+  font-size: var(--font-tiny); cursor: pointer; border: none; min-width: 44px;
+  color: #fff; box-shadow: var(--sh-btn);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.btn-mini-solid:hover { transform: scale(1.02); }
+.btn-mini-solid:active { transform: scale(0.98); box-shadow: var(--sh-press); }
+.btn-mini-solid-primary { background: var(--brand-strong); }
+.btn-mini-solid-danger { background: var(--danger); }
+.btn-mini-solid-success { background: var(--success); }
+.btn-mini-solid-accent { background: var(--signal-ink); }
+.btn-mini-solid-ghost { background: var(--row-bg); color: var(--text-secondary); box-shadow: none; }
+.btn-mini-solid-muted { background: var(--line); color: var(--text-secondary); box-shadow: none; }
+/* 迷你芯片 mini-s（32px）——双层立体阴影（雾感档位）+ 顶部高光线 + 最小宽度 44px */
+.btn-chip {
+  display: inline-block; padding: 3px 11px; border-radius: var(--radius-pill);
+  font-size: var(--font-tiny); cursor: pointer; border: none; min-width: 44px;
+  color: #fff;
+  box-shadow:
+    0 2px 3px rgba(20, 25, 28, 0.12),
+    0 3px 7px rgba(20, 25, 28, 0.08);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.btn-chip:hover { transform: scale(1.02); }
+.btn-chip:active { transform: scale(0.96); box-shadow: 0 1px 2px rgba(20, 25, 28, 0.10); }
+.btn-chip-primary { background-color: var(--brand-strong); background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%); }
+.btn-chip-danger { background-color: var(--danger); background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%); }
+.btn-chip-success { background-color: var(--success); background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%); }
+.btn-chip-accent { background-color: var(--signal-ink); background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%); }
+.btn-chip-ghost { background-color: var(--soft); color: var(--ink); background-image: none; box-shadow: 0 1px 2px rgba(20, 25, 28, 0.08); }
+.btn-chip-muted { background-color: var(--line); color: var(--text-secondary); background-image: none; box-shadow: 0 1px 2px rgba(20, 25, 28, 0.06); }
+.disabled, button[disabled] { opacity: var(--disabled-opacity); cursor: not-allowed; pointer-events: none; }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill);
+  font-size: var(--font-tiny); font-weight: 500;
+}
+.badge-danger { background: #FCEDEE; color: var(--danger); }
+.badge-success { background: var(--done-bg); color: var(--success); }
+.badge-warn { background: var(--signal-weak); color: var(--signal-ink); }
+.badge-accent { background: var(--signal-weak); color: var(--signal-ink); }
+.badge-muted { background: var(--brand-weak); color: var(--text-secondary); }
+
+.tag-status {
+  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-pill);
+  font-size: var(--font-10); font-weight: 500;
+  box-shadow: inset 0 0 0 1px;
+}
+.tag-review { color: var(--review-fg); background: var(--review-bg); box-shadow: inset 0 0 0 1px var(--review-line); }
+.tag-pending { color: var(--pending-fg); background: var(--pending-bg); box-shadow: inset 0 0 0 1px var(--pending-line); }
+.tag-approved { color: var(--done-fg); background: var(--done-bg); box-shadow: inset 0 0 0 1px var(--done-line); }
+.tag-rejected { color: var(--rejected-fg); background: var(--rejected-bg); box-shadow: inset 0 0 0 1px var(--rejected-line); }
+.tag-overdue { color: var(--rejected-fg); background: var(--rejected-bg); box-shadow: inset 0 0 0 1px var(--rejected-line); }
+.tag-warn { color: var(--signal-ink); background: var(--signal-weak); box-shadow: none; }
+.tag-muted { color: var(--text-secondary); background: var(--brand-weak); box-shadow: none; }
+
+.input {
+  background: var(--bg-control); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 8px 10px; color: var(--text); font-size: var(--font-md); width: 100%;
+  outline: none; transition: border-color var(--dur-fast);
+}
+.input:focus { border-color: var(--brand); }
+.input::placeholder { color: var(--text-muted); }
+
+.form-label { display: block; color: var(--text-secondary); font-size: var(--font-sm); margin-bottom: 4px; }
+
+.unread-badge {
+  display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px;
+  border: 2px solid var(--white); border-radius: var(--radius-pill);
+  background: var(--signal); color: var(--white); font-size: 10px; font-weight: 700;
+  box-shadow: var(--sh-badge);
+}
+.number-dot {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill);
+  background: var(--paper); color: var(--ink); font-size: var(--font-xs); font-weight: 700;
+}
+
+.loading-spinner {
+  width: 24px; height: 24px; border: 2px solid var(--brand-weak);
+  border-top-color: var(--brand); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 空态（s-empty 三层：icon+title+desc，与小程序同规格） */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 40px 20px; gap: 12px; text-align: center;
+}
+.empty-icon { font-size: 23px; color: var(--text-muted); }
+.empty-title { font-size: 15px; font-weight: 650; color: var(--text); }
+.empty-desc { font-size: 12px; color: var(--text-muted); }
+
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--success); }
+.text-brand { color: var(--brand); }
+.amount-gain { color: var(--amount-gain); font-variant-numeric: tabular-nums; }
+.amount-loss { color: var(--amount-loss); font-variant-numeric: tabular-nums; }
+
+/* 顶部视图 tab：组件 / 业务组件（2026-08-16 双端同步） */
+.view-tabs {
+  display: flex; gap: 6px; margin-bottom: 24px;
+  padding: 4px; background: rgba(240,239,237,.85); border-radius: 999px;
+}
+.view-tab {
+  flex: 1; padding: 9px 0; text-align: center; cursor: pointer;
+  font-size: 14px; color: var(--text-secondary);
+  border: none; background: transparent; border-radius: 999px;
+  transition: all .16s ease;
+}
+.view-tab-active { background: var(--bg-surface); color: var(--brand-ink); font-weight: 600; box-shadow: 0 2px 8px rgba(20,28,34,.10); }
+
+/* Tab Bar */
+.tabbar {
+  display: flex; background: var(--bg-surface);
+  padding: 8px 0; box-shadow: 0 -4px 12px rgba(72,98,116,0.08);
+  /* 2026-08-16：底部导航无圆角（用户拍板） */
+}
+.tabbar-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+  color: var(--text-muted); font-size: var(--font-10); cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.tabbar-item.active { color: var(--chrome); font-weight: 600; }
+.tabbar-item svg { width: 22px; height: 22px; }
+.tabbar-num { position: absolute; top: -4px; left: 50%; margin-left: 6px; }
+.tabbar-dot { position: absolute; top: 0; left: 50%; margin-left: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); border: 2px solid var(--white); }
+
+/* Dialog */
+.dialog-mask { position: fixed; inset: 0; background: var(--mask); display: none; place-items: center; z-index: 70; }
+.dialog-mask.show { display: grid; }
+.dialog {
+  background: var(--bg-surface); border-radius: var(--radius-lg); padding: 24px;
+  width: 300px; box-shadow: var(--sh-float);
+}
+.dialog-title { font-size: var(--font-lg); font-weight: 650; margin-bottom: 8px; }
+.dialog-content { font-size: var(--font-sm); color: var(--text-secondary); margin-bottom: 20px; }
+.dialog-actions { display: flex; gap: 10px; }
+.dialog-actions .btn-primary, .dialog-actions .btn-ghost { flex: 1; }
+
+/* Modal 静态预览 */
+.modal-preview { position: relative; height: 240px; border-radius: var(--radius-lg); overflow: hidden; background: var(--mask); display: grid; place-items: center; }
+.modal-preview .dialog { margin: 0; }
+
+/* ActionSheet 操作面板 */
+.action-sheet { max-width: 375px; background: var(--paper); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: 0 -18px 50px rgba(26,41,52,.16); overflow: hidden; }
+.action-sheet-item { padding: 15px; text-align: center; font-size: var(--font-md); color: var(--text); border-bottom: 1px solid var(--line); }
+.action-sheet-item:last-child { border-bottom: none; }
+.action-sheet-cancel { padding: 15px; text-align: center; font-size: var(--font-md); color: var(--text-secondary); background: var(--bg-surface); }
+
+/* Toast */
+.toast {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,0,0,0.84); color: var(--white); border-radius: var(--radius-pill);
+  padding: 8px 16px; font-size: var(--font-sm);
+}
+
+/* Section dark */
+.section-dark {
+  background: radial-gradient(circle at 95% 0%, rgba(239,51,64,0.14), transparent 24%), var(--brand-strong);
+  color: var(--white); border-radius: var(--radius-lg);
+  padding: 20px 17px;
+  box-shadow: var(--sh-dark);
+}
+
+/* Category cards */
+.cat-card { border-radius: var(--radius); padding: 16px; }
+.cat-blue { background: var(--blue); }
+.cat-lavender { background: var(--lavender); }
+.cat-mint { background: var(--mint); }
+.cat-butter { background: var(--butter); }
+
+/* Tab 标签页 */
+.tabs { display: flex; background: var(--bg-surface); border-radius: var(--radius); box-shadow: var(--shadow-2); overflow: hidden; }
+.tab { flex: 1; text-align: center; font-size: var(--font-md); color: var(--text-secondary); min-height: 44px; cursor: pointer; transition: all var(--dur-fast); }
+.tab.active { color: var(--chrome); background: var(--chrome-weak); font-weight: 600; }
+.tab-badge { position: absolute; top: 4px; right: 12px; }
+
+/* Filter 筛选胶囊 */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-pill {
+  padding: 4px 14px; border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.82); font-size: var(--font-xs);
+  box-shadow: 0 3px 7px rgba(74,105,128,0.06);
+  cursor: pointer; transition: all var(--dur-fast);
+}
+.filter-pill.active {
+  background: var(--chrome);
+  color: var(--white);
+}
+
+/* 搜索栏 */
+.search-bar { display: flex; gap: 8px; align-items: center; }
+.search-bar .input { flex: 1; }
+.search-bar .btn-primary { padding: 8px 16px; flex-shrink: 0; }
+
+/* FAB 浮动按钮 */
+.fab {
+  position: fixed; right: 20px; bottom: 100px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: radial-gradient(circle at 72% 22%, rgba(255,190,190,0.25), transparent 42%), var(--brand);
+  color: var(--white); font-size: 28px; font-weight: 300;
+  display: grid; place-items: center;
+  box-shadow: var(--sh-btn); /* §14.4 FAB 阴影收归 token（对齐小程序 .s-fab） */
+  cursor: pointer; transition: transform var(--dur-fast);
+  z-index: 50;
+}
+.fab:hover { transform: scale(1.05); }
+.fab:active { transform: scale(0.95); }
+
+/* Sheet 底部弹层 */
+.sheet-mask { position: fixed; inset: 0; background: var(--mask); display: none; z-index: 70; }
+.sheet-mask.show { display: block; }
+.sheet {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--paper); border-radius: 28px 28px 0 0;
+  padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 50px rgba(26,41,52,0.16);
+  z-index: 71; transform: translateY(100%);
+  transition: transform var(--dur-slow);
+}
+.sheet-mask.show + .sheet { transform: translateY(0); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.sheet-title { font-weight: 600; font-size: var(--font-xl); }
+.sheet-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--bg-surface);
+  display: grid; place-items: center; cursor: pointer;
+  font-size: 16px; color: var(--text-muted);
+}
+.sheet-actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 9px; margin-top: 20px; }
+.sheet-actions .btn-primary, .sheet-actions .btn-ghost { min-height: 44px; }
+
+/* Avatar 头像 */
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 600; color: var(--white);
+}
+.avatar-blue { background: var(--blue); color: var(--ink); }
+.avatar-lavender { background: var(--lavender); color: var(--ink); }
+.avatar-mint { background: var(--mint); color: var(--ink); }
+.avatar-butter { background: var(--butter); color: var(--ink); }
+.avatar-lg { width: 58px; height: 58px; font-size: 20px; border: 2px solid var(--white); }
+.avatar-sm { width: 24px; height: 24px; font-size: 8px; }
+
+/* Progress 进度条 */
+.progress {
+  height: 8px; border-radius: var(--radius-pill);
+  background: var(--soft); overflow: hidden;
+}
+.progress-bar {
+  height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, #17191b, #7f8f99);
+  transition: width var(--dur-slow);
+}
+
+/* Detail-row 详情行 */
+.detail-row {
+  display: grid; grid-template-columns: 100px 1fr; gap: 10px;
+  padding: 10px; border-radius: 12px;
+  background: rgba(255,255,255,0.8);
+  font-size: var(--font-xs);
+}
+.detail-row .label { color: var(--text-muted); }
+.detail-row .value { color: var(--text); }
+
+/* Skeleton 骨架屏 */
+.skeleton {
+  background: var(--soft);
+  border-radius: var(--radius-sm);
+  animation: skeleton-pulse 1.2s ease infinite;
+}
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.skeleton-text { height: 14px; margin-bottom: 8px; }
+.skeleton-title { height: 20px; width: 60%; margin-bottom: 12px; }
+.skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; }
+.skeleton-card { height: 80px; }
+
+/* Divider 分割线 */
+.divider { height: 1px; background: var(--line); margin: 16px 0; }
+.divider-thick { height: 8px; background: var(--paper); }
+
+/* Rule-note 提示条 */
+.rule-note {
+  background: var(--brand-weak); border-radius: var(--radius-sm);
+  padding: 10px 14px; font-size: var(--font-xs);
+  color: var(--text-secondary); line-height: 1.5;
+}
+
+/* Switch 开关 */
+.switch {
+  position: relative; width: 44px; height: 24px;
+  background: var(--line); border-radius: var(--radius-pill);
+  cursor: pointer; transition: background var(--dur-fast);
+}
+.switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--white); box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  transition: transform var(--dur-fast);
+}
+.switch.on { background: var(--brand); }
+.switch.on::after { transform: translateX(20px); }
+
+/* Form-field 表单域 */
+.form-field {
+  padding: 13px; border: 1px solid rgba(151,174,191,0.26);
+  border-radius: 15px; background: #f6f9fb;
+}
+.form-field .label { font-size: 10px; font-weight: 500; color: var(--text-muted); }
+.form-field .value { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 4px; }
+
+/* Choice-option 选择卡片 */
+.choice-option {
+  display: flex; align-items: center; min-height: 46px;
+  padding: 11px 12px; border-radius: 14px;
+  border: 1px solid rgba(151,174,191,0.34);
+  background: #f6f9fb; cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.choice-option.selected {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+  background: #eff2f3;
+}
+.choice-option input { accent-color: var(--brand); margin-right: 10px; }
+
+/* Upload 上传 */
+.upload-card {
+  min-height: 120px; padding: 15px;
+  border: 1px solid #dce4e9; border-radius: 18px;
+  background: #f5f7f8; display: grid; place-items: center;
+  cursor: pointer; transition: all var(--dur-fast);
+}
+.upload-card:hover { border-color: #b3bec5; background: #eef2f3; }
+.upload-icon {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--white); display: grid; place-items: center;
+  font-size: 22px; color: var(--text-muted); margin-bottom: 8px;
+}
+
+/* Accordion 折叠面板 */
+.accordion { border-radius: 20px; overflow: hidden; }
+.accordion-item { background: var(--blue); margin-bottom: 8px; border-radius: 16px; }
+.accordion-item:nth-child(2) { background: var(--lavender); }
+.accordion-item:nth-child(3) { background: var(--mint); }
+.accordion-summary {
+  display: grid; grid-template-columns: 48px 1fr auto; align-items: center;
+  min-height: 72px; padding: 0 16px; cursor: pointer;
+}
+.accordion-summary::after {
+  content: '›'; font-size: 20px; color: var(--text-muted);
+  transition: transform var(--dur-mid);
+}
+.accordion-item[open] .accordion-summary::after { transform: rotate(90deg); }
+.accordion-body {
+  padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,0.5);
+  font-size: var(--font-sm); color: var(--text-secondary);
+}
+
+/* QR Code 二维码 */
+.qr-box {
+  display: grid; grid-template-columns: repeat(5, 10px); gap: 4px;
+  padding: 16px; border-radius: 16px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line), 0 8px 20px rgba(72,94,111,0.08);
+}
+.qr-dot {
+  width: 10px; height: 10px; border-radius: 2px;
+  background: var(--ink);
+}
+.qr-dot.empty { background: transparent; }
+
+/* Check-mark 勾选标记 */
+.check-mark {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--brand); color: var(--white);
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700;
+}
+
+/* ========== 分类 banner / TOC 分类头（2026-08-16 按 TDesign 五类重排） ========== */
+.cat-banner { margin: 44px auto 6px; max-width: 375px; font-size: 15px; font-weight: 700; color: #fff; background: var(--ink); border-radius: 10px; padding: 10px 16px; display: flex; justify-content: center; align-items: baseline; gap: 12px; text-align: center; }
+
+/* ===== 首屏效果预览（2026-08-16：品牌红方案对比 v2 移植，手机框跟随全局主题） ===== */
+.phone-stage { margin: 14px 0 8px; }
+.phone-frame {
+  width: 375px; max-width: 100%;
+  height: 1300px;  /* 固定高：高屏下完整展示工作台首屏 */
+  overflow-y: auto; overflow-x: hidden;
+  border-radius: 26px; background: var(--paper);
+  box-shadow: 0 28px 90px rgba(72, 88, 99, 0.18), 0 0 0 1px rgba(77, 92, 102, 0.08);
+  border: 1px solid var(--line);
+}
+.phone-statusbar { display: flex; justify-content: space-between; padding: 12px 22px 4px; font-size: 11px; font-weight: 600; color: var(--nav-fg); background: var(--nav-bg); }
+.phone-topbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 14px; background: var(--nav-bg); }
+.phone-topbar h1 { font-size: 18px; font-weight: 650; color: var(--nav-fg); }
+.phone-top-round { width: 32px; height: 32px; border-radius: 50%; background: var(--top-round); color: var(--nav-fg); display: grid; place-items: center; font-size: 15px; }
+.phone-content { padding: 14px 14px 20px; }
+.phone-intro { padding: 24px 20px; border-radius: 24px; background: radial-gradient(circle at 95% 0%, var(--intro-glow), transparent 50%), var(--white); box-shadow: var(--shadow-2); }
+.phone-kicker { font-size: 11px; font-weight: 650; letter-spacing: 0.14em; color: var(--brand-ink, var(--text-secondary)); }
+.phone-intro h2 { font-size: 26px; font-weight: 680; letter-spacing: -0.01em; margin-top: 6px; color: var(--ink); }
+.phone-intro p { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+.phone-carousel { margin-top: 14px; padding: 20px; border-radius: 24px; background: linear-gradient(135deg, var(--brand, var(--brand)), var(--brand-strong, var(--brand-strong))); color: #fff; box-shadow: var(--sh-float); }
+.phone-carousel .phone-kicker { color: rgba(255, 255, 255, 0.85); }
+.phone-carousel h2 { font-size: 20px; font-weight: 680; margin-top: 4px; }
+.phone-carousel .cta { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.5); }
+.phone-dots { display: flex; gap: 6px; margin-top: 12px; }
+.phone-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.4); }
+.phone-dots i.active { width: 18px; background: var(--dot-active, var(--white)); }
+.phone-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+.phone-metric { min-height: 92px; padding: 16px; border-radius: 17px; }
+.phone-metric:nth-child(1) { background: var(--blue); }
+.phone-metric:nth-child(2) { background: var(--lavender); }
+.phone-metric:nth-child(3) { background: var(--mint); }
+.phone-metric:nth-child(4) { background: var(--butter); }
+.phone-metric span { font-size: 11px; font-weight: 550; color: var(--brand-ink, var(--text-secondary)); }
+.phone-metric strong { display: block; font-size: 24px; font-weight: 650; margin-top: 6px; color: var(--ink); }
+.phone-metric em { font-style: normal; font-size: 11px; color: var(--text-muted); }
+.phone-section { margin-top: 14px; padding: 20px 17px; border-radius: 24px; background: var(--white); box-shadow: var(--shadow-2); }
+.phone-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.phone-section-head h3 { font-size: 21px; font-weight: 650; color: var(--ink); }
+.phone-section-head small { font-size: 12px; font-weight: 550; color: var(--brand-ink, var(--text-secondary)); }
+.phone-todo { display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 12px; align-items: center; min-height: 72px; padding: 9px 10px; border-radius: 15px; background: var(--row-bg); margin-bottom: 8px; }
+.phone-todo-icon { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; font-size: 16px; color: var(--ink); }
+.phone-todo-icon:nth-of-type(2) { background: var(--mint); }
+.phone-unread { position: absolute; top: -7px; right: -9px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--unread, var(--brand)); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
+.phone-todo strong { display: block; font-size: 14px; font-weight: 650; color: var(--ink); }
+.phone-todo .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.phone-todo .arrow { color: var(--text-muted); font-size: 14px; }
+.phone-tags { display: flex; gap: 8px; margin-top: 4px; }
+.phone-btn-row { display: flex; gap: 9px; margin-top: 14px; }
+.phone-btn { min-height: 38px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.phone-btn.red { background: var(--brand); color: var(--white); box-shadow: var(--sh-btn); }
+.phone-btn.line { background: var(--white); box-shadow: inset 0 0 0 1px var(--brand-ink, var(--line)); color: var(--brand-ink, var(--text)); }
+.phone-progress { margin-top: 16px; }
+.phone-progress .lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.phone-progress .track { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.phone-progress .fill { display: block; height: 100%; width: 64%; border-radius: inherit; background: linear-gradient(90deg, var(--ink), var(--progress-end, var(--brand-strong))); }
+.phone-dark { margin-top: 14px; padding: 20px 17px; border-radius: 24px; background: radial-gradient(circle at 95% 0%, var(--dark-glow), transparent 50%), var(--ink); color: #fff; box-shadow: var(--sh-dark); }
+.phone-dark .phone-section-head h3 { color: #fff; }
+.phone-dark .phone-section-head small { color: rgba(255, 255, 255, 0.6); }
+.phone-dark .big { font-size: 26px; font-weight: 680; }
+.phone-dark .sub { font-size: 11px; color: rgba(255, 255, 255, 0.62); margin-top: 4px; }
+.phone-chip { display: inline-block; margin-top: 12px; padding: 7px 10px; border-radius: 999px; background: rgba(255, 194, 198, 0.18); color: var(--brand-on-dark, #FFC2C6); font-size: 11px; }
+.phone-tabbar { display: flex; margin-top: 14px; padding: 8px 14px 14px; background: var(--white); border-radius: 0 0 26px 26px; box-shadow: 0 -7px 24px rgba(72, 98, 116, 0.08); }
+.phone-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-muted); font-size: 11px; font-weight: 500; }
+.phone-tab.active { color: var(--chrome, var(--chrome)); font-weight: 600; }
+.phone-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* 方案标签 + 详情 */
+.scheme-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 10px; }
+.scheme-pill {
+  min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg-surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all var(--dur-fast); font-family: inherit;
+}
+.scheme-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: var(--sh-btn); }
+.scheme-pill .rec { font-size: 10px; background: var(--brand, var(--brand)); color: #fff; border-radius: 999px; padding: 1px 6px; margin-left: 6px; }
+.scheme-pill.active .rec { background: #fff; color: var(--brand); }
+.scheme-brief { background: var(--bg-surface); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-2); font-size: 12px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 10px; }
+.scheme-brief b { color: var(--ink); }
+.scheme-brief .stats { display: flex; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+.scheme-brief .stat { background: var(--soft); border-radius: 8px; padding: 6px 10px; }
+.scheme-brief .stat b { display: block; font-size: 13px; }
+.scheme-brief .stat span { font-size: 10px; color: var(--text-muted); }
+.scheme-brief ul { margin: 6px 0 0 16px; }
+.scheme-brief li { font-size: 11.5px; margin-top: 3px; }
+/* 品牌红设卡（2026-08-16：与 docs/design/品牌红方案-v2-对比.html 同款） */
+.scheme-brief .swatch-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.scheme-brief .swatch { width: 56px; }
+.scheme-brief .swatch i { display: block; height: 36px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+.scheme-brief .swatch b { display: block; font-size: 9px; font-weight: 550; color: var(--text-muted); margin-top: 4px; line-height: 1.35; word-break: break-all; }
+
+.cat-banner small { font-size: 12px; font-weight: 400; color: var(--warn); }
+.toc .toc-cat { list-style: none; font-weight: 700; color: var(--text-secondary); margin-top: 12px; font-size: 12px; }
+
+/* ========== 新增演示块（2026-08-16 补全 12 类 s-* 组件；只增不改 :root） ========== */
+
+/* --- s-icon 图标（V2.1 §6 封装 t-icon；emoji 简笔拟态） --- */
+.icon-lab { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: default; }
+.icon-tile {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 12px; font-size: 20px;
+}
+.icon-tile.cat-blue { background: var(--blue); }
+.icon-tile.cat-lavender { background: var(--lavender); }
+.icon-tile.cat-mint { background: var(--mint); }
+.icon-tile.cat-butter { background: var(--butter); }
+.icon-meta { font-size: 11px; color: var(--text-muted); }
+
+/* --- s-page-intro 页首（V2.1 §3.3 页面头部：29px 大标题 + 描述行） --- */
+.page-intro-demo {
+  position: relative; overflow: hidden;
+  min-height: 188px; padding: 40px 22px 28px;
+  border-radius: 26px; background: var(--bg-surface);
+  box-shadow: var(--sh-float);
+}
+.page-intro-demo::after {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 150px; height: 150px;
+  background: radial-gradient(circle at 95% 0%, rgba(203, 215, 223, 0.38), transparent 24%);
+  pointer-events: none;
+}
+.pi-title { font-size: var(--font-29); font-weight: 650; color: var(--text); }
+.pi-desc { margin-top: 8px; font-size: 13px; font-weight: 450; line-height: 1.75; color: var(--text-secondary); }
+
+/* --- s-button brand 品牌红（方案 C §2.7 情绪按钮；红值=--brand-strong #C92B36，HTML 无 token 按规范硬编） --- */
+.btn-brand {
+  display: inline-block;
+  background: radial-gradient(circle at 72% 22%, rgba(255, 150, 150, 0.25), transparent 42%), #C92B36;
+  color: var(--white); border-radius: var(--radius-pill); text-align: center;
+  padding: 9px 24px; font-size: var(--font-sm); font-weight: 500;
+  border: none; cursor: pointer;
+  box-shadow: 0 7px 16px rgba(167, 36, 45, 0.28);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.btn-brand:hover { transform: scale(1.02); }
+.btn-brand:active { transform: scale(0.98); box-shadow: 0 3px 8px rgba(167, 36, 45, 0.20); }
+
+/* --- s-quick-grid 快捷宫格（V2.1 §7.4 四列宫格） --- */
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.quick-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.quick-icon {
+  display: grid; place-items: center;
+  width: 46px; height: 46px; border-radius: 50%; font-size: 23px;
+}
+.quick-icon.qc-0 { background: var(--blue); }
+.quick-icon.qc-1 { background: var(--lavender); }
+.quick-icon.qc-2 { background: var(--mint); }
+.quick-icon.qc-3 { background: var(--butter); }
+.quick-label { font-size: var(--font-10); color: var(--text-secondary); }
+
+/* --- s-picker 选择器（t-picker 封装；静态画像：底部弹层 + 选项 + 取消/确定） --- */
+.picker-panel {
+  max-width: 375px; margin: 0 auto;
+  background: var(--bg-surface); border-radius: 20px;
+  box-shadow: var(--shadow-2); overflow: hidden;
+}
+.picker-head {
+  padding: 14px 16px 4px; text-align: center;
+  font-size: var(--font-md); font-weight: 600; color: var(--text);
+}
+.picker-option {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 44px; padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--font-sm); color: var(--text); cursor: pointer;
+}
+.picker-option.selected { color: var(--brand); font-weight: 600; }
+.picker-check { color: var(--brand); font-weight: 700; }
+.picker-actions {
+  display: grid; grid-template-columns: 1fr 1.35fr; gap: 9px;
+  padding: 12px 16px 16px; background: var(--paper);
+}
+.picker-actions .btn-ghost, .picker-actions .btn-primary { width: 100%; min-height: 40px; text-align: center; }
+
+/* --- s-metric-card 指标卡（V2.1 §7.3 四色轮转） --- */
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; margin-bottom: 16px; }
+.metric-card {
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 108px; padding: 16px;
+  border-radius: 17px;
+}
+.metric-card.mc-0 { background: var(--blue); }
+.metric-card.mc-1 { background: var(--lavender); }
+.metric-card.mc-2 { background: var(--mint); }
+.metric-card.mc-3 { background: var(--butter); }
+.metric-label { font-size: var(--font-tiny); font-weight: 550; color: var(--text-secondary); }
+.metric-value { font-size: var(--font-xl); font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.metric-unit { font-size: var(--font-tiny); color: var(--text-muted); }
+
+/* --- s-cell / s-cell-group 单元格分组行（V2.1 §7.6.1；发丝分隔线末行无线） --- */
+.cell-group {
+  max-width: 400px; margin: 14px 0;
+  border-radius: var(--radius-lg); background: var(--bg-surface);
+  box-shadow: var(--shadow-2); overflow: hidden;
+}
+.cell-group-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 20px 17px 16px;
+}
+.cell-group-title { font-size: var(--font-23); font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
+.cell {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; min-height: 48px; padding: 12px 16px;
+  background: none; border: 0; border-radius: 0; cursor: pointer;
+}
+.cell:not(.last)::after {
+  content: ''; position: absolute; left: 16px; right: 0; bottom: 0;
+  height: 1px; background: var(--border);
+}
+.cell-icon { display: grid; place-items: center; font-size: 20px; }
+.cell-content { min-width: 0; }
+.cell-title {
+  display: block; font-size: var(--font-sm); font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cell-subtitle {
+  display: block; margin-top: 2px; font-size: var(--font-tiny); font-weight: 450; color: var(--text-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cell-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.cell-note { font-size: var(--font-xs); color: var(--text-muted); }
+.cell-arrow { font-size: 16px; color: var(--text-muted); }
+
+/* --- s-swiper 轮播横幅（V2.1 §7.2；横向卡片 + 底部圆点指示器） --- */
+.carousel-demo {
+  max-width: 375px; margin-bottom: 14px;
+  border-radius: var(--radius-lg); background: var(--paper);
+  box-shadow: 0 12px 30px rgba(65, 82, 94, 0.08);
+  overflow: hidden;
+}
+.carousel-slide { padding: 22px; }
+.carousel-kicker { display: block; font-size: var(--font-tiny); font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.carousel-title { display: block; font-size: 25px; font-weight: 650; color: var(--ink); margin-bottom: 8px; line-height: 1.3; }
+.carousel-cta { display: inline-block; font-size: var(--font-tiny); font-weight: 600; color: var(--ink); }
+.carousel-dots { display: flex; justify-content: center; gap: 4px; padding: 10px 0; }
+.carousel-dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.52); }
+.carousel-dot.active { width: 18px; background: #EF3340; /* V2.1 §7.2 方案 C：active 圆点=品牌红（HTML 无 token，按规范硬编） */ }
+
+/* --- s-task-card 任务卡 / 审批卡（V2.1 §7.6） --- */
+.task-card {
+  max-width: 400px; padding: 16px;
+  border-radius: 19px; background: var(--soft);
+  box-shadow: inset 0 0 0 1px rgba(129, 148, 163, 0.16);
+  margin-bottom: 14px;
+}
+.task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.task-person { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.task-day-badge {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.74); color: var(--ink);
+  font-size: var(--font-tiny); font-weight: 700;
+}
+.task-person-info { display: flex; flex-direction: column; min-width: 0; }
+.task-person-name {
+  display: block; font-size: 15px; font-weight: 650; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.task-sub { display: block; margin-top: 5px; font-size: var(--font-10); color: var(--text-secondary); line-height: 1.45; }
+.task-status-wrap { position: relative; flex: 0 0 auto; }
+.task-unread-badge {
+  position: absolute; top: -9px; right: -8px;
+  display: grid; place-items: center;
+  min-width: 18px; height: 18px; padding: 0 4px;
+  border: 2px solid var(--white); border-radius: var(--radius-pill);
+  background: #EF3340; /* V2.1 §2.4 品牌红（HTML 无 token，按规范硬编） */
+  color: var(--white); font-size: var(--font-10); font-weight: 700; line-height: 1;
+  box-shadow: 0 2px 5px rgba(180, 28, 28, 0.24);
+}
+.task-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
+.task-meta-item { padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.58); }
+.task-meta-label { display: block; font-size: var(--font-9); color: var(--text-muted); }
+.task-meta-value { display: block; margin-top: 5px; font-size: var(--font-tiny); font-weight: 600; color: var(--ink); line-height: 1.4; }
+.task-note { display: block; margin-top: 12px; font-size: var(--font-tiny); line-height: 1.6; color: var(--text-secondary); }
+.task-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
+.task-actions .btn-ghost, .task-actions .btn-primary { width: 100%; text-align: center; }
+
+/* Responsive */
+/* 窄屏降级（从左到右逐列收起：详情 → 导航 → 预览 → 主题；demo 保持 375px 手机稿宽） */
+@media (max-width: 1900px) {
+  .layout { grid-template-columns: 230px 405px minmax(0, 1fr) 340px; }
+  .scheme-detail { display: none; }
+}
+@media (max-width: 1600px) {
+  .layout { grid-template-columns: 230px 405px minmax(0, 1fr) 200px; }
+  .align-report { display: none; }
+}
+@media (max-width: 1300px) {
+  .layout { grid-template-columns: 230px 405px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 950px) {
+  .layout { grid-template-columns: 230px minmax(0, 1fr); }
+  .phone-preview { display: none; }
+}
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .theme-rail { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- 侧边导航 -->
+    <!-- 主题面板（左侧固定，2026-08-16） -->
+    <!-- ① 主题切换（竖排，固定列） -->
+    <!-- ① 主题切换（竖排，固定列） -->
+  <aside class="theme-rail">
+<div class="theme-panel">
+    <div class="theme-panel-head">
+      <div class="theme-panel-title">主题切换</div>
+      <div class="theme-current" id="currentThemeName"></div>
+    </div>
+    <div class="theme-list" id="themeList"></div>
+    <div class="theme-divider"></div>
+</div>
+  </aside>
+
+  <!-- ② 主题详情（方案标签 + 说明，固定列） -->
+  <aside class="scheme-detail">
+      <div class="scheme-note"><b>品牌红 PANTONE Red 032 C（#EF3340）为绝对核心</b> —— 同一屏「工作台」在 4 档方案下的真实观感。点击上方标签对比；仅配色变化，组件/圆角/字号/间距不变。配色详见 <code>docs/design/品牌色方案-v2-探索稿.md</code>。本预览框跟随全局主题（含左侧全部 9 套主题）。</div>
+<div class="scheme-bar" id="schemeBar">
+        <button class="scheme-pill" data-theme="red-field">① 满铺红域</button>
+        <button class="scheme-pill active" data-theme="red-white">② 红白对开<span class="rec">推荐</span></button>
+        <button class="scheme-pill" data-theme="warm-white">③ 暖白衬红</button>
+        <button class="scheme-pill" data-theme="red-night">④ 红夜</button>
+      </div>
+<div class="scheme-brief" id="schemeBrief"></div>
+  </aside>
+
+  <!-- ③ 主题预览（375px 手机框，固定列） -->
+  <aside class="phone-preview">
+<div class="phone-frame" data-scheme="2">
+        <div class="phone-statusbar"><span>9:41</span><span>原业务产品</span></div>
+        <div class="phone-topbar">
+          <div class="phone-top-round">‹</div>
+          <h1>工作台</h1>
+          <div class="phone-top-round">⌕</div>
+        </div>
+        <div class="phone-content">
+          <div class="phone-intro">
+            <div class="phone-kicker">SAMPLE APP</div>
+            <h2>早上好，林晓</h2>
+            <p>今天有 3 项待办、2 位顾客预约。把每一件小事做完，明天继续。</p>
+          </div>
+          <div class="phone-carousel">
+            <div class="phone-kicker">品牌活动</div>
+            <h2>会员日 · 明日之约</h2>
+            <span class="cta">查看活动物料 ›</span>
+            <div class="phone-dots"><i class="active"></i><i></i><i></i></div>
+          </div>
+          <div class="phone-metrics">
+            <div class="phone-metric"><span>今日排班</span><strong>08:30</strong><em>白班 · 12h</em></div>
+            <div class="phone-metric"><span>待办</span><strong>3</strong><em>2 项临近</em></div>
+            <div class="phone-metric"><span>预约顾客</span><strong>2</strong><em>下午到店</em></div>
+            <div class="phone-metric"><span>库存提醒</span><strong>5</strong><em>3 项将过期</em></div>
+          </div>
+          <div class="phone-section">
+            <div class="phone-section-head"><h3>待办事项</h3><small>全部 ›</small></div>
+            <div class="phone-todo">
+              <div class="phone-todo-icon">✓<span class="phone-unread">2</span></div>
+              <div><strong>审批 2 份请假申请</strong><div class="sub">极光雾感店 · 王小敏</div></div>
+              <span class="arrow">›</span>
+            </div>
+            <div class="phone-todo">
+              <div class="phone-todo-icon">✓</div>
+              <div><strong>今日盘点 · 闭店</strong><div class="sub">22:00 前 · 预计 30 分钟</div></div>
+              <span class="arrow">›</span>
+            </div>
+            <div class="phone-tags">
+              <span class="tag tag-review">待审批</span>
+              <span class="tag tag-done">已结清</span>
+            </div>
+            <div class="phone-btn-row">
+              <button class="phone-btn red">打卡上班</button>
+              <button class="phone-btn line">查看排班</button>
+            </div>
+            <div class="phone-progress">
+              <div class="lbl"><span>今日任务进度</span><span>64%</span></div>
+              <div class="track"><span class="fill"></span></div>
+            </div>
+          </div>
+          <div class="phone-dark">
+            <div class="phone-section-head"><h3>明日之约</h3><small>品牌时刻</small></div>
+            <div class="big">明日之约 🌇</div>
+            <div class="sub">原业务产品 SAMPLE APP —— 把今天做完，把期待留给明天。</div>
+            <span class="phone-chip">♥ 品牌仪式时刻</span>
+          </div>
+        </div>
+        <div class="phone-tabbar">
+          <div class="phone-tab active"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>工作台</div>
+          <div class="phone-tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 11h16"/></svg>假勤</div>
+          <div class="phone-tab"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>库存</div>
+          <div class="phone-tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>更多</div>
+        </div>
+      </div>
+  </aside>
+
+
+
+  <!-- 组件 Demo 库（中间，限宽 375px 手机稿） -->
+  <main class="main">
+
+    <h1 style="font-size:28px; font-weight:700; margin-bottom:8px;">极光雾感 · 组件 Demo</h1>
+    <p style="color:var(--text-secondary); margin-bottom:32px; font-size:14px;">
+      设计系统 V2.1 全组件展示 · 自包含 HTML · 双击打开即可预览<br>
+      <span style="font-size:12px; color:var(--text-muted);">规范权威：<code>docs/design/视觉规范-V2.1.md</code> · Token 来源：<code>miniprogram/app.wxss</code><br>2026-08-16 按 TDesign 小程序组件总览五类重排：设计基础 / 基础 / 导航 / 输入 / 数据展示 / 反馈（与小程序 demo 页同构）</span>
+    </p>
+
+    <!-- 顶部视图 tab：组件 / 业务组件（2026-08-16 双端同步） -->
+    <div class="view-tabs" role="tablist">
+      <button class="view-tab view-tab-active" data-view="components" role="tab">组件</button>
+      <button class="view-tab" data-view="business" role="tab">业务组件</button>
+    </div>
+
+    <div class="cat-banner" data-view="components">设计基础 · 序章<small>Token · 非组件</small></div>
+
+    
+
+    <!-- 色彩系统 -->
+    <section id="colors" class="section" data-view="components">
+      <h2 class="section-title">色彩系统</h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">核心 Token</h3>
+        <div class="demo-grid">
+          <div class="demo-card" style="background:var(--ink);"><div class="demo-label" style="color:#fff;">--ink #151719<br>主文字</div></div>
+          <div class="demo-card" style="background:var(--muted);"><div class="demo-label" style="color:#fff;">--muted #535E66<br>次要文字</div></div>
+          <div class="demo-card" style="background:var(--text-muted);"><div class="demo-label" style="color:#fff;">--text-muted #8A959D<br>弱化文字</div></div>
+          <div class="demo-card" style="background:var(--paper);"><div class="demo-label">--paper #EEF1F3<br>页面底</div></div>
+          <div class="demo-card" style="background:var(--soft);"><div class="demo-label">--soft #F3F4F4<br>极浅底</div></div>
+          <div class="demo-card" style="background:var(--line);"><div class="demo-label">--line #E2E6E8<br>边框/分割</div></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">语义色</h3>
+        <div class="demo-grid">
+          <div class="demo-card" style="background:var(--brand);"><div class="demo-label" style="color:#fff;">--brand #151719<br>品牌/主操作</div></div>
+          <div class="demo-card" style="background:var(--brand-strong);"><div class="demo-label" style="color:#fff;">--accent #7A5528<br>强调暖棕</div></div>
+          <div class="demo-card" style="background:var(--success);"><div class="demo-label" style="color:#fff;">--success #41644E<br>成功/通过</div></div>
+          <div class="demo-card" style="background:var(--danger);"><div class="demo-label" style="color:#fff;">--danger #E53935<br>错误/危险</div></div>
+          <div class="demo-card" style="background:var(--warn);"><div class="demo-label">--warn #D9B98C<br>警告/待审</div></div>
+          <div class="demo-card" style="background:var(--holiday);"><div class="demo-label" style="color:#fff;">--holiday #8E1225<br>法定假日</div></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">分类色（轮转）</h3>
+        <div class="demo-grid">
+          <div class="cat-card cat-blue"><div class="demo-label">--blue #E4EAED<br>分类色 1</div></div>
+          <div class="cat-card cat-lavender"><div class="demo-label">--lavender #EBE9ED<br>分类色 2</div></div>
+          <div class="cat-card cat-mint"><div class="demo-label">--mint #E5EBE7<br>分类色 3</div></div>
+          <div class="cat-card cat-butter"><div class="demo-label">--butter #EFEDE6<br>分类色 4</div></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">涨跌色</h3>
+        <div class="demo-row">
+          <span class="amount-gain" style="font-size:18px; font-weight:600;">+¥1,280.00 收益</span>
+          <span class="amount-loss" style="font-size:18px; font-weight:600;">-¥320.50 退款</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">弱化底</h3>
+        <div class="demo-grid">
+          <div class="demo-card" style="background:var(--brand-weak);"><div class="demo-label">--brand-weak<br>主色弱化</div></div>
+          <div class="demo-card" style="background:var(--warn-weak);"><div class="demo-label">--warn-weak<br>警告弱化</div></div>
+          <div class="demo-card" style="background:var(--danger-weak);"><div class="demo-label">--danger-weak<br>错误弱化</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 字体排版 -->
+    <section id="typography" class="section" data-view="components">
+      <h2 class="section-title">字体排版</h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">字号阶梯</h3>
+        <div class="demo-card">
+          <div style="font-size:var(--font-34); font-weight:680; margin-bottom:8px;">34px 大数字</div>
+          <div style="font-size:var(--font-29); font-weight:650; margin-bottom:8px;">29px 页首大标题</div>
+          <div style="font-size:var(--font-23); font-weight:650; margin-bottom:8px;">23px Section 标题</div>
+          <div style="font-size:var(--font-xl); font-weight:700; margin-bottom:8px;">24px 页面大标题</div>
+          <div style="font-size:var(--font-lg); font-weight:600; margin-bottom:8px;">20px 卡片标题</div>
+          <div style="font-size:var(--font-md); margin-bottom:8px;">16px 正文内容（默认）</div>
+          <div style="font-size:var(--font-sm); color:var(--text-secondary); margin-bottom:8px;">14px 次级正文</div>
+          <div style="font-size:var(--font-xs); color:var(--text-muted); margin-bottom:8px;">12px 辅助文字</div>
+          <div style="font-size:var(--font-tiny); color:var(--text-muted);">11px 徽标/时间戳</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">字重</h3>
+        <div class="demo-card">
+          <div style="font-weight:300; margin-bottom:4px;">300 Light — 页面大标题</div>
+          <div style="font-weight:400; margin-bottom:4px;">400 Regular — 默认正文</div>
+          <div style="font-weight:500; margin-bottom:4px;">500 Medium — 按钮/Tab</div>
+          <div style="font-weight:600; margin-bottom:4px;">600 Semibold — Tab 选中</div>
+          <div style="font-weight:650; margin-bottom:4px;">650 — V2 标题主字重</div>
+          <div style="font-weight:680; margin-bottom:4px;">680 — 大数字</div>
+          <div style="font-weight:700;">700 Bold — 徽标/圆点</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 间距栅格 -->
+    <section id="spacing" class="section" data-view="components">
+      <h2 class="section-title">间距栅格</h2>
+      <div class="demo-card">
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">8pt 栅格 · 基础单位 4px（= 8rpx）</p>
+        <div style="display:flex; gap:8px; align-items:flex-end; margin-bottom:16px;">
+          <div style="text-align:center;">
+            <div style="width:4px; height:4px; background:var(--brand);"></div>
+            <div class="demo-label">4px</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:8px; height:8px; background:var(--brand);"></div>
+            <div class="demo-label">8px</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:12px; height:12px; background:var(--brand);"></div>
+            <div class="demo-label">12px</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:16px; height:16px; background:var(--brand);"></div>
+            <div class="demo-label">16px</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:24px; height:24px; background:var(--brand);"></div>
+            <div class="demo-label">24px</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:32px; height:32px; background:var(--brand);"></div>
+            <div class="demo-label">32px</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:48px; height:48px; background:var(--brand);"></div>
+            <div class="demo-label">48px</div>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">
+          --space-1: 4px · --space-2: 8px · --space-3: 12px · --space-4: 16px · --space-5: 24px
+        </div>
+      </div>
+    </section>
+
+
+    <div class="cat-banner" data-view="components">一、基础<small>按钮 · 分割线 · 布局容器 · 交互状态</small></div>
+    <!-- 按钮 -->
+    <section id="buttons" class="section" data-view="components">
+      <h2 class="section-title">基础组件<span class="section-capsule">s-button · s-divider · s-check-mark</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">主要按钮</h3>
+        <div class="demo-row">
+          <button class="btn-primary">主要操作</button>
+          <button class="btn-primary disabled">禁用态</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">危险按钮</h3>
+        <div class="demo-row">
+          <button class="btn-danger">删除物品</button>
+          <button class="btn-danger disabled">禁用态</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">幽灵按钮</h3>
+        <div class="demo-row">
+          <button class="btn-ghost">次要操作</button>
+          <button class="btn-ghost disabled">禁用态</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">成功按钮（s-button type="success"）</h3>
+        <div class="demo-row">
+          <button class="btn-success">通过</button>
+          <button class="btn-success disabled">禁用态</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">迷你按钮（size="mini" variant="default" · 浅色弱化底）</h3>
+        <div class="demo-row">
+          <button class="btn-mini btn-mini-primary">主要</button>
+          <button class="btn-mini btn-mini-danger">危险</button>
+          <button class="btn-mini btn-mini-success">成功</button>
+          <button class="btn-mini btn-mini-accent">强调</button>
+          <button class="btn-mini btn-mini-ghost">幽灵</button>
+          <button class="btn-mini btn-mini-muted">弱化</button>
+          <button class="btn-mini btn-mini-primary disabled">禁用</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+          默认变体：浅色弱底 + 暗色字，适合标签式次级操作。
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">迷你实心按钮（size="mini-s" variant="solid" · 双层立体阴影）</h3>
+        <div class="demo-row" style="gap:6px;">
+          <button class="btn-chip btn-chip-primary">进入</button>
+          <button class="btn-chip btn-chip-primary">编辑</button>
+          <button class="btn-chip btn-chip-ghost">成员</button>
+          <button class="btn-chip btn-chip-success">停用</button>
+          <button class="btn-chip btn-chip-danger">删除</button>
+          <button class="btn-chip btn-chip-success">恢复</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+          2026-08-16 升级：mini-s（32px 芯片级）+ 双层立体阴影（雾感档位）+ 顶部高光线 + 最小宽度 44px。按钮组 / 卡片操作短文案专用。
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+          <button class="btn-chip btn-chip-primary">出库</button>
+          <button class="btn-chip btn-chip-primary">盘点</button>
+          <button class="btn-chip btn-chip-danger">报废</button>
+          <button class="btn-chip btn-chip-danger">删除</button>
+          <button class="btn-chip btn-chip-accent">详情</button>
+          <button class="btn-chip btn-chip-ghost">重启</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+          对比：mini（34px）vs mini-s（32px）——
+        </div>
+        <div class="demo-row" style="gap:8px; margin-top:4px;">
+          <button class="btn-mini-solid btn-mini-solid-primary">mini 34px</button>
+          <button class="btn-chip btn-chip-primary">mini-s 32px</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">品牌红按钮（brand · 情绪按钮 / 绯黑双主）</h3>
+        <div class="demo-row">
+          <button class="btn-brand">情绪 · 打卡</button>
+          <button class="btn-brand disabled">禁用态</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+          方案 C §2.7 品牌红 #EF3340 体系 · 实心底用 --brand-strong #C92B36 · 归属清单制（登录/打卡/情绪）
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">s-icon 图标（t-icon 封装 · base64 字体）</h3>
+        <div class="demo-row" style="gap:20px;">
+          <div class="icon-lab">
+            <div class="icon-tile cat-blue" title="team 团队">🏪</div>
+            <span class="icon-meta">team</span>
+          </div>
+          <div class="icon-lab">
+            <div class="icon-tile cat-lavender" title="usergroup 群组">👥</div>
+            <span class="icon-meta">usergroup</span>
+          </div>
+          <div class="icon-lab">
+            <div class="icon-tile cat-mint" title="calendar 日历">📅</div>
+            <span class="icon-meta">calendar</span>
+          </div>
+          <div class="icon-lab">
+            <div class="icon-tile cat-butter" title="check-circle 成功">✔</div>
+            <span class="icon-meta">check-circle</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">
+          name = 内置 SVG 图标名（team/usergroup/calendar/check-circle）· size 默认 19px · color 继承 currentColor
+        </div>
+      </div>
+    
+
+      <div class="subsection">
+        <h3 class="subsection-title">Divider 分割线</h3>
+        <div class="demo-card">
+          <div>上方内容</div>
+          <div class="divider"></div>
+          <div>下方内容</div>
+          <div class="divider-thick" style="margin-top:16px;"></div>
+          <div style="font-size:12px; color:var(--text-muted);">分组分割线（8px 高）</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Check-mark 勾选标记</h3>
+        <div class="demo-row" style="gap:12px;">
+          <div class="check-mark">✓</div>
+          <span style="font-size:14px;">已完成</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">FAB 浮动按钮</h3>
+        <div style="position:relative; height:120px; background:var(--paper); border-radius:8px; overflow:hidden;">
+          <div class="fab" style="position:absolute; right:20px; bottom:20px;">＋</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 卡片容器 -->
+    <section id="cards" class="section" data-view="components">
+      <h2 class="section-title">卡片容器<span class="section-capsule">s-card</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">s-page-intro 页首（29px 大标题 + 描述行）</h3>
+        <div class="page-intro-demo">
+          <div class="pi-title">极光雾感 · 团队日报</div>
+          <div class="pi-desc">12-09 周二 · 今日营业额与客流一览，数据以官方后台为准。</div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+          V2.1 §3.3 page-intro：min-height 188px · 26px 圆角 · --sh-float 浮起投影 · 右上径向高光（compact/black 变体见规范）
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">白色卡片（默认）</h3>
+        <div class="card">
+          <div style="font-weight:600; margin-bottom:8px;">卡片标题</div>
+          <div style="color:var(--text-secondary); font-size:14px;">卡片内容区域，白色浮层 + 雾感投影。低饱和冷灰环境，克制的分类色。</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">深色卡片</h3>
+        <div class="section-dark">
+          <div style="font-weight:600; margin-bottom:8px; color:#fff;">深色区块</div>
+          <div style="color:rgba(255,255,255,0.7); font-size:14px;">黑底白字 + 右上径向高光。用于特殊强调区域。</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">自定义头部（header slot）</h3>
+        <div class="card">
+          <div class="phone-section-head"><h3>待我审批 <span class="unread-badge" style="display:inline-flex; vertical-align:2px;">3</span></h3><small>查看全部 ›</small></div>
+          <div style="color:var(--text-secondary); font-size:14px;">header slot 支持标题内嵌徽标/右侧链接（2026-08-16 补实现，对齐小程序 s-card hasHeaderSlot）。</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">分类色卡片（轮转）</h3>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px;">
+          <div class="cat-card cat-blue">Blue<br>分类 1</div>
+          <div class="cat-card cat-lavender">Lavender<br>分类 2</div>
+          <div class="cat-card cat-mint">Mint<br>分类 3</div>
+          <div class="cat-card cat-butter">Butter<br>分类 4</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 交互状态 -->
+    <section id="states" class="section" data-view="components">
+      <h2 class="section-title">交互状态<span class="section-capsule">hover-scale · disabled · --mask</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">按压反馈</h3>
+        <div class="demo-card">
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">悬停/按压试试：scale(0.98) + 投影变化</p>
+          <div class="demo-row">
+            <button class="btn-primary" style="transition:transform 0.16s ease;">按压我</button>
+            <div class="card" style="cursor:pointer; transition:transform 0.16s ease; margin:0;" onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform=''" onmouseleave="this.style.transform=''">
+              <div style="font-weight:600;">可按压卡片</div>
+              <div style="font-size:12px; color:var(--text-muted);">hover-scale</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">禁用态</h3>
+        <div class="demo-card">
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">统一 opacity: 0.34</p>
+          <div class="demo-row">
+            <button class="btn-primary disabled">禁用按钮</button>
+            <button class="btn-mini btn-mini-primary disabled">禁用迷你</button>
+            <input class="input" disabled value="禁用输入框" style="width:160px; opacity:var(--disabled-opacity);">
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">遮罩层</h3>
+        <div class="demo-row" style="gap:16px;">
+          <div style="width:120px; height:80px; border-radius:8px; background:var(--bg-surface); position:relative; overflow:hidden;">
+            <div style="padding:8px; font-size:11px;">底层内容</div>
+            <div style="position:absolute; inset:0; background:var(--mask);"></div>
+          </div>
+          <div style="width:120px; height:80px; border-radius:8px; background:var(--bg-surface); position:relative; overflow:hidden;">
+            <div style="padding:8px; font-size:11px;">底层内容</div>
+            <div style="position:absolute; inset:0; background:var(--mask-dark);"></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            普通遮罩 --mask<br>深色遮罩 --mask-dark
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <div class="cat-banner" data-view="components">二、导航<small>Tab · 筛选胶囊 · Tab Bar</small></div>
+    <!-- Tab 标签页 -->
+    <section id="tabs" class="section" data-view="components">
+      <h2 class="section-title">Tab 标签页<span class="section-capsule">s-tabs</span></h2>
+      <div class="subsection">
+        <h3 class="subsection-title">基础 Tab</h3>
+        <div class="tabs" style="max-width:400px;">
+          <div class="tab active">全部</div>
+          <div class="tab">待审批</div>
+          <div class="tab">我发起的</div>
+        </div>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">带徽标 Tab</h3>
+        <div class="tabs" style="max-width:400px;">
+          <div class="tab active" style="position:relative;">待办<span class="unread-badge tab-badge">5</span></div>
+          <div class="tab">已完成</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 筛选胶囊 -->
+    <section id="filters" class="section" data-view="components">
+      <h2 class="section-title">筛选胶囊<span class="section-capsule">s-filter</span></h2>
+      <div class="filters">
+        <span class="filter-pill active">全部</span>
+        <span class="filter-pill">待审核</span>
+        <span class="filter-pill">处理中</span>
+        <span class="filter-pill">已完成</span>
+        <span class="filter-pill">已驳回</span>
+      </div>
+    </section>
+
+
+    <!-- 导航组件 -->
+    <section id="navigation" class="section" data-view="components">
+      <h2 class="section-title">Tab Bar 底部导航<span class="section-capsule">custom-tab-bar</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Tab Bar 底部导航</h3>
+        <div class="tabbar" style="max-width:375px;">
+          <div class="tabbar-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            工作台
+          </div>
+          <div class="tabbar-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            假勤
+          </div>
+          <div class="tabbar-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span class="unread-badge tabbar-num">3</span>
+            库存
+          </div>
+          <div class="tabbar-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/></svg>
+            <span class="tabbar-dot"></span>
+            更多
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 快捷入口 -->
+    <section id="quick-nav" class="section" data-view="business">
+      <h2 class="section-title">快捷入口<span class="section-capsule">s-quick-grid</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">快捷入口宫格（s-quick-grid · 4 列）</h3>
+        <div class="quick-grid">
+          <div class="quick-item">
+            <div class="quick-icon qc-0">📦</div>
+            <span class="quick-label">库存</span>
+          </div>
+          <div class="quick-item">
+            <div class="quick-icon qc-1">📅</div>
+            <span class="quick-label">假勤</span>
+          </div>
+          <div class="quick-item">
+            <div class="quick-icon qc-2">🧾</div>
+            <span class="quick-label">对账</span>
+          </div>
+          <div class="quick-item">
+            <div class="quick-icon qc-3">👥</div>
+            <span class="quick-label">成员</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">
+          V2.1 §7.4 quick-grid：4 列 gap 10px · 46px 圆 icon 四色轮转 · 10px 标签
+        </div>
+      </div>
+    </section>
+
+
+    <div class="cat-banner" data-view="components">三、输入<small>表单 · 搜索 · 详情行</small></div>
+    <!-- 表单控件 -->
+    <section id="forms" class="section" data-view="components">
+      <h2 class="section-title">表单控件<span class="section-capsule">s-form-item · s-input</span></h2>
+
+      <div class="demo-card" style="max-width:400px;">
+        <label class="form-label">物品名称</label>
+        <input class="input" type="text" placeholder="请输入物品名称">
+
+        <label class="form-label" style="margin-top:16px;">数量</label>
+        <input class="input" type="number" placeholder="请输入数量" value="10">
+
+        <label class="form-label" style="margin-top:16px;">备注</label>
+        <input class="input" type="text" placeholder="选填" disabled style="opacity:var(--disabled-opacity);">
+
+        <div style="margin-top:20px; display:flex; gap:10px;">
+          <button class="btn-primary" style="flex:1;">保存</button>
+          <button class="btn-ghost" style="flex:1;">取消</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+          s-input 支持 maxlength / confirm-type / bind:confirm 事件透传（2026-08-16 扩展），textarea 变体用 isTextarea + auto-height。
+          s-form-item 支持 inlineError 行内 error 变体（label 行内右侧错误，对齐页面 .form-label 布局）。
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Form-field 表单域</h3>
+        <div class="demo-card" style="max-width:300px;">
+          <div class="form-field" style="margin-bottom:12px;">
+            <div class="label">物品名称</div>
+            <div class="value">MacBook Pro</div>
+          </div>
+          <div class="form-field">
+            <div class="label">数量</div>
+            <div class="value">10</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Choice-option 选择卡片</h3>
+        <div class="demo-row" style="gap:12px; flex-wrap:wrap;">
+          <label class="choice-option selected">
+            <input type="radio" name="choice" checked> 选项 A
+          </label>
+          <label class="choice-option">
+            <input type="radio" name="choice"> 选项 B
+          </label>
+          <label class="choice-option">
+            <input type="radio" name="choice"> 选项 C
+          </label>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">s-picker 选择器（t-picker 封装 · 底部弹层画像）</h3>
+        <div class="picker-panel">
+          <div class="picker-head">选择分类</div>
+          <div class="picker-option selected">
+            <span>酒水饮料</span>
+            <span class="picker-check">✓</span>
+          </div>
+          <div class="picker-option">新鲜蔬果</div>
+          <div class="picker-option">日用百货</div>
+          <div class="picker-actions">
+            <button class="btn-ghost">取消</button>
+            <button class="btn-primary">确定</button>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+          静态画像：底部弹层卡片 + 3 行选项 + 取消/确定双按钮（生产态走 picker 弹层交互）
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Upload 上传</h3>
+        <div class="upload-card" style="max-width:200px;">
+          <div>
+            <div class="upload-icon">+</div>
+            <div style="font-size:12px; color:var(--text-muted);">点击上传</div>
+          </div>
+        </div>
+      </div>
+    
+
+      <div class="subsection">
+        <h3 class="subsection-title">Switch 开关</h3>
+        <div class="demo-row" style="gap:20px;">
+          <div>
+            <div class="switch" onclick="this.classList.toggle('on')"></div>
+            <div class="demo-label">关闭</div>
+          </div>
+          <div>
+            <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            <div class="demo-label">开启</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Rule-note 提示条</h3>
+        <div class="rule-note">
+          💡 提示：数据以官方后台为准，此处仅供参考。如有疑问，请联系管理员。
+        </div>
+      </div>
+    </section>
+
+    <!-- 搜索栏 -->
+    <section id="search" class="section" data-view="components">
+      <h2 class="section-title">搜索栏<span class="section-capsule">s-search</span></h2>
+      <div class="search-bar" style="max-width:400px;">
+        <input class="input" type="text" placeholder="搜索物品名称">
+        <button class="btn-primary">搜索</button>
+      </div>
+    </section>
+
+
+
+    <!-- 详情行 -->
+    <section id="detail" class="section" data-view="components">
+      <h2 class="section-title">详情行<span class="section-capsule">s-detail-row</span></h2>
+      <div class="demo-card" style="max-width:400px;">
+        <div class="detail-row">
+          <span class="label">物品名称</span>
+          <span class="value">MacBook Pro 14"</span>
+        </div>
+        <div class="detail-row" style="margin-top:8px;">
+          <span class="label">物品编号</span>
+          <span class="value">IT-2024-001</span>
+        </div>
+        <div class="detail-row" style="margin-top:8px;">
+          <span class="label">负责人</span>
+          <span class="value">张三</span>
+        </div>
+        <div class="detail-row" style="margin-top:8px;">
+          <span class="label">状态</span>
+          <span class="value"><span class="badge badge-success">在用</span></span>
+        </div>
+      </div>
+    </section>
+
+
+    <div class="cat-banner" data-view="components">四、数据展示<small>徽标 · 头像 · 进度 · 行族 · 骨架</small></div>
+    <!-- 徽标标签 -->
+    <section id="badges" class="section" data-view="components">
+      <h2 class="section-title">徽标标签<span class="section-capsule">s-badge · s-tag</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">状态徽标</h3>
+        <div class="demo-row">
+          <span class="badge badge-danger">已报废</span>
+          <span class="badge badge-success">已完成</span>
+          <span class="badge badge-warn">待审核</span>
+          <span class="badge badge-accent">强调</span>
+          <span class="badge badge-muted">已归档</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">七态标签（待审批实心红 + 同色系描边 + warn/muted 通用语义）</h3>
+        <div class="demo-row">
+          <span class="tag-status tag-review">待审核 Review</span>
+          <span class="tag-status tag-pending">处理中 Pending</span>
+          <span class="tag-status tag-approved">已结清 Approved</span>
+          <span class="tag-status tag-rejected">已驳回 Rejected</span>
+          <span class="tag-status tag-overdue">已逾期 Overdue</span>
+          <span class="tag-status tag-warn">待处理 Warn</span>
+          <span class="tag-status tag-muted">已归档 Muted</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+          warn/muted 为 2026-08-16 扩展通用语义（对齐 .badge-warn/.badge-muted），承载非审批类状态徽标。
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">未读红点 + 数字圆点</h3>
+        <div class="demo-row" style="gap:20px;">
+          <div style="position:relative; display:inline-block;">
+            <div style="width:32px; height:32px; background:var(--blue); border-radius:8px;"></div>
+            <span class="unread-badge" style="position:absolute; top:-6px; right:-8px;">5</span>
+          </div>
+          <div style="position:relative; display:inline-block;">
+            <div style="width:32px; height:32px; background:var(--mint); border-radius:8px;"></div>
+            <span class="unread-badge" style="position:absolute; top:-6px; right:-8px;">99+</span>
+          </div>
+          <span class="number-dot">1</span>
+          <span class="number-dot">2</span>
+          <span class="number-dot">3</span>
+          <span class="number-dot">12</span>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 头像 -->
+    <section id="avatar" class="section" data-view="components">
+      <h2 class="section-title">头像<span class="section-capsule">s-avatar</span></h2>
+      <div class="subsection">
+        <h3 class="subsection-title">尺寸</h3>
+        <div class="demo-row" style="gap:16px;">
+          <div class="avatar avatar-sm avatar-blue">小</div>
+          <div class="avatar avatar-blue">张</div>
+          <div class="avatar avatar-lg avatar-lavender">李</div>
+        </div>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">四色轮转</h3>
+        <div class="demo-row" style="gap:12px;">
+          <div class="avatar avatar-blue">A</div>
+          <div class="avatar avatar-lavender">B</div>
+          <div class="avatar avatar-mint">C</div>
+          <div class="avatar avatar-butter">D</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 进度条 -->
+    <section id="progress" class="section" data-view="components">
+      <h2 class="section-title">进度条<span class="section-capsule">s-progress</span></h2>
+      <div class="demo-card" style="max-width:400px;">
+        <div style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">
+            <span>任务进度</span>
+            <span>75%</span>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:75%;"></div></div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">
+            <span>存储空间</span>
+            <span>45%</span>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:45%;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">
+            <span>已完成</span>
+            <span>100%</span>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:100%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 指标卡（s-metric-card · V2.1 §7.3） -->
+    <section id="metric-cards" class="section" data-view="business">
+      <h2 class="section-title">指标卡<span class="section-capsule">s-metric-card</span></h2>
+      <div class="subsection">
+        <h3 class="subsection-title">指标卡（s-metric-card · 四色轮转）</h3>
+        <div class="metric-grid">
+          <div class="metric-card mc-0">
+            <span class="metric-label">今日营业额</span>
+            <span class="metric-value">¥3,280</span>
+            <span class="metric-unit">含堂食与外带</span>
+          </div>
+          <div class="metric-card mc-1">
+            <span class="metric-label">客流量</span>
+            <span class="metric-value">128</span>
+            <span class="metric-unit">人次</span>
+          </div>
+          <div class="metric-card mc-2">
+            <span class="metric-label">待办任务</span>
+            <span class="metric-value">6</span>
+            <span class="metric-unit">项待处理</span>
+          </div>
+          <div class="metric-card mc-3">
+            <span class="metric-label">本月出勤</span>
+            <span class="metric-value">18</span>
+            <span class="metric-unit">天</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">V2.1 §7.3 · 四色轮转（--blue/--lavender/--mint/--butter）· tabular-nums</div>
+      </div>
+    </section>
+
+
+    <!-- 列表行族 · 基础行（= 小程序 demo 组件 tab 列表行族·基础行，内容同构） -->
+    <section id="list-rows" class="section" data-view="components">
+      <h2 class="section-title">列表行族 · 基础行<span class="section-capsule">s-cell · s-cell-group</span></h2>
+      <!-- 普通行 s-list-row 2026-08-18 删除（形态过时：药丸卡与卡片容器叠出卡中卡、字号偏小）；行族演示仅保留单元格分组行 -->
+      <!-- 单元格分组行（s-cell + s-cell-group · V2.1 §7.6.1 / 组件库设计 §3.7.1） -->
+      <div class="subsection">
+        <h3 class="subsection-title">单元格分组行（s-cell-group + s-cell）</h3>
+        <div class="cell-group">
+          <div class="cell">
+            <div class="cell-icon">🏪</div>
+            <div class="cell-content">
+              <span class="cell-title">店铺管理</span>
+            </div>
+            <div class="cell-right"><span class="cell-arrow">›</span></div>
+          </div>
+          <div class="cell">
+            <div class="cell-icon">👥</div>
+            <div class="cell-content">
+              <span class="cell-title">成员管理</span>
+              <span class="cell-subtitle">副标题文本</span>
+            </div>
+            <div class="cell-right"><span class="cell-arrow">›</span></div>
+          </div>
+          <div class="cell last">
+            <div class="cell-icon">🔳</div>
+            <div class="cell-content">
+              <span class="cell-title">扫码登录后台</span>
+            </div>
+            <div class="cell-right"><span class="cell-note">已开启</span><span class="cell-arrow">›</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- 业务卡（s-task-card / s-action-group） -->
+    <section id="biz-cards" class="section" data-view="business">
+      <h2 class="section-title">业务卡<span class="section-capsule">s-task-card · s-action-group</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">任务卡（s-task-card · 圆徽 + 状态胶囊）</h3>
+        <div class="task-card">
+          <div class="task-head">
+            <div class="task-person">
+              <div class="task-day-badge">白班</div>
+              <div class="task-person-info">
+                <span class="task-person-name">闭店盘点</span>
+                <span class="task-sub">22:00 前完成 · 预计 30 分钟</span>
+              </div>
+            </div>
+            <div class="task-status-wrap">
+              <span class="tag-status tag-pending">处理中 Pending</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">badgeCircle 圆徽 44px · 主副文 · 状态胶囊（对齐小程序 demo 任务卡）</div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">审批卡（s-task-card · 头像 + unread 角标 + meta + note + 双按钮）</h3>
+        <div class="task-card">
+          <div class="task-head">
+            <div class="task-person">
+              <div class="avatar avatar-blue" style="width:44px; height:44px;">王</div>
+              <div class="task-person-info">
+                <span class="task-person-name">年假申请 · 王小敏</span>
+                <span class="task-sub">极光雾感店 · 08-15 14:32</span>
+              </div>
+            </div>
+            <div class="task-status-wrap">
+              <span class="tag-status tag-review">待审核 Review</span>
+              <span class="task-unread-badge">2</span>
+            </div>
+          </div>
+          <div class="task-meta">
+            <div class="task-meta-item"><span class="task-meta-label">类型</span><span class="task-meta-value">年假</span></div>
+            <div class="task-meta-item"><span class="task-meta-label">金额 / 时长</span><span class="task-meta-value">3 天</span></div>
+          </div>
+          <span class="task-note">家中有事，申请 12-10 至 12-12 年假 3 天，班次已与店长口头协调。</span>
+          <div class="task-actions">
+            <button class="btn-ghost">驳回</button>
+            <button class="btn-primary">通过</button>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">V2.1 §7.6 / 组件库设计 §3.13 · 右上角 unread-badge（品牌红 #EF3340）· meta 2 列（rgba 白 58% 底）· actions 双钮</div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">操作按钮组（s-action-group · 卡片内/行内/垂直/对齐）</h3>
+        <div class="action-group action-group-card" style="margin-bottom:12px;">
+          <div class="action-group-head">
+            <span class="action-group-title">库存操作</span>
+            <span class="action-group-subtitle">按角色权限显示</span>
+          </div>
+          <div class="action-group-body action-group-align-right">
+            <button class="btn-mini-solid btn-mini-solid-primary">出库</button>
+            <button class="btn-mini-solid btn-mini-solid-primary">盘点</button>
+            <button class="btn-mini-solid btn-mini-solid-danger">报废</button>
+            <button class="btn-mini-solid btn-mini-solid-danger">删除</button>
+          </div>
+        </div>
+        <div class="action-group" style="margin-bottom:12px;">
+          <div class="action-group-body action-group-align-right">
+            <button class="btn-mini-solid btn-mini-solid-primary">撤回</button>
+            <button class="btn-mini-solid btn-mini-solid-primary">催办</button>
+            <button class="btn-mini-solid btn-mini-solid-accent">详情</button>
+          </div>
+        </div>
+        <div class="action-group">
+          <div class="action-group-body action-group-align-right">
+            <button class="btn-mini-solid btn-mini-solid-primary">完成任务</button>
+            <button class="btn-mini-solid btn-mini-solid-ghost">重启任务</button>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">V2.1 §7.15 · 卡片态白浮层 + 标题 + wrap 按钮组；行内态仅 gap 对齐；支持 align left/center/right（默认 right）与 vertical 垂直 stretch<br>按钮使用 <code>variant="solid"</code> 实心变体获得对齐大按钮的强视觉配色。</div>
+      </div>
+    </section>
+
+
+    <!-- 数据展示 -->
+    <section id="data" class="section" data-view="business">
+      <h2 class="section-title">文字色与金额</h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">文字颜色</h3>
+        <div class="demo-card">
+          <div style="margin-bottom:8px;">主文字 <code style="font-size:11px; color:var(--text-muted);">--text</code></div>
+          <div class="text-secondary" style="margin-bottom:8px;">次要文字 <code style="font-size:11px; color:var(--text-muted);">--text-secondary</code></div>
+          <div class="text-muted" style="margin-bottom:8px;">弱化文字 <code style="font-size:11px; color:var(--text-muted);">--text-muted</code></div>
+          <div class="text-brand" style="margin-bottom:8px;">品牌色 <code style="font-size:11px; color:var(--text-muted);">--brand</code></div>
+          <div class="text-success">成功 <code style="font-size:11px; color:var(--text-muted);">--success</code></div>
+          <div class="text-danger">危险 <code style="font-size:11px; color:var(--text-muted);">--danger</code></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">金额展示</h3>
+        <div class="demo-card" style="font-size:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span>本月收益</span>
+            <span class="amount-gain" style="font-weight:600;">+¥12,580.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span>退款金额</span>
+            <span class="amount-loss" style="font-weight:600;">-¥320.50</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>净收益</span>
+            <span style="font-weight:680; font-size:20px; font-variant-numeric:tabular-nums;">¥12,259.50</span>
+          </div>
+        </div>
+      </div>
+    
+
+      <div class="subsection">
+        <h3 class="subsection-title">QR Code 二维码</h3>
+        <div class="demo-row" style="gap:20px;">
+          <div class="qr-box">
+            <div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot empty"></div><div class="qr-dot"></div>
+            <div class="qr-dot"></div><div class="qr-dot empty"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot empty"></div>
+            <div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot empty"></div><div class="qr-dot"></div><div class="qr-dot"></div>
+            <div class="qr-dot empty"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot empty"></div><div class="qr-dot"></div>
+            <div class="qr-dot"></div><div class="qr-dot empty"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">5×5 模拟二维码<br>生产环境替换为真实二维码</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">轮播横幅（s-swiper · 横向卡片 + 底部圆点）</h3>
+        <div class="carousel-demo">
+          <div class="carousel-slide">
+            <span class="carousel-kicker">营养早餐 · 每日现做</span>
+            <span class="carousel-title">暖霞豆浆 · 本周特惠</span>
+            <span class="carousel-cta">立即查看 ›</span>
+          </div>
+          <div class="carousel-dots">
+            <span class="carousel-dot active"></span>
+            <span class="carousel-dot"></span>
+            <span class="carousel-dot"></span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">V2.1 §7.2 · 横向滑卡 scroll-snap + dots 指示器（active 品牌红 #EF3340）</div>
+      </div>
+    </section>
+
+    <!-- 骨架屏 -->
+    <section id="skeleton" class="section" data-view="components">
+      <h2 class="section-title">骨架屏<span class="section-capsule">s-skeleton</span></h2>
+      <div class="demo-card" style="max-width:400px;">
+        <div style="display:flex; gap:12px; align-items:flex-start;">
+          <div class="skeleton skeleton-avatar"></div>
+          <div style="flex:1;">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text" style="width:80%;"></div>
+          </div>
+        </div>
+        <div class="skeleton skeleton-card" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+
+    <!-- 折叠面板 -->
+    <section id="accordion" class="section" data-view="components">
+      <h2 class="section-title">折叠面板<span class="section-capsule">s-collapse</span></h2>
+      <details class="accordion-item">
+        <summary class="accordion-summary">
+          <div style="width:40px; height:40px; border-radius:50%; background:var(--white); display:grid; place-items:center;">📊</div>
+          <div>
+            <div style="font-weight:600;">数据报表</div>
+            <div style="font-size:11px; color:var(--text-secondary);">点击查看详细数据</div>
+          </div>
+        </summary>
+        <div class="accordion-body">这里是折叠面板的内容区域，可以放置详细信息、图表或其他内容。</div>
+      </details>
+      <details class="accordion-item">
+        <summary class="accordion-summary">
+          <div style="width:40px; height:40px; border-radius:50%; background:var(--white); display:grid; place-items:center;">⚙</div>
+          <div>
+            <div style="font-weight:600;">高级设置</div>
+            <div style="font-size:11px; color:var(--text-secondary);">配置系统参数</div>
+          </div>
+        </summary>
+        <div class="accordion-body">高级设置内容，包括系统配置、权限管理等选项。</div>
+      </details>
+      <details class="accordion-item">
+        <summary class="accordion-summary">
+          <div style="width:40px; height:40px; border-radius:50%; background:var(--white); display:grid; place-items:center;">📝</div>
+          <div>
+            <div style="font-weight:600;">操作日志</div>
+            <div style="font-size:11px; color:var(--text-secondary);">查看历史记录</div>
+          </div>
+        </summary>
+        <div class="accordion-body">操作日志列表，记录所有用户操作和系统事件。</div>
+      </details>
+    </section>
+
+
+    <div class="cat-banner" data-view="components">五、反馈<small>Toast · 对话框 · 弹窗 · 底部弹层</small></div>
+    <!-- 反馈组件 -->
+    <section id="feedback" class="section" data-view="components">
+      <h2 class="section-title">反馈组件<span class="section-capsule">s-toast · s-dialog · s-modal · s-action-sheet</span></h2>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Toast 轻提示</h3>
+        <div class="demo-row">
+          <span class="toast">✓ 保存成功</span>
+          <span class="toast">⚠ 网络异常</span>
+          <span class="toast">✕ 操作失败</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Loading 加载</h3>
+        <div class="demo-row" style="gap:24px;">
+          <div class="loading-spinner"></div>
+          <div style="color:var(--text-muted); font-size:14px;">加载中…</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">空态</h3>
+        <div class="card">
+          <div class="empty">
+            <div class="empty-icon">🗂️</div>
+            <div class="empty-title">暂无数据</div>
+            <div class="empty-desc">当前没有需要展示的内容</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Dialog 对话框</h3>
+        <button class="btn-primary" onclick="document.getElementById('dialog-demo').classList.add('show')">打开对话框</button>
+        <div class="dialog-mask" id="dialog-demo" onclick="if(event.target===this)this.classList.remove('show')">
+          <div class="dialog">
+            <div class="dialog-title">确认删除</div>
+            <div class="dialog-content">此操作不可恢复，确定要删除该物品吗？</div>
+            <div class="dialog-actions">
+              <button class="btn-ghost" onclick="this.closest('.dialog-mask').classList.remove('show')">取消</button>
+              <button class="btn-danger" onclick="this.closest('.dialog-mask').classList.remove('show')">删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Modal 弹窗（居中）</h3>
+        <div class="modal-preview">
+          <div class="dialog">
+            <div class="dialog-title">操作确认</div>
+            <div class="dialog-content">本操作将更新 10 条记录，是否继续？</div>
+            <div class="dialog-actions">
+              <button class="btn-ghost">取消</button>
+              <button class="btn-primary">继续</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">ActionSheet 操作面板（底部）</h3>
+        <div class="action-sheet" style="box-shadow:none; border:1px solid var(--line); border-radius:var(--radius-lg);">
+          <div class="action-sheet-item">复制链接</div>
+          <div class="action-sheet-item">分享给同事</div>
+          <div class="action-sheet-item">标记完成</div>
+          <div class="action-sheet-cancel">取消</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 底部弹层 -->
+    <section id="sheet" class="section" data-view="components">
+      <h2 class="section-title">底部弹层<span class="section-capsule">s-sheet</span></h2>
+      <button class="btn-primary" onclick="document.getElementById('sheet-demo').classList.add('show')">打开底部弹层</button>
+      <div class="sheet-mask" id="sheet-demo" onclick="if(event.target===this)this.classList.remove('show')"></div>
+      <div class="sheet" id="sheet-content" style="transform:translateY(100%);">
+        <div class="sheet-head">
+          <div class="sheet-title">操作确认</div>
+          <div class="sheet-close" onclick="document.getElementById('sheet-demo').classList.remove('show');this.closest('.sheet').style.transform='translateY(100%)'">×</div>
+        </div>
+        <div style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">
+          确定要执行此操作吗？此操作不可撤销。
+        </div>
+        <div class="sheet-actions">
+          <button class="btn-ghost" onclick="document.getElementById('sheet-demo').classList.remove('show');document.getElementById('sheet-content').style.transform='translateY(100%)'">取消</button>
+          <button class="btn-primary" onclick="document.getElementById('sheet-demo').classList.remove('show');document.getElementById('sheet-content').style.transform='translateY(100%)'">确认</button>
+        </div>
+      </div>
+      <script>
+        document.querySelector('[onclick*="sheet-demo"]').addEventListener('click', function() {
+          setTimeout(() => {
+            document.getElementById('sheet-content').style.transform = 'translateY(0)';
+          }, 10);
+        });
+      </script>
+    </section>
+
+
+
+    <!-- 页脚 -->
+    <footer style="margin-top:48px; padding:24px 0; border-top:1px solid var(--line); text-align:center; color:var(--text-muted); font-size:12px;">
+      极光雾感设计系统 V2.1 · 原业务产品 SAMPLE APP<br>
+      规范权威：<code>docs/design/视觉规范-V2.1.md</code>
+    </footer>
+  
+  </main>
+
+  <!-- ⑤ 对齐报告（component-demo 为准；滚动 demo 联动高亮当前组件） -->
+  <aside class="align-report">
+    <div class="align-head">对齐报告<small>component-demo 为准</small></div>
+    <div class="align-current" id="alignCurrent">当前组件：—</div>
+    <div class="align-list" id="alignList"></div>
+  </aside>
+
+  <!-- ⑥ 组件导航（右侧悬浮，2026-08-16） -->
+  <nav class="toc">
+<!-- 主题切换面板（2026-08-16：固定于左侧，9 套主题与小程序同源） -->
+  
+
+    <details open>
+      <summary>组件导航</summary>
+      <ul>
+        <li class="toc-cat">设计基础 · 序章</li>
+        <li><a href="#colors">色彩系统</a></li>
+        <li><a href="#typography">字体排版</a></li>
+        <li><a href="#spacing">间距栅格</a></li>
+        <li class="toc-cat">一、基础</li>
+        <li><a href="#buttons">基础组件（按钮/分割线/勾选/FAB）</a></li>
+        <li><a href="#cards">卡片容器</a></li>
+        <li><a href="#states">交互状态</a></li>
+        <li class="toc-cat">二、导航</li>
+        <li><a href="#tabs">Tab 标签页</a></li>
+        <li><a href="#filters">筛选胶囊</a></li>
+        <li><a href="#navigation">Tab Bar 底部导航</a></li>
+        <li><a href="#quick-nav">快捷入口</a></li>
+        <li class="toc-cat">三、输入</li>
+        <li><a href="#forms">表单控件（含 Switch/提示条）</a></li>
+        <li><a href="#search">搜索栏</a></li>
+        <li><a href="#detail">详情行</a></li>
+        <li class="toc-cat">四、数据展示</li>
+        <li><a href="#badges">徽标标签</a></li>
+        <li><a href="#avatar">头像</a></li>
+        <li><a href="#progress">进度条</a></li>
+        <li><a href="#metric-cards">指标卡</a></li>
+        <li><a href="#list-rows">列表行族</a></li>
+        <li><a href="#biz-cards">业务卡（任务/审批/操作按钮组）</a></li>
+        <li><a href="#data">文字色与金额（含二维码/轮播）</a></li>
+        <li><a href="#skeleton">骨架屏</a></li>
+        <li><a href="#accordion">折叠面板</a></li>
+        <li class="toc-cat">五、反馈</li>
+        <li><a href="#feedback">反馈组件</a></li>
+        <li><a href="#sheet">底部弹层</a></li>
+      </ul>
+    </details>
+  </nav>
+
+</div>
+
+<script>
+/* ===== 品牌色方案对比（2026-08-16：品牌红四项 + 雾感五主题，详情 + 联动全局主题） ===== */
+var SCHEMES_V2 = {
+  /* ---- 雾感体系（搬自 docs/design/品牌色融入-Red032C-方案对比.html） ---- */
+  'warm-aurora': {
+    name: 'D · 暖霞雾感（Warm Aurora）',
+    concept: '环境色整体从冷灰平移 1–2° 到极克制的暖玫瑰灰（paper #F0EFED），品牌红成为这个世界的原住民；主 CTA 红实心。',
+    stats: [['质感保留', '★★★'], ['品牌存在感', '★★★★★'], ['改动成本', '~1 周']],
+    points: ['对比现行版：纸面、分割线、行底、分类色全部暖一档，雾感在、冷感没了。', 'muted #595A5C 对 paper 对比 6.01:1（AA ✓），可读性实算过。', '风险最大：暖灰在部分屏幕易显脏，必须 iPhone/安卓真机校色后再定。'],
+    swatches: [["paper", "#F0EFED"], ["soft", "#F5F4F2"], ["line", "#E7E5E3"], ["muted", "#595A5C"], ["rose", "#F1E1E0"], ["butter(暖)", "#F0EDE5"], ["vermilion", "#EF3340"], ["black(暖)", "#1A1919"]]
+  },
+  'aurora': {
+    name: '历史 V2.1 · 极光雾感',
+    concept: '低饱和雾感：中性冷灰环境、白浮层、克制分类色、近黑主操作。红色仅存在于危险语义（#E53935），无品牌红。',
+    stats: [['质感保留', '基准'], ['品牌存在感', '无'], ['改动成本', '—']],
+    points: ['对照组：观察没有品牌红时，页面记忆点全部依赖近黑与雾灰。', 'danger/红点 #E53935 是页面唯一的红。', '切到其他方案，重点对比：红色出现后雾感是否被破坏。'],
+    swatches: [["paper", "#EEF1F3"], ["ink", "#151719"], ["muted", "#535E66"], ["line", "#E2E6E8"], ["blue", "#E4EAED"], ["lavender", "#EBE9ED"], ["mint", "#E5EBE7"], ["butter", "#EFEDE6"], ["black", "#17191B"], ["danger", "#E53935"]]
+  },
+  'seal-red': {
+    name: 'A · 朱砂点睛（Minimal Seal）',
+    concept: '体系零改动，品牌红只作小面积「印章」：未读红点、轮播 active dot、intro 顶部字标。雾感骨架纹丝不动。',
+    stats: [['质感保留', '★★★★★'], ['品牌存在感', '★★'], ['改动成本', '~1 天']],
+    points: ['红出现位：logo/splash、未读红点、打卡成功仪式时刻、海报落款、轮播圆点。', '主按钮、选中态仍是近黑——红只在「注意力与仪式」上出现。', '风险：存在感偏弱，适合先保守上线再逐步加码。'],
+    swatches: [["paper", "#EEF1F3"], ["ink", "#151719"], ["black", "#17191B"], ["vermilion", "#EF3340"], ["deep", "#C92B36"], ["ink-red", "#A7242D"], ["weak", "#FEF3F4"], ["danger(隔离子)", "#C62828"]]
+  },
+  'rose-mist': {
+    name: 'B · 绯雾入列（Rose-Mist）',
+    concept: '先把红「雾化」：低饱和绯色 #EEE4E6 作为第 5 分类色进入卡片轮转（替代预留 peach 位）；红本体出现在每页唯一主 CTA 与 intro 高光。',
+    stats: [['质感保留', '★★★★'], ['品牌存在感', '★★★'], ['改动成本', '~2 天']],
+    points: ['看 metric 第 4 格：绯色与 blue/lavender/mint 同亮度档，轮转不跳。', '主 CTA「打卡 · 原业务产品」变红实心（页面唯一红按钮），黑按钮降为功能位。', 'page-intro 右上高光由冷灰改绯光 10%——细看才察觉的暖意。'],
+    swatches: [["paper", "#EEF1F3"], ["rose", "#EEE4E6"], ["vermilion", "#EF3340"], ["deep", "#C92B36"], ["weak", "#FEF3F4"], ["glow 10%", "rgba(239,51,64,.10)"], ["black", "#17191B"], ["danger(隔离子)", "#C62828"]]
+  },
+  'duotone': {
+    name: 'C · 绯黑双主（Duotone）· 推荐主案',
+    concept: '黑管功能、红管情绪：提交/保存/筛选=近黑；打卡、约明天、分享、邀请=品牌红。暗卡高光改「霞光」——全案最有记忆点的一笔。',
+    stats: [['质感保留', '★★★★'], ['品牌存在感', '★★★★'], ['改动成本', '~3 天']],
+    points: ['按钮分工：「提交排班」黑=功能，「打卡 · 原业务产品」红=情绪品牌动作。', '滚到暗卡：右上高光从冷灰变 rgba(239,51,64,.14) 霞光，chip 也染绯。', '进度条改雾绯渐变 #17191B→#B16671；落地需附「情绪按钮归属清单」防失控。'],
+    swatches: [["paper", "#EEF1F3"], ["black", "#17191B"], ["vermilion", "#EF3340"], ["deep", "#C92B36"], ["progress", "#B16671"], ["glow 14%", "rgba(239,51,64,.14)"], ["on-dark red", "#F47079"], ["danger(隔离子)", "#C62828"]]
+  },
+  /* ---- 品牌红方案（2026-08-16 方案②红白对开落地，设卡与品牌红方案-v2-对比.html 同款） ---- */
+  'red-field': {
+    name: '① 满铺红域（Red Field）',
+    concept: '品牌红就是整个世界——页面主底、导航栏、暗卡全部是红，白卡片像印章一样浮在红海之上。打开小程序即被品牌红包围，仪式感极强。',
+    stats: [['冲击力', '★★★★★'], ['可读性', '★★☆'], ['成本', '中']],
+    points: ['页面主底满铺 #EF3340，导航红底白字（4.02 AA）', '红底上用白色半透明分隔线（深红分隔不可见）', '主按钮深红 #C92B36 白字（5.41 AA）', '四色轮转改红浅档四阶，全站红系一以贯之'],
+    swatches: [["#EF3340", "品牌红"], ["#C92B36", "主按钮"], ["#FF8A92", "点缀"], ["#331A1E", "主文字"], ["#FFFFFF", "卡片"]]
+  },
+  'red-white': {
+    name: '② 红白对开（Red & White）· 推荐',
+    concept: '一半红一半白——红是主角但不铺满：导航栏与主操作全红，内容区大面积白底承接可读性，极浅红页底做点缀。红量充足，非旧『朱砂点睛』式存在感不足。',
+    stats: [['冲击力', '★★★★'], ['可读性', '★★★★★'], ['成本', '最低']],
+    points: ['导航/主操作/选中/徽标/红点全红 #EF3340', '页底极浅红 #FDF1F2（与旧灰底彻底切割）', '白卡片承接信息密度，可读性零妥协', '改动面最小：仅 token + 组件散落 + tabbar'],
+    swatches: [["#EF3340", "品牌红"], ["#C92B36", "深红强调"], ["#FDF1F2", "页底浅红"], ["#331A1E", "主文字"], ["#FFFFFF", "卡片"]]
+  },
+  'warm-white': {
+    name: '③ 暖白衬红（Warm White & Red）',
+    concept: '米白是暖的，红是暖的——品牌红坐镇主操作与仪式时刻，米白衬底让红『长在皮肤上』而不是贴上去。暖金橘做少量点缀，有晨光气质。',
+    stats: [['冲击力', '★★★★'], ['可读性', '★★★★'], ['成本', '中']],
+    points: ['导航暖白底 + 红色标题/下划线', '米白页底 #FDF9F4，红主按钮 + 红浅底分区', 'accent 换暖金橘 #E8963C（替代旧黄）', '情感向偏暖，暖白需真机校色'],
+    swatches: [["#EF3340", "品牌红"], ["#E8963C", "暖金橘"], ["#FDF9F4", "米白页底"], ["#3A241C", "暖深棕字"], ["#FFFFFF", "卡片"]]
+  },
+  'red-night': {
+    name: '④ 红夜（Red Night）',
+    concept: '不要黑，要『深夜红』——用深酒红 #8E1225 做暗调基调（而非黑色），提亮红 #FFC2C6 写暗卡文字，全站红系一以贯之。比『黑底红字』更品牌、更独特。',
+    stats: [['冲击力', '★★★★★'], ['可读性', '★★★'], ['成本', '高']],
+    points: ['导航深红底 + 提亮红字 #FFC2C6（6.09 AA）', '深红页底 #8E1225，白卡片 9.28:1 AAA 强对比', '主按钮白底深红字（最深红底上白底按钮最亮）', '夜场仪式感最强，需真机校色'],
+    swatches: [["#8E1225", "深红基调"], ["#EF3340", "品牌红"], ["#FFC2C6", "提亮红字"], ["#331A1E", "卡内文字"], ["#FFFFFF", "卡片"]]
+  },
+  /* ---- V3 红黑双质（2026-08-16 探索稿 docs/design/品牌色方案-v3-红黑双质.md，未拍板试用） ---- */
+  'red-reef': {
+    name: 'E1 · 绯海墨礁（Red Reef）',
+    concept: '你的命题原样落地：页底极浅绯 #FDF1F2 让「红为主」，黑只出现在操作与文字，待办胶囊/红点是唯一饱和红焦点。',
+    stats: [['红为主', '★★★★★'], ['黑质感', '★★★★'], ['成本', '中']],
+    points: ['红管注意力：全部待办/全部审批链接、未读红点用品牌红 #EF3340', '操作全黑：#1A1919 保存/提交/确认（浅绯底 15.91:1 AAA）', '主文字红棕 #331A1E（14.57:1 AAA）；danger 永不实心', '组件主题跟随黑（弹窗/选择器与操作一致）；tab 选中黑'],
+    swatches: [["浅绯页底", "#FDF1F2"], ["操作黑", "#1A1919"], ["品牌红", "#EF3340"], ["深档红", "#C92B36"], ["红棕深字", "#331A1E"], ["浅边框", "#F3D6D9"]]
+  },
+  'red-obsidian': {
+    name: 'E2 · 绯夜黑曜（Red Obsidian）',
+    concept: '把「黑色高级感」推到极致——整页近黑 #17191B，红是唯一发光体（#FFC2C6 写暗底文字），像深夜橱窗的店招。',
+    stats: [['黑质感', '★★★★★'], ['红信号', '★★★★'], ['成本', '高']],
+    points: ['近黑页底 #17191B + 浅黑卡 #1F2329 浮起；红只在待办/红点「点亮」', '暗底主字 #EEF1F3（15.54:1 AAA）、提亮红字 #FFC2C6（11.57:1 AAA）', '操作按钮反白（暗底上白底按钮最克制）；danger 载体隔离', '风险：暗底信息层级依赖浮卡，表单长列表需真机校色 + darkmode'],
+    swatches: [["近黑页底", "#17191B"], ["浅黑卡片", "#1F2329"], ["品牌红", "#EF3340"], ["提亮红字", "#FFC2C6"], ["暗底红字", "#F47079"], ["暗底主字", "#EEF1F3"]]
+  },
+  'gold-velvet': {
+    name: 'E3 · 绯绒鎏金（Gold Velvet）',
+    concept: '暖白 #FDF9F3 环境托住红与黑，哑金 #C9A227 只做仪式点缀（日期/纪念/品牌印章）——晨光暖白，黑西装，一枚红章。',
+    stats: [['情感契合', '★★★★★'], ['黑质感', '★★★★'], ['成本', '中']],
+    points: ['暖棕深字 #3A241C（13.82:1 AAA）；米白页底不灰不白战场', '哑金 #C9A227 只做图形/图标（2.31:1 不达标，禁承载小字）', '操作黑 #1A1919 保存/提交；注意力胶囊深档红 #C92B36', '风险：暖白易显「脏」（V2 方案 D 教训），需真机校色'],
+    swatches: [["暖白页底", "#FDF9F3"], ["操作黑", "#1A1919"], ["哑金点缀", "#C9A227"], ["深档红", "#C92B36"], ["暖棕深字", "#3A241C"], ["暖调边框", "#F0E3D8"]]
+  },
+  /* ---- V4 红管信息（2026-08-16 探索稿 docs/design/品牌色方案-v4-红管信息.md，红=待办信息、黑=导航/筛选/操作） ---- */
+  'signal-ink': {
+    name: 'N1 · 雾感点墨（Signal Ink）',
+    concept: '暖玫瑰灰环境不动，红从导航/筛选上拆下来装回信息——待审批实心红胶囊是页面唯一饱和红焦点，导航/选中/操作全黑。',
+    stats: [['红管信息', '★★★★★'], ['克制度', '★★★★'], ['成本', '中']],
+    points: ['红只给「要你注意的信息」：待审批实心红胶囊、待办红点、异常数字', 'chrome 全黑 #1A1919：导航选中/tab/筛选/保存（红黑语义分层）', '待审批=实心红（最强信号），已驳回=danger 浅红（结果），载体隔离', '与 N2/N3 差别：环境=标准暖玫瑰灰，红=点状胶囊'],
+    swatches: [["暖玫瑰灰", "#F0EFED"], ["信号实心红", "#C92B36"], ["chrome 黑", "#1A1919"], ["品牌红", "#EF3340"], ["正文红字", "#A7242D"], ["浅边框", "#E7E5E3"]]
+  },
+  'signal-glow': {
+    name: 'N2 · 霞光信号（Signal Glow）',
+    concept: '环境微暖成霞（#F2ECE7），待办卡左侧红竖线 + 时间/金额数字红——红不再是「点」，而是「线」与「数字」双通道的信息强调。',
+    stats: [['信息强调', '★★★★★'], ['霞感', '★★★★'], ['成本', '中']],
+    points: ['待审批卡左侧 6rpx 信号红竖线（--signal-bar），列表扫一眼就知道哪些要处理', '关键数字（时间/金额/临期）用正文红 #A7242D', '导航/筛选/选中全黑，红全部让位给信息', '与 N1 差别：红从「胶囊点」升级为「竖线 + 数字」双通道'],
+    swatches: [["暖霞页底", "#F2ECE7"], ["信号红", "#EF3340"], ["信号竖线", "#EF3340"], ["chrome 黑", "#1A1919"], ["正文红字", "#A7242D"], ["暖调边框", "#E8E1DA"]]
+  },
+  'warm-seal': {
+    name: 'N3 · 暖雾绯章（Warm Seal）',
+    concept: '最克制的一版——暖米白 #FDF9F3 环境 + 暖棕深字，红像一枚印章盖在「待审批」上，最贴「原业务产品」的晨光仪式感。',
+    stats: [['情感契合', '★★★★★'], ['克制度', '★★★★★'], ['成本', '中']],
+    points: ['暖米白页底 + 暖棕深字 #3A241C（13.82:1 AAA），暖而不脏需真机校色', '待审批实心红胶囊是唯一饱和红；导航/筛选全黑', '与 N1 差别：环境更暖（米白非灰），文字暖棕非黑', '红最少、最像「印章」，仪式感最强的场景'],
+    swatches: [["暖米白页底", "#FDF9F3"], ["暖棕深字", "#3A241C"], ["信号红", "#EF3340"], ["chrome 黑", "#1A1919"], ["正文红字", "#A7242D"], ["暖调边框", "#F0E3D8"]]
+  }
+};
+function renderSchemeBrief(id) {
+  var s = SCHEMES_V2[id];
+  if (!s) return;
+  var sw = '';
+  (s.swatches || []).forEach(function (x) {
+    /* 两种设卡格式：雾感体系 = [token名, 色值]（第一个元素非色值）；品牌红方案 = [色值, 用途]（第一个元素是色值） */
+    var isColorFirst = /^(#|rgba?\()/.test(x[0]);
+    var color = isColorFirst ? x[0] : x[1];
+    var label = isColorFirst ? x[1] : x[0];
+    sw += '<div class="swatch"><i style="background:' + color + '"></i><b>' + label + '<br>' + color + '</b></div>';
+  });
+  document.getElementById('schemeBrief').innerHTML =
+    '<b>' + s.name + '</b><div>' + s.concept + '</div>' +
+    '<div class="stats">' + s.stats.map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>' +
+    '<ul>' + s.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' +
+    (sw ? '<div class="swatch-strip">' + sw + '</div>' : '');
+  document.querySelectorAll('#schemeBar .scheme-pill').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-theme') === id);
+  });
+}
+/* v2 原样机制：标签 = 手机框 data-scheme 局部换肤 + 全局主题联动（值同源，无冲突） */
+var SCHEME_NO = { 'red-field': '1', 'red-white': '2', 'warm-white': '3', 'red-night': '4' };
+document.addEventListener('click', function (e) {
+  var pill = e.target.closest('#schemeBar .scheme-pill');
+  if (pill) {
+    applyTheme(pill.getAttribute('data-theme')); /* 统一入口：切全局 class + 手机框 + 主题说明 + 左侧列表高亮 + URL hash */
+  }
+});
+</script>
+<script>
+/* ===== 主题切换（2026-08-16：9 套主题，与小程序 utils/theme.ts 同源）===== */
+var THEMES = [
+  { id: 'warm-aurora', name: '暖霞雾感', desc: '默认 · 红管信息（红=待办，黑=导航）', swatches: ["#F0EFED", "#C92B36", "#E7E5E3", "#1A1919"], navBg: '#FFFFFF' },
+  { id: 'aurora', name: '极光雾感', desc: '历史 V2.1 · 冷灰骨架', swatches: ["#EEF1F3", "#17191B", "#E2E6E8", "#535E66"], navBg: '#FFFFFF' },
+  { id: 'seal-red', name: '朱砂点睛', desc: '冷灰 + 品牌红印章点缀', swatches: ["#EEF1F3", "#17191B", "#EF3340"], navBg: '#FFFFFF' },
+  { id: 'rose-mist', name: '绯雾入列', desc: '冷灰 + 绯色分类 + 红 CTA', swatches: ["#EEF1F3", "#EEE4E6", "#EF3340"], navBg: '#FFFFFF' },
+  { id: 'duotone', name: '绯黑双主', desc: '黑管功能 · 红管情绪', swatches: ["#EEF1F3", "#17191B", "#B16671", "#EF3340"], navBg: '#FFFFFF' },
+  { id: 'red-field', name: '满铺红域', desc: '品牌红即世界', swatches: ["#EF3340", "#C92B36", "#FFFFFF", "#FF8A92"], navBg: '#EF3340' },
+  { id: 'red-white', name: '红白对开', desc: '红导航 · 极浅红页底', swatches: ["#FDF1F2", "#EF3340", "#FFFFFF"], navBg: '#EF3340' },
+  { id: 'warm-white', name: '暖白衬红', desc: '米白衬底 · 暖金橘点缀', swatches: ["#FDF9F4", "#EF3340", "#E8963C"], navBg: '#FDF9F4' },
+  { id: 'red-night', name: '红夜', desc: '深夜酒红 · 提亮红字', swatches: ["#8E1225", "#FFC2C6", "#EF3340", "#331A1E"], navBg: '#8E1225' },
+  { id: 'red-reef', name: '绯海墨礁', desc: '浅绯底 · 黑操作（红管注意力）', swatches: ["#FDF1F2", "#1A1919", "#EF3340", "#C92B36"], navBg: '#FDF1F2' },
+  { id: 'red-obsidian', name: '绯夜黑曜', desc: '近黑底 · 红信号（暗场发光）', swatches: ["#17191B", "#F47079", "#FFC2C6", "#1F2329"], navBg: '#17191B' },
+  { id: 'gold-velvet', name: '绯绒鎏金', desc: '暖白 · 黑 · 金（最贴仪式感）', swatches: ["#FDF9F3", "#1A1919", "#C9A227", "#EF3340"], navBg: '#FDF9F3' },
+  { id: 'signal-ink', name: '雾感点墨', desc: '红=实心待审批胶囊，导航筛选全黑', swatches: ["#F0EFED", "#C92B36", "#1A1919", "#E7E5E3"], navBg: '#FFFFFF' },
+  { id: 'signal-glow', name: '霞光信号', desc: '卡片左红竖线 + 数字红，信号更强', swatches: ["#F2ECE7", "#EF3340", "#1A1919", "#C92B36"], navBg: '#FFFFFF' },
+  { id: 'warm-seal', name: '暖雾绯章', desc: '暖米白环境 + 暖棕深字，最克制', swatches: ["#FDF9F3", "#A7242D", "#1A1919", "#F0E3D8"], navBg: '#FFFFFF' }
+];
+var currentTheme = 'warm-aurora';
+/* 主题分组（2026-08-16）：两组方案来源 */
+var THEME_GROUPS = [
+  { title: '品牌色融入 · 雾感体系', rec: 'warm-aurora', ids: ['warm-aurora', 'aurora', 'seal-red', 'rose-mist', 'duotone'] },
+  { title: '品牌红方案 · V2', rec: 'red-white', ids: ['red-field', 'red-white', 'warm-white', 'red-night'] },
+  { title: '红黑双质 · V3 探索', rec: 'red-reef', ids: ['red-reef', 'red-obsidian', 'gold-velvet'] },
+  { title: '红管信息 · V4', rec: 'signal-ink', ids: ['signal-ink', 'signal-glow', 'warm-seal'] }
+];
+/* 推荐主题恒排组内第一个（rec 提到 ids 头部） */
+THEME_GROUPS.forEach(function (g) {
+  if (g.rec) {
+    var idx = g.ids.indexOf(g.rec);
+    if (idx > 0) { g.ids.splice(idx, 1); g.ids.unshift(g.rec); }
+  }
+});
+function renderThemeList() {
+  var list = document.getElementById('themeList');
+  var html = '';
+  THEME_GROUPS.forEach(function (g) {
+    html += '<div class="theme-group-title">' + g.title + '</div>';
+    g.ids.forEach(function (id) {
+      var t = THEMES.filter(function (x) { return x.id === id; })[0];
+      if (!t) return;
+      var rec = (id === g.rec) ? '<span class="rec-badge">推荐</span>' : '';
+      /* 每张卡片渲染一个微缩手机屏：局部作用域 theme-<id> 提供真实 CSS 变量，live 呈现该主题效果 */
+      html += '<div class="theme-item' + (t.id === currentTheme ? ' active' : '') + '" data-id="' + t.id + '">' +
+        '<div class="theme-mini theme-' + t.id + '" data-mini="' + t.id + '">' +
+          '<div class="t-nav"><i class="t-title"></i><i class="t-dot"></i><i class="t-dot2"></i></div>' +
+          '<div class="t-page"><div class="t-card">' +
+            '<div class="t-row1"><i></i><i class="t-badge"></i></div>' +
+            '<div class="t-row2"><i></i><i></i></div>' +
+            '<div class="t-cats"><i></i><i></i><i></i><i></i></div>' +
+            '<div class="t-cta"></div>' +
+          '</div></div>' +
+          '<span class="live-tag">LIVE</span>' +
+        '</div>' +
+        '<div class="theme-item-name">' + t.name + rec + '</div>' +
+        '<div class="theme-item-desc">' + t.desc + '</div>' +
+        '</div>';
+    });
+  });
+  list.innerHTML = html;
+}
+function applyTheme(id) {
+  currentTheme = id;
+  document.documentElement.className = 'theme-' + id;
+  document.getElementById('currentThemeName').textContent = '当前主题：' + ((THEMES.find(function (t) { return t.id === id; }) || {}).name || '');
+  renderThemeList();
+  /* 手机框跟随：方案主题设 data-scheme 局部换肤；非方案主题移除属性，纯跟随全局主题 */
+  var frame = document.querySelector('.phone-frame');
+  if (frame) {
+    if (SCHEME_NO[id]) frame.setAttribute('data-scheme', SCHEME_NO[id]);
+    else frame.removeAttribute('data-scheme');
+  }
+  /* 统一联动：主题说明（schemeBrief）跟随当前主题（主题全部有 SCHEMES_V2 条目，雾感 5 主题搬自品牌色融入-Red032C-方案对比.html） */
+  renderSchemeBrief(id);
+  /* URL 同步：主题写进 hash，刷新/分享保留当前主题 */
+  if (location.hash !== '#theme=' + id) {
+    try { history.replaceState(null, '', '#theme=' + id); } catch (e) { location.hash = 'theme=' + id; }
+  }
+}
+document.addEventListener('click', function (e) {
+  var item = e.target.closest('.theme-item');
+  if (item) applyTheme(item.getAttribute('data-id'));
+});
+/* 初始化：优先 URL hash 指定主题（如 #theme=red-white），否则默认暖霞雾感 */
+(function initThemeFromUrl() {
+  var m = (location.hash || '').match(/theme=([\w-]+)/);
+  var initial = m && m[1] && THEMES.some(function (t) { return t.id === m[1]; }) ? m[1] : 'warm-aurora';
+  applyTheme(initial);
+})();
+</script>
+
+<script>
+/* ===== 对齐报告栏（2026-08-16：component-demo 为准，滚动 demo 联动高亮） ===== */
+var ALIGN_DATA = [
+  { name: '主按钮', target: 'buttons', ok: true, demo: '.btn-primary', mp: '.s-button-primary', diffs: [] },
+  { name: '幽灵按钮', target: 'buttons', ok: true, demo: '.btn-ghost', mp: '.s-button-ghost', diffs: [] },
+  { name: 'FAB', target: 'buttons', ok: true, demo: '.fab', mp: '.s-fab', diffs: [] },
+  { name: '卡片容器', target: 'cards', ok: true, demo: '.card', mp: '.s-card', diffs: [] },
+  { name: '深色卡', target: 'cards', ok: true, demo: '.section-dark', mp: '.s-card-dark', diffs: [] },
+  { name: '未读徽标', target: 'badges', ok: true, demo: '.unread-badge', mp: '.s-badge', diffs: [] },
+  { name: '数字圆点', target: 'badges', ok: true, demo: '.number-dot', mp: '.s-badge-gray', diffs: [] },
+  { name: '输入框', target: 'forms', ok: true, demo: '.input', mp: '.s-input', diffs: [] },
+  { name: 'Tab 标签页', target: 'tabs', ok: true, demo: '.tab', mp: '.s-tab', diffs: [] },
+  { name: '筛选胶囊', target: 'filters', ok: true, demo: '.filter-pill', mp: '.s-filter-pill', diffs: [] },
+  { name: 'TabBar', target: 'navigation', ok: true, demo: '.tabbar', mp: '.tabbar-card', diffs: [] },
+  { name: '底部弹层', target: 'sheet', ok: true, demo: '.sheet', mp: '.s-sheet', diffs: [] },
+  { name: '对话框', target: 'feedback', ok: true, demo: '.dialog', mp: '.s-dialog', diffs: [] },
+  { name: '头像', target: 'avatar', ok: true, demo: '.avatar', mp: '.s-avatar', diffs: [] },
+  { name: '进度条', target: 'progress', ok: true, demo: '.progress', mp: '.s-progress-track', diffs: [] },
+  { name: '空态', target: 'data', ok: true, demo: '.empty', mp: '.s-empty', diffs: [] },
+  { name: '加载骨架', target: 'skeleton', ok: true, demo: '.skeleton-row', mp: '.s-skeleton', diffs: [] }
+];
+function renderAlignList() {
+  var list = document.getElementById('alignList');
+  list.innerHTML = ALIGN_DATA.map(function (a) {
+    var diffs = a.diffs.length
+      ? '<ul class="diffs">' + a.diffs.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul>'
+      : '';
+    return '<div class="align-item" data-target="' + a.target + '">' +
+      '<div class="row1"><span class="nm">' + a.name + '</span>' +
+      '<span class="' + (a.ok ? 'st-ok' : 'st-diff') + '">' + (a.ok ? '✓ 一致' : '⚠ 差异') + '</span></div>' +
+      '<div class="cls">' + a.demo + ' ↔ ' + a.mp + '</div>' + diffs +
+      '</div>';
+  }).join('');
+}
+/* 滚动联动：demo 库滚动时高亮视口内第一个组件的对齐行 */
+function syncAlign() {
+  var main = document.querySelector('.main');
+  if (!main) return;
+  var sections = Array.prototype.slice.call(main.querySelectorAll('section[id]'));
+  var current = null;
+  for (var i = 0; i < sections.length; i++) {
+    var r = sections[i].getBoundingClientRect();
+    if (r.top <= 120 && r.bottom > 120) { current = sections[i].id; break; }
+  }
+  if (!current) return;
+  var items = document.querySelectorAll('.align-item');
+  var hit = false;
+  for (var j = 0; j < items.length; j++) {
+    var on = items[j].getAttribute('data-target') === current;
+    items[j].classList.toggle('highlight', on);
+    if (on) hit = true;
+  }
+  document.getElementById('alignCurrent').textContent = '当前组件区：#' + current + (hit ? '' : '（无对齐条目）');
+}
+document.addEventListener('DOMContentLoaded', function () {
+  renderAlignList();
+  var main = document.querySelector('.main');
+  if (main) main.addEventListener('scroll', syncAlign);
+  syncAlign();
+
+  /* 顶部视图 tab：组件 / 业务组件（2026-08-16 双端同步） */
+  function setView(view) {
+    var tabs = document.querySelectorAll('.view-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('view-tab-active', tabs[i].getAttribute('data-view') === view);
+    }
+    var els = document.querySelectorAll('.main [data-view]');
+    for (var j = 0; j < els.length; j++) {
+      var show = els[j].getAttribute('data-view') === view;
+      els[j].style.display = show ? '' : 'none';
+    }
+    syncAlign();
+  }
+  var viewTabs = document.querySelectorAll('.view-tab');
+  for (var k = 0; k < viewTabs.length; k++) {
+    viewTabs[k].addEventListener('click', function () {
+      setView(this.getAttribute('data-view'));
+    });
+  }
+});
+</script>
+
+</body>
+</html>

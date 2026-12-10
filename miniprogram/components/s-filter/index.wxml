@@ -1,0 +1,10 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-filter"/>
+<view class="s-filter {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view
+    wx:for="{{options}}"
+    wx:key="value"
+    class="s-filter-pill {{item.value === value ? 's-filter-active' : ''}}"
+    bind:tap="onTap"
+    data-value="{{item.value}}"
+  >{{item.label}}<text wx:if="{{item.count > 0}}" class="s-filter-count">{{item.count > 99 ? '99+' : item.count}}</text></view>
+</view>

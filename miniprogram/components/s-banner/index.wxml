@@ -1,0 +1,3 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-banner"/>
+<!-- catch:tap 吞掉原生 tap 冒泡，外部只收 triggerEvent 抛出的这一次 tap（与 s-chip 同口径） -->
+<view class="s-banner s-banner--{{tone}} {{_sDebugOn ? 's-debug-ring' : ''}}" hover-class="s-banner-hover" hover-stay-time="80" catch:tap="onTap"><slot>{{text}}</slot></view>

@@ -1,0 +1,138 @@
+/* 宿主默认 display:inline 会让页面给的垂直 margin 静默失效，显式声明块级（守卫 tests/test_components.py） */
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-item-card：物品小卡片（行卡；卡片底对齐视觉规范 §7.6 --bg-surface + --shadow-inset） */
+.s-item-card {
+  /* 缩略图条带宽（standard 96rpx / compact 64rpx）：与 .s-item-thumb 及宿主左内距单源同点 */
+  --s-item-thumb-w: 96rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  box-sizing: border-box;
+  padding: var(--sp-sm);
+  /* 图贴左/上/下边后不着布局流，信息列以左内距让位（图条宽 + 图文间距）；上/下/右内距走卡内距 --sp-sm */
+  padding-left: calc(var(--s-item-thumb-w) + var(--sp-sm));
+  /* 保圆角裁切：贴边图条随卡面圆角切角（图条自身无圆角） */
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-inset);
+  transition: transform var(--dur-fast);
+}
+
+/* 按压反馈：组件自带 hover 类（组件样式隔离下不依赖全局类，同 s-box-card 口径） */
+.s-item-card-hover {
+  transform: scale(0.985);
+}
+
+/* 缩略图：贴左/上/下边的整高条带（首页 .tile-img 同款范式——绝对定位不占布局流，图与卡边框零边距；
+   高度须显式 height: 100%：<image> 只认宽高、不受 top/bottom 对拉约束；圆角由卡面 overflow 裁切）。
+   空图为「无图」占位（同条带铺满） */
+.s-item-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: var(--s-item-thumb-w);
+  background: var(--bg-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.s-item-img {
+  width: 100%;
+  height: 100%;
+}
+.s-item-thumb-empty {
+  font-size: var(--font-mini);
+  color: var(--text-muted);
+}
+
+/* 信息列：名称 + 元信息行 + 可选箱胶囊 */
+.s-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+.s-item-name {
+  order: 1;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* qtyInline 档：名称行 = 名称（伸缩截断）+ 尾随个数（恒可见、不吃截断）；
+   间距取 --sp-xs 档、个数样式对齐首页 .tile-t1/.tile-qty（个数与名称留出呼吸位，长名截断仍先吃名称） */
+.s-item-name--inline-qty {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-xs);
+}
+.s-item-name--inline-qty .s-item-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s-item-name-qty {
+  flex: none;
+  font-size: var(--font-xs2);
+  font-weight: 600;
+  font-variant-numeric: var(--font-num);
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+/* 元信息字号走 --font-2xs（裸 rpx 归位 token 档，禁硬编码字号） */
+.s-item-meta {
+  order: 2;
+  font-size: var(--font-2xs);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 在箱胶囊一排：横向流式换行（同一物品分散在多只箱时出多颗，禁挤成一行溢出） */
+.s-item-boxline {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2xs);
+}
+
+/* 信息列行序（flex order）：缺省档逐一等于 DOM 序（名称 1 / 元信息 2 / 第三行 3 / 箱行 4，既有消费页渲染不受影响）；
+   --box-inline 档把箱行提到第 2 行（名称之后）、元信息/第三行顺延——wxml 不复制箱胶囊块 */
+.s-item-card--box-inline .s-item-meta { order: 3; }
+.s-item-card--box-inline .s-item-desc { order: 4; }
+.s-item-card--box-inline .s-item-boxline { order: 2; }
+
+/* 第三行（可选）：比元信息行更弱一档，承载备注/时间/分布等补充信息 */
+.s-item-desc {
+  order: 3;
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* compact 矮卡档（装箱候选场景）：仅缩窄缩略图条带与上下内距，其余同 standard */
+.s-item-card--compact {
+  --s-item-thumb-w: 64rpx;
+  padding: var(--sp-xs) var(--sp-sm);
+  padding-left: calc(var(--s-item-thumb-w) + var(--sp-sm));
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

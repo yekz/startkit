@@ -1,0 +1,58 @@
+/* ===== 主题：hello-kitty（凯蒂猫 · 甜心粉）=====
+   来源：三丽鸥始祖 · 粉白蝴蝶结（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-hello-kitty {
+  --ink: #3A2430;
+  --text: #3A2430;
+  --muted: #7A5A68;
+  --text-secondary: #7A5A68;
+  --text-muted: #816772;
+  --paper: #FFF0F5;
+  --bg-canvas: #FFF0F5;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #FFE9F1;
+  --row-bg: #FFE9F1;
+  --line: #FFD3E0;
+  --border: #FFD3E0;
+  --border-control: #BA96A2;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #C0296B;
+  --brand-strong: #A01E56;
+  --brand-ink: #7E1544;
+  --brand-weak: rgba(192,41,107, 0.08);
+  --brand-glow: rgba(255,107,174, 0.14);
+  --brand-light: #FFE9F1;
+  --brand-night: #7E1544;
+  --brand-on-dark: #FF6BAE;
+  --blue: #FFE9F1;
+  --lavender: #F6E6F2;
+  --mint: #EAF7F0;
+  --butter: #FFF3DD;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #FFDCE7;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #3A2430;
+  --nav-sub: #7A5A68;
+  --nav-line: #FF6BAE;
+  --dot-active: #C0296B;
+  --top-round: #FFE9F1;
+  --unread: #EF3340;
+  --intro-glow: rgba(255,107,174, 0.10);
+  --dark-glow: rgba(255,107,174, 0.16);
+  --progress-end: #FF6BAE;
+  --td-brand-color: #C0296B;
+  --shadow-2: 0 16rpx 48rpx rgba(176,42,102, 0.10), 0 0 0 0.5px rgba(255,211,224, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(176,42,102, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(176,42,102, 0.12), 0 0 0 0.5px rgba(255,211,224, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(176,42,102, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(176,42,102, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(58,36,48, 0.10);
+}

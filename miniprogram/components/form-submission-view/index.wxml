@@ -1,0 +1,84 @@
+<view class="form-submission-view">
+
+  <view wx:if="{{loading}}" class="fsv-loading">加载中…</view>
+
+  <view wx:elif="{{errorMsg}}" class="fsv-error">{{errorMsg}}</view>
+
+  <block wx:elif="{{cards.length > 0}}">
+    <view
+      wx:for="{{cards}}"
+      wx:key="id"
+      wx:for-index="ci"
+      class="fsv-card"
+    >
+      <view wx:if="{{item.slotLabel || item.aiLabel}}" class="fsv-card-header">
+        <view class="fsv-slot">{{item.slotLabel}}</view>
+        <view wx:if="{{item.aiLabel}}" class="fsv-ai-badge fsv-ai-{{item.aiStatus}}">
+          {{item.aiLabel}}
+        </view>
+      </view>
+
+      <!-- AI 转人工的原因段（仅 skipped 非空）：员工据此分清「服务侧故障」与「照片没过」 -->
+      <view wx:if="{{item.aiNote}}" class="fsv-ai-note">{{item.aiNote}}</view>
+
+      <view
+        wx:for="{{item.fields}}"
+        wx:for-item="field"
+        wx:for-index="fi"
+        wx:key="key"
+        class="fsv-field"
+      >
+        <view class="fsv-field-label">{{field.label}}</view>
+
+        <block wx:if="{{field.kind === 'text'}}">
+          <view class="fsv-field-value">{{field.value}}</view>
+        </block>
+
+        <block wx:elif="{{field.kind === 'image'}}">
+          <view class="fsv-image-row">
+            <!-- 显示位＝sm 缩略图、预览位＝原图，缩略图失败 error 回退原图 -->
+            <image
+              wx:for="{{field.imageThumbs}}"
+              wx:for-item="thumb"
+              wx:for-index="ii"
+              wx:key="*this"
+              class="fsv-thumb"
+              src="{{thumb}}" webp
+              mode="aspectFill"
+              data-url="{{field.imageUrls[ii]}}"
+              data-urls="{{field.imageUrls}}"
+              data-ci="{{ci}}"
+              data-fi="{{fi}}"
+              data-ii="{{ii}}"
+              bind:error="onThumbError"
+              bindtap="onImageTap"
+            />
+          </view>
+        </block>
+
+        <block wx:elif="{{field.kind === 'checklist'}}">
+          <view class="fsv-checklist">
+            <view wx:for="{{field.items}}" wx:for-item="opt" wx:key="key" class="fsv-check-row">
+              <text class="fsv-check-mark {{opt.checked ? 'is-checked' : ''}}">{{opt.checked ? '✓' : '○'}}</text>
+              <text class="fsv-check-title">{{opt.title}}</text>
+            </view>
+            <view wx:if="{{field.note}}" class="fsv-check-note">备注：{{field.note}}</view>
+          </view>
+        </block>
+
+        <block wx:elif="{{field.kind === 'array'}}">
+          <view class="fsv-field-value">{{field.textArray}}</view>
+        </block>
+
+        <block wx:elif="{{field.kind === 'object'}}">
+          <view class="fsv-field-value fsv-json">{{field.objectText}}</view>
+        </block>
+      </view>
+
+      <view wx:if="{{item.submittedAt}}" class="fsv-submitted-at">{{item.submittedAt}}</view>
+    </view>
+  </block>
+
+  <s-empty wx:else title="暂无表单填写记录" />
+
+</view>

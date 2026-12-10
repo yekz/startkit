@@ -1,0 +1,71 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.s-tabs {
+  display: flex;
+  background: var(--bg-surface);
+  border-radius: var(--radius, 32rpx); /* 16px（对齐 demo .tabs） */
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  margin-bottom: var(--sp-sm);
+}
+
+.s-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: var(--font-md);
+  color: var(--text-secondary);
+  min-height: 88rpx;
+}
+
+.s-tab-active {
+  color: var(--chrome);
+  background: var(--chrome-weak);
+  font-weight: 600;
+}
+
+/* 红标以文字为基准定位：.s-tab 是均分格子（屏宽/3 ≈ 250rpx），红标若绝对定位到格子角，
+   会与居中的两字标签隔出 ~80rpx 空白——改挂到文字包裹层的右上角，标签长短都贴字。 */
+.s-tab-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 角标定位层（本组件自有节点，样式隔离内可生效）：旧写法 `.s-tab-inner .s-badge`
+   选中 s-badge 组件影内节点，父组件选择器打不进子组件，整条规则从未生效，
+   角标落回文档流按基线排 → 与文字垂直不居中。宿主 blockify 消除 inline 基线偏移。 */
+.s-tab-badge {
+  position: absolute;
+  top: -6rpx; /* 圆点上探收窄（老板 09-14：-12 偏高且压字） */
+  left: 100%; /* 文字右边缘 */
+  margin-left: 4rpx; /* 留出间隙贴文字右侧，不遮挡末字 */
+  display: flex;
+}
+
+/* compact 模式：嵌入 navbar slot（与胶囊同排）——缩高度、缩字号、去阴影 */
+.s-tabs-compact {
+  margin-bottom: 0;
+  box-shadow: none;
+}
+.s-tabs-compact .s-tab {
+  min-height: 34rpx; /* navbar 行高 ~34rpx（= nav-bar height 44px - padding） */
+  font-size: 22rpx;
+  padding: 0 16rpx;
+}
+/* compact 行高仅 34rpx：上探量收窄，红标整体落在行内不被 .s-tabs 的 overflow 裁切 */
+.s-tabs-compact .s-tab-badge {
+  top: -6rpx;
+  margin-left: -12rpx;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

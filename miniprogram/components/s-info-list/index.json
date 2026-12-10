@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-debug-badge": "/components/s-debug-badge/index",
+    "s-amount": "/components/s-amount/index",
+    "s-user": "/components/s-user/index"
+  }
+}

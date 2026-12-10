@@ -1,0 +1,11 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-empty": "/components/s-empty/index",
+    "s-sheet": "../s-sheet/index",
+    "s-user": "../s-user/index",
+    "s-button": "../s-button/index",
+    "s-icon": "../s-icon/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

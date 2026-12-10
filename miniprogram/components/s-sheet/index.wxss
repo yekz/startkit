@@ -1,0 +1,76 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* 键盘避让包裹层：常态零视觉（纯 block，未开键盘避让的弹层无内联样式 = 完全透明）。
+   keyboardAvoid 抬升时由 index.ts 注入内联 padding-bottom=键盘高 + --kb-h:键盘高（变量随继承链
+   下发给下面两层的 max-height），把外壳顶到键盘上方且不越屏。
+   不用 transform（变换祖先会建 backdrop root → iOS 面板玻璃采样失效，见 s-modal 注释）；
+   不用 display:contents（部分安卓 WebView 兼容坑，padding 在 contents 盒子上也无效）。 */
+.s-sheet-kbwrap {
+  display: block;
+  /* 本组件自持的几何变量默认值（幽灵 token 守卫认「同文件内声明」为定义源）；
+     键盘弹起时 index.ts 在同一元素内联注入 --kb-h:<键盘高> 覆盖，随继承链收缩面板 max-height */
+  --kb-h: 0px;
+}
+
+/* s-sheet： 底部弹层（边距 40×32 落 --sp-* 标尺、token 归一新命名）
+   分层：本层是非滚动外壳，只承载圆角/材质/阴影/裁切——滚动容器自带 border-radius 在 iOS 内核
+   会被方形化（弹层内容超长可滚时才复现），故圆角与滚动分属两层，缺一即顶部圆角消失。
+   液态玻璃：面板自身即玻璃——半透明白渐变（顶部镜面高光 → 中段透底 → 底缘回亮）叠加
+   backdrop-filter 强模糊与增艳，透出并放大背后的页面色彩；上下两条 inset 亮线做边缘折射收边。
+   降级：内核不支持 backdrop-filter 时仍是 0.58~0.86 的白纱底，深字 on 白纱对比度 ≥10:1 可读。 */
+.s-sheet {
+  /* 不撑满全屏；键盘避让时按 --kb-h（index.ts 随抬升量注入包裹层）同量收缩——
+     只抬不缩会让「面板高 + 键盘高」超屏，顶边字段被推出屏幕外（出库原因显示不全） */
+  max-height: calc(85vh - var(--kb-h, 0px));
+  overflow: hidden;   /* 裁掉滚动层方角，保住外壳圆角 */
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow-up);
+  /* 弹层内控件底一律玻璃化：面板已是玻璃，内容若沿用实心控件底（--bg-control #FFFFFF）
+     就会把玻璃整块盖死——售后/瑕疵建单弹层即此（光看像「弹窗没有玻璃效果」），
+     而选项面板/确认框内容少、无实心控件，所以看着正常。
+     变量在面板层下发，随继承链覆盖 slot 内所有子组件（schema-form / s-input / s-picker …），
+     CSS 变量继承穿透组件样式隔离 → 任何塞进弹层的表单自动生效，页面与组件都无需挂类。
+     边界：只换「控件底」（输入/选择/文本域），表面类 --bg-surface（卡片）保持实心——
+     玻璃上浮一层磨砂白卡是合理层次，全透反而失去可读性。 */
+  --bg-control: var(--glass-control);
+  --row-bg: var(--glass-control);
+}
+
+/* 滚动层：长内容可滚（表单/长列表），内边距 40×32 + safe-bottom 计其 max-height（border-box）
+   防滚动透传：overscroll-behavior: contain 断掉「滚到底后继续拖 → 滚动穿透到页面」的链，
+   与 s-modal 的遮罩层 touch-action: none 配套（遮罩层已独立成兄弟节点，不会限制本层手势）。 */
+.s-sheet-body {
+  box-sizing: border-box;
+  max-height: calc(85vh - var(--kb-h, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-card-pad-y) var(--sp-lg) calc(var(--sp-card-pad-y) + env(safe-area-inset-bottom));
+}
+
+.s-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-lg);
+}
+
+.s-sheet-title {
+  font-size: 34rpx; /* 17px × 2 */
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* 关闭按钮：起由 s-close 组件承接（原 .s-sheet-close 规则已删——它当时是全仓关闭按钮的几何基线，
+   组件化后基线归 s-close 自身，本处不再持有任何关闭按钮样式）。 */
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

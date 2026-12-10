@@ -1,0 +1,78 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-select：选择框触发器（输入/选择控件高度统一批）。
+   盒模型与 s-input 逐项同源——内边距 var(--sp-md) / 描边 --border-control / 圆角 --radius-sm /
+   底 --bg-control / 字号 --ctl-fs / 行盒 --ctl-line-h，高度由 --ctl-h 单源保证与输入框一致。
+   禁在此单独声明 height 或 font-size：一旦两侧各自声明，「同一表单里 input 与 select 不等高」
+   必复发——本次收口的根因即页面手写 view.input 与 s-input 各写了一套。 */
+.s-select {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-md);
+  min-height: var(--ctl-h);
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--bg-control);
+  transition: transform var(--dur-fast);
+}
+
+.s-select-hover {
+  transform: scale(0.98);
+}
+
+.s-select-full {
+  width: 100%;
+}
+
+.s-select-error {
+  border-color: var(--danger);
+}
+
+.s-select-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.s-select-value {
+  display: block;
+  font-size: var(--ctl-fs);
+  line-height: var(--ctl-line-h);
+  color: var(--text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.s-select-placeholder {
+  display: block;
+  font-size: var(--ctl-fs);
+  line-height: var(--ctl-line-h);
+  color: var(--text-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.s-select-caret {
+  flex: 0 0 auto;
+  font-size: var(--font-sm);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+/* 只读态（完成回显）：弱化外观、无交互质感（与 schema-form 原 .schema-readonly 同口径） */
+.s-select-readonly {
+  opacity: 0.9;
+  background: var(--soft);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

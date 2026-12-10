@@ -1,0 +1,813 @@
+# ===== 设计体系决策级契约（SSOT）=====
+# 治理架构（防 canon 与 Ardot/代码双源分裂）：
+#   canon.d/design.yaml = 契约 SSOT：决策 + 关键值 + 白名单 + 组件清单（本文件）
+#   miniprogram/styles/themes/*.wxss = 渲染 SSOT：247 token 全量（代码事实源；magic-number 圆角/间距与组件级 bg 别名已收敛移除）
+#   Ardot 画布 = 视觉投影：取值仅来自 canon/wxss，画布不产生新决策
+#   机器守卫：tools/validate_design.py 反解析 wxss ↔ canon 交叉比对，漂移即 FAIL（tests/test_design_canon.py）
+#   漂移优先级：canon > wxss > Ardot
+#
+# 「决策级 token」挑选标准（新增时按此判定，不入全量 268）：
+#   改了会影响「品牌认知 / 合规(对比度·功能性色彩) / 跨端一致性」的值——
+#   品牌三级、信号红、语义色、审批四态、chrome 平台色、环境底色、字号基值、
+#   间距阶梯、圆角基值、阴影基值、动效时长。
+#   纯派生值不入 canon：--td-* 桥接 115 个（var() 引用版，随主题跟随）、
+#   别名（--accent/--black 等）；数字命名的细分阶梯仅余 --font-9..36（字号双体系待收敛，见 knownIssues）。
+#   圆角统一走语义 scale（--radius/--radius-sm/xs/lg/pill）；阴影统一走 --shadow-1..4 层级 + --shadow-up/inset/badge 方向/类型变体。
+#   底色走角色语义 --bg-canvas/--bg-surface/--bg-control，禁组件级重复命名。
+# 值来源：_base.wxss（signal-ink 基准）实测；app.json（导航栏/TabBar）。勿凭记忆改值，改后跑守卫。
+
+version: "3.1"                    # 与视觉规范 V3.1 对齐
+# 默认主题（基层基准）= 全局唯一事实源（SSOT）。
+# 前端 miniprogram/utils/theme.ts 的 DEFAULT_THEME 与 server 侧主题白名单生成物的
+# DEFAULT_THEME 必须 == 本值；tools/validate_design.py 规则⑧ 守卫三方一致，漂移即 FAIL。
+# 改默认值只允许改此处，禁止在代码里另写字面量。
+defaultTheme: signal-ink
+
+functionalColorLaw:               # 功能性色彩铁律（决策，来源视觉规范 V3.1 §〇）
+  - "品牌色仅用于信息与操作，禁止装饰"
+  - "导航栏/TabBar 禁用品牌红（chrome 去红）"
+  - "深底主题保留纯白文字锚点"
+  - "信号红=信息强调，chrome=导航/选中/操作，语义分层（V4 红管信息）"
+
+# 主题分组（SSOT）= 主题系统分组唯一事实源（起为唯一分组轴）。
+# 结构：group_key -> { name: 前端展示名, list: [有序主题ID] }。
+# - 分组顺序 = 本段 YAML 字典顺序（前端分组展示顺序）。
+# - 组内顺序 = list 内顺序（前端主题输出顺序）。
+# - 主题的分组归属与顺序只由本段 list 声明；themeRegistry 不再含 group 字段（去双源）。
+# - 本段为唯一分组事实源。
+# - 分组轴唯一 = themeGroups（mist/v2/v3/v4/ip）。
+# 新增主题：在 themeRegistry 登记视觉字段 + 在本段某 group 的 list 追加 ID，生成脚本据此输出分组/顺序。
+
+# 主题注册表 = 主题系统唯一事实源（SSOT，视觉字段；分组归属见 themeGroups）。
+# 含全部视觉字段（swatches/navBg/navFg/chart/img/tabIcons/tabActive/tabInactive）；展示分组/顺序由 themeGroups（唯一分组轴）驱动。
+# 新增/修改主题：只改本段 → 跑 tools/gen_theme_code.py 全量生成代码/白名单/测试/文档。
+# 禁止在 miniprogram/utils/theme.ts / tests/test_themes.py / index.wxss 手改主题字段（均由生成物驱动）。
+themeRegistry:
+  # 每个主题字段：name/desc/swatches/navBg/navFg/chart 等为视觉事实；展示分组归属 = themeGroups（唯一分组轴，主题内不再含 group 字段）。
+  # 启用开关：enabled（布尔，缺省视为 true/启用）。设为 false 的主题将从所有产物消失——
+  # 前端主题选择器(theme.generated.ts THEMES/THEME_GROUPS)、后端白名单(auth.js THEME_WHITELIST)、
+  # 测试期望(test_themes.py EXPECTED_THEMES)、样式导入(index.wxss @import)、演示页(component-demo)均不再输出该主题。
+  # defaultTheme(signal-ink) 即使标 enabled:false 也会被强制保留，避免 DEFAULT_THEME 落空。
+  signal-ink:
+    enabled: true
+    recommended: true
+    name: "默认"
+    desc: ""
+    swatches: ["#F0EFED", "#C92B36", "#1A1919", "#E7E5E3"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#1A1919"
+    tabInactive: "#595A5C"
+    chart: ["#C92B36", "#EF3340", "#8E1225", "#E8EAEB", "#EDE9EC", "#E7ECE7", "#F1E1E0", "#595A5C"]
+  red-obsidian:
+    enabled: true
+    selectorHidden: true # 跟随系统深浅上线后仅存量手选可见（：只藏选择器、保留能力）
+    name: "默认 Dark"
+    desc: ""
+    swatches: ["#000000", "#FF453A", "#FF8A92", "#1C1C1E"]
+    navBg: "#000000"
+    navFg: white
+    tabActive: "#FFFFFF"
+    tabInactive: "#AEAEB2"
+    chart: ["#FF453A", "#FF8A92", "#FF375F", "#1C1C1E", "#2C2C2E", "#AEAEB2", "#000000", "#FF9F0A"]
+  black-red:
+    enabled: true
+    selectorHidden: true # 跟随系统深浅上线后仅存量手选可见（：只藏选择器、保留能力）
+    name: "墨夜"
+    desc: ""
+    swatches: ["#0A0A0A", "#EF3340", "#FFFFFF", "#3A3A3E"]
+    navBg: "#000000"
+    navFg: white
+    tabActive: "#FFFFFF"
+    tabInactive: "#8E8E93"
+    chart: ["#EF3340", "#FF6B74", "#C92B36", "#2C2C2E", "#3A3A3E", "#8E8E93", "#FF9F0A", "#1C1C1E"]
+  olive:
+    enabled: true
+    name: "橄榄"
+    desc: ""
+    swatches: ["#F7F8F2", "#525C3B", "#26291E", "#E4E6DB"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#26291E"
+    tabInactive: "#8F947D"
+    chart: ["#525C3B", "#8F947D", "#353C26", "#3C4030", "#DDE0CE", "#EBECDF", "#F3EFDD", "#75796A"]
+  neutral:
+    enabled: true
+    name: "墨玉"
+    desc: ""
+    swatches: ["#FFFFFF", "#171717", "#0A0A0A", "#E5E5E5"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#0A0A0A"
+    tabInactive: "#525252"
+    chart: ["#171717", "#0A0A0A", "#525252", "#404040", "#262626", "#F5F5F5", "#E5E5E5", "#D4D4D4"]
+  red-maple:
+    enabled: true
+    name: "丹枫"
+    desc: ""
+    swatches: ["#FBF6F0", "#B23A2F", "#2B211E", "#E9E0D8"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#2B211E"
+    tabInactive: "#6E625C"
+    chart: ["#B23A2F", "#C96A58", "#7C241B", "#5A4036", "#EAD8CF", "#F2E5DC", "#F5EDE4", "#8A7A72"]
+  warm-aurora:
+    enabled: true
+    recommended: true
+    name: "暖霞雾感"
+    desc: ""
+    swatches: ["#F0EFED", "#C92B36", "#E7E5E3", "#1A1919"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#1A1919"
+    tabInactive: "#595A5C"
+    chart: ["#C92B36", "#EF3340", "#8E1225", "#E8EAEB", "#EDE9EC", "#E7ECE7", "#F1E1E0", "#595A5C"]
+  aurora:
+    enabled: true
+    name: "极光雾感"
+    desc: "冷灰骨架"
+    swatches: ["#EEF1F3", "#17191B", "#E2E6E8", "#535E66"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#17191B"
+    tabInactive: "#535E66"
+    chart: ["#17191B", "#EF3340", "#C92B36", "#E4EAED", "#EBE9ED", "#E5EBE7", "#EFEDE6", "#7F8F99"]
+  seal-red:
+    enabled: true
+    name: "朱砂点睛"
+    desc: "冷灰 + 品牌红印章点缀"
+    swatches: ["#EEF1F3", "#17191B", "#EF3340"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#17191B"
+    tabInactive: "#535E66"
+    chart: ["#17191B", "#EF3340", "#C92B36", "#E4EAED", "#EBE9ED", "#E5EBE7", "#EFEDE6", "#7F8F99"]
+  rose-mist:
+    enabled: true
+    name: "绯雾入列"
+    desc: "冷灰 + 绯色分类 + 红 CTA"
+    swatches: ["#EEF1F3", "#EEE4E6", "#EF3340"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#EF3340"
+    tabInactive: "#535E66"
+    chart: ["#EF3340", "#C92B36", "#EEE4E6", "#E4EAED", "#EBE9ED", "#E5EBE7", "#EFEDE6", "#7F8F99"]
+  duotone:
+    enabled: true
+    name: "绯黑双主"
+    desc: "黑管功能 · 红管情绪"
+    swatches: ["#EEF1F3", "#17191B", "#B16671", "#EF3340"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#17191B"
+    tabInactive: "#535E66"
+    chart: ["#17191B", "#EF3340", "#B16671", "#E4EAED", "#EBE9ED", "#E5EBE7", "#EFEDE6", "#7F8F99"]
+
+
+  warm-white:
+    enabled: true
+    selectorHidden: true # 「就是红」组整组收拢（：只藏选择器、保留能力）
+    name: "暖白衬红"
+    desc: "米白衬底 · 暖金橘点缀"
+    swatches: ["#FDF9F4", "#EF3340", "#E8963C"]
+    navBg: "#FDF9F4"
+    navFg: black
+    tabActive: "#EF3340"
+    tabInactive: "#595A5C"
+    chart: ["#EF3340", "#E8963C", "#C92B36", "#FDF1F2", "#FBE7E9", "#F0E3D8", "#F3D6D9", "#8A6A4F"]
+
+  red-reef:
+    enabled: true
+    recommended: true
+    name: "绯海墨礁"
+    desc: "浅绯底 · 黑操作"
+    swatches: ["#FDF1F2", "#1A1919", "#EF3340", "#C92B36"]
+    navBg: "#FDF1F2"
+    navFg: black
+    tabActive: "#1A1919"
+    tabInactive: "#595A5C"
+    chart: ["#C92B36", "#EF3340", "#8E1225", "#FDF1F2", "#FBE7E9", "#F6E0E2", "#F3D6D9", "#595A5C"]
+  gold-velvet:
+    enabled: true
+    name: "绯绒鎏金"
+    desc: "暖白 · 黑 · 金"
+    swatches: ["#FDF9F3", "#1A1919", "#C9A227", "#EF3340"]
+    navBg: "#FDF9F3"
+    navFg: black
+    tabActive: "#1A1919"
+    tabInactive: "#595A5C"
+    chart: ["#EF3340", "#C9A227", "#1A1919", "#FDF1F2", "#FBE7E9", "#F6E0E2", "#F0E3D8", "#3A241C"]
+  signal-glow:
+    enabled: true
+    name: "霞光"
+    desc: ""
+    swatches: ["#F2ECE7", "#EF3340", "#1A1919", "#C92B36"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#1A1919"
+    tabInactive: "#595A5C"
+    chart: ["#EF3340", "#C92B36", "#8E1225", "#E8EAEB", "#EDE9EC", "#E7ECE7", "#F1E1E0", "#595A5C"]
+  warm-seal:
+    enabled: true
+    name: "暖雾"
+    desc: ""
+    swatches: ["#FDF9F3", "#A7242D", "#1A1919", "#F0E3D8"]
+    navBg: "#FFFFFF"
+    navFg: black
+    tabActive: "#1A1919"
+    tabInactive: "#595A5C"
+    chart: ["#C92B36", "#A7242D", "#8E1225", "#FDF1F2", "#FBE7E9", "#F6E0E2", "#F0E3D8", "#3A241C"]
+  hello-kitty:
+    enabled: true
+    recommended: true
+    name: "凯蒂猫 · 甜心粉"
+    desc: "粉白蝴蝶结 · 三丽鸥"
+    swatches: ["#FFF0F5", "#FF6BAE", "#E4002B", "#FFFFFF"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#FF6BAE", "#C0296B", "#E4002B", "#A01E56", "#FFD3E0", "#F6E6F2", "#FFF3DD", "#7A5A68"]
+    img: "/mp/themes/hello-kitty.png"
+    tabIcons: ["/mp/themes/tab/hello-kitty/1.png", "/mp/themes/tab/hello-kitty/2.png", "/mp/themes/tab/hello-kitty/3.png", "/mp/themes/tab/hello-kitty/4.png", "/mp/themes/tab/hello-kitty/5.png"]
+  my-melody:
+    enabled: true
+    name: "美乐蒂 · 蜜桃粉"
+    desc: "柔雾蜜桃 · 甜而不腻"
+    swatches: ["#FFF2F6", "#F4A6C0", "#E87FA0", "#FFFFFF"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#F4A6C0", "#B63A66", "#E87FA0", "#E60012", "#FFD6E4", "#F5E5F2", "#FFF3DC", "#7A5466"]
+    img: "/mp/themes/my-melody.png"
+    tabIcons: ["/mp/themes/tab/my-melody/1.png", "/mp/themes/tab/my-melody/2.png", "/mp/themes/tab/my-melody/3.png", "/mp/themes/tab/my-melody/4.png", "/mp/themes/tab/my-melody/5.png"]
+  kuromi:
+    enabled: true
+    name: "库洛米 · 暗黑甜心"
+    desc: "黑粉暗黑 · 古灵精怪"
+    swatches: ["#F5EDF2", "#2A2230", "#E84A8A", "#7A4FA8"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#E84A8A", "#9A1E56", "#7A4FA8", "#2A2230", "#E6D3E0", "#EAE0F0", "#F6D6E6", "#635467"]
+    img: "/mp/themes/kuromi.png"
+    tabIcons: ["/mp/themes/tab/kuromi/1.png", "/mp/themes/tab/kuromi/2.png", "/mp/themes/tab/kuromi/3.png", "/mp/themes/tab/kuromi/4.png", "/mp/themes/tab/kuromi/5.png"]
+  linabell:
+    enabled: true
+    name: "玲娜贝儿 · 紫罗兰"
+    desc: "薰衣草紫 · 迪士尼顶流"
+    swatches: ["#F6F0FA", "#B57EDC", "#6C3E96", "#F0C9E0"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#B57EDC", "#6C3E96", "#F0C9E0", "#8E5BB8", "#E6D4F2", "#F0E4F7", "#F6EBD8", "#635A78"]
+    img: "/mp/themes/linabell.png"
+    tabIcons: ["/mp/themes/tab/linabell/1.png", "/mp/themes/tab/linabell/2.png", "/mp/themes/tab/linabell/3.png", "/mp/themes/tab/linabell/4.png", "/mp/themes/tab/linabell/5.png"]
+  little-prince:
+    enabled: true
+    name: "小王子 · 星夜蓝"
+    desc: "星夜蓝金 · 沙漠玫瑰"
+    swatches: ["#EDF1FA", "#34518C", "#E0A93B", "#E8A0BF"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#34518C", "#1C2C54", "#E0A93B", "#E8A0BF", "#D8E0F0", "#EAE6F5", "#FAF0D8", "#5A6072"]
+    img: "/mp/themes/little-prince.png"
+    tabIcons: ["/mp/themes/tab/little-prince/1.png", "/mp/themes/tab/little-prince/2.png", "/mp/themes/tab/little-prince/3.png", "/mp/themes/tab/little-prince/4.png", "/mp/themes/tab/little-prince/5.png"]
+  doraemon:
+    enabled: true
+    name: "哆啦A梦 · 天空蓝"
+    desc: "哆啦蓝 · 铃铛黄"
+    swatches: ["#EAF6FD", "#179FE6", "#E60012", "#FFD400"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#179FE6", "#0B5E8A", "#E60012", "#FFD400", "#C7E6F7", "#D6EEFA", "#E8E8F7", "#4F6570"]
+    img: "/mp/themes/doraemon.png"
+    tabIcons: ["/mp/themes/tab/doraemon/1.png", "/mp/themes/tab/doraemon/2.png", "/mp/themes/tab/doraemon/3.png", "/mp/themes/tab/doraemon/4.png", "/mp/themes/tab/doraemon/5.png"]
+  labubu:
+    enabled: true
+    name: "拉布布 · 薄荷绿"
+    desc: "抹茶薄荷 · 泡泡玛特顶流"
+    swatches: ["#EFF7F1", "#6FB89A", "#8FBF6B", "#F2E8DC"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#6FB89A", "#35704F", "#8FBF6B", "#3A7559", "#CFE8DC", "#DDEEE5", "#F5EDD8", "#5A6A60"]
+    img: "/mp/themes/labubu.png"
+    tabIcons: ["/mp/themes/tab/labubu/1.png", "/mp/themes/tab/labubu/2.png", "/mp/themes/tab/labubu/3.png", "/mp/themes/tab/labubu/4.png", "/mp/themes/tab/labubu/5.png"]
+  snoopy:
+    enabled: true
+    name: "史努比 · 红屋顶"
+    desc: "红屋顶 · 黑白经典"
+    swatches: ["#F5F5F2", "#1A1A1A", "#E60012", "#FFFFFF"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#1A1A1A", "#E60012", "#5C5A56", "#8E8A83", "#E3E2DE", "#F3EDDA", "#F6E0E0", "#5C5A56"]
+    img: "/mp/themes/snoopy.png"
+    tabIcons: ["/mp/themes/tab/snoopy/1.png", "/mp/themes/tab/snoopy/2.png", "/mp/themes/tab/snoopy/3.png", "/mp/themes/tab/snoopy/4.png", "/mp/themes/tab/snoopy/5.png"]
+  zhang-linghe:
+    enabled: true
+    name: "张凌赫"
+    desc: "演员 IP"
+    swatches: ["#F3F4F6", "#1F2937", "#4B5563", "#B91C1C"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#1F2937", "#4B5563", "#9CA3AF", "#111827", "#E1E5E9", "#D1D5DB", "#F3F4F6", "#374151"]
+    img: "/mp/themes/zhang-linghe.png"
+    tabIcons: ["/mp/themes/tab/zhang-linghe/1.png", "/mp/themes/tab/zhang-linghe/2.png", "/mp/themes/tab/zhang-linghe/3.png", "/mp/themes/tab/zhang-linghe/4.png", "/mp/themes/tab/zhang-linghe/5.png"]
+  liu-yuning:
+    enabled: true
+    name: "刘宇宁 · 鎏光夜歌"
+    desc: "歌手 IP"
+    swatches: ["#F5EFE2", "#1A1A22", "#D4A24A", "#C8313F"]
+    navBg: "#FFFFFF"
+    navFg: black
+    chart: ["#1A1A22", "#D4A24A", "#C8313F", "#3A241C", "#E8D9B4", "#C9B584", "#F5EFE2", "#6E4E18"]
+    img: "/mp/themes/liu-yuning.png"
+    tabIcons: ["/mp/themes/liu-yuning.png", "/mp/themes/tab/liu-yuning/2.png", "/mp/themes/tab/liu-yuning/3.png", "/mp/themes/tab/liu-yuning/4.png", "/mp/themes/tab/liu-yuning/5.png"]
+
+# 主题分组展示名（SSOT）= 主题系统分组唯一事实源（唯一分组轴，themeRegistry 不含 group 字段）。
+# key = 分组标识（mist/v2/v3/v4/ip）；value = 前端展示名（THEME_GROUPS.title）。
+# 禁止在 tools/gen_theme_code.py 手写好名映射；改分组名只改此段 → 跑 python tools/gen_theme_code.py。
+# 顺序 = 前端分组展示顺序。list = 组内有序主题 ID（唯一分组归属/顺序来源）。
+themeGroups:
+  v4:
+    name: "默认"
+    list: [signal-ink, red-obsidian, olive, black-red, red-maple, neutral]
+  ip:
+    name: "联名主题 · IP 皮肤"
+    list: [hello-kitty, my-melody, kuromi, linabell, little-prince, doraemon, labubu, snoopy, zhang-linghe, liu-yuning]
+  mist:
+    name: "雾感"
+    list: [red-reef, gold-velvet, signal-glow, warm-seal, warm-aurora, aurora, seal-red, rose-mist, duotone]
+  v2:
+    name: "就是红"
+    list: [warm-white]
+
+# 跟随系统深浅映射：系统切深色时，手选主题命中下方映射则自动切到目标主题；
+# 系统回浅色自动切回手选主题（手选偏好恒存 STORAGE_KEY，跟随是生效层覆盖）。规则全量生效、无开关。
+# 生成器豁免（不出现在 DARK_FOLLOW_MAP）：① themeGroups ip 组（联名主题不切）；
+# ② 深色主题（swatches[0] sRGB 线性亮度 < 0.5，与 tests/test_theme_contrast.py 深色档判定同口径）——手选已是深色无需切。
+themeSystemFollow:
+  defaultTarget: red-obsidian      # 其余非联名浅色主题的跟随目标（默认 Dark）
+  overrides:                       # 指定主题的跟随目标（橄榄/丹枫/墨玉 → 墨夜）
+    olive: black-red
+    red-maple: black-red
+    neutral: black-red
+
+coreTokens:                       # 决策级 token 契约值（值 = _base.wxss 实测，signal-ink 基准）
+  brand:                           # 品牌红三级（V4 信号红体系）
+    brand: "#EF3340"               # --brand 主品牌红（信息强调，禁用装饰）    brand-strong: "#C92B36"        # --brand-strong 深红（按压/审批主色）
+    brand-ink: "#A7242D"           # --brand-ink 墨红（文字级品牌色）
+    brand-light: "#FDF1F2"         # --brand-light 浅底（标签/状态底）
+    brand-night: "#8E1225"         # --brand-night 夜红（深底强调）
+    brand-on-dark: "#FFC2C6"       # --brand-on-dark 深底上的品牌红（浅红，对比达标）
+  signal:                          # 信号红（信息强调，= 品牌红同值族）
+    signal: "#EF3340"
+    signal-strong: "#C92B36"
+    signal-ink: "#A7242D"
+  semantic:                        # 语义色（功能四态基色）
+    warn: "#F0C05A"
+    success: "#22c55e"
+    warn-ink: "#854D0E" # 文字档（「加深文字档」）：小字正文用，≥4.5:1；实心底仍用基色
+    success-ink: "#166534"         # 同上；深色主题差异块覆盖为亮档
+    danger: "#e34d59"
+  amount: # 金额族（s-amount 批；值 = _base.wxss 实测，深色两主题差异块覆 gold）
+    amount-gold: "#8A5A00"         # --amount-gold 金额金（全仓金额位唯一主色；白卡 5.93 / 画布 5.16 PASS；
+                                   #   black-red/red-obsidian 覆写 #E8C56A，守卫 test_theme_contrast 双底硬断）
+    amount-gain: "#C84B45"         # --amount-gain 涨/收入红（本域 gain=进账语义与股市红涨同族）
+    amount-loss: "#4F8065"         # --amount-loss 跌/支出绿
+  danger_tiers: # --danger 族用途取色位（错误遮罩/光晕/底色各一档，
+                                  # 替 s-upload 遮罩 / workbench 光晕与错误底三处裸 rgba；值 = _base.wxss 基档实测。
+                                  # 逐主题档=深色主题按自身 danger-red 换三通道并提浓底色档，覆盖在
+                                  # themes/black-red.wxss 与 themes/red-obsidian.wxss，其余主题继承本基档）
+    danger-mask: "rgba(227, 77, 89, 0.75)"   # 错误遮罩：压图片的实底错误层，0.75 抢眼度定档
+    danger-glow: "rgba(227, 77, 89, 0.22)"   # 错误光晕：实心危险底上的 radial-gradient 高光
+    danger-tint: "rgba(227, 77, 89, 0.12)"   # 错误底色：浅底错误提示条背景，比 --danger-weak 8% 重一档
+  state:                           # 审批四态（V4 语义重排；line 为派生不入 canon）
+    review-fg: "#FFFFFF"           # 待审批=实心红最强信号
+    review-bg: "#C92B36"
+    pending-fg: "#A7242D"          # 处理中=品牌红字
+    pending-bg: "#FDF1F2"
+    done-fg: "#116B32" # 已通过=绿（修复：原 #15803D on done-bg 4.4 WARN → 5.81 PASS）
+    done-bg: "#DEF6E7"
+    rejected-fg: "#C62828" # 已驳回=danger 结果（修复：原 #E53935 on rejected-bg 3.72 WARN → 4.95 PASS）
+    rejected-bg: "#FCEDEE"
+  chrome:                          # chrome 平台色（导航/选中/操作）
+    chrome: "#1A1919"
+    chrome-weak: "rgba(26, 25, 25, 0.06)"
+    nav-bg: "#FFFFFF"              # 导航栏底（chrome 去红）
+    nav-fg: "#191819"              # 导航栏文字
+  environment:                     # 环境底色/文字（signal-ink 基准）
+    ink: "#191819"
+    text-secondary: "#595A5C"
+    text-muted: "#646B78"
+    bg-canvas: "#F0EFED"
+    bg-surface: "#FFFFFF"
+    bg-control: "#FFFFFF"
+    soft: "#F5F4F2"
+  glass: # 液态玻璃材质（立；值 = _base.wxss 实测，signal-ink 浅色基准）
+    # 契约：深色/彩底主题必须各自覆盖本组（否则落回浅色白玻璃 → 白字压白字不可读）。
+    # 值对账由 validate_design ① 强校验；可读性由 tests/test_theme_contrast.py G-C2 硬断
+    # （玻璃色合成到 --bg-canvas 后判文字对比度 ≥ 4.5:1）。
+    glass-blur: "12px"             # 弹层面板模糊半径（s-sheet / s-dialog / 页面自造弹层）
+    glass-nav-blur: "5px"          # 导航区模糊半径（navbar / 返回钮 / 店铺胶囊 / fab / tabBar）
+    glass-saturate: "180%"
+    glass-panel: "linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.40) 46%, rgba(255, 255, 255, 0.52) 100%)"
+    glass-inner: "rgba(255, 255, 255, 0.32)"        # 玻璃面板内次级表面（选项组/取消块）
+    glass-control: "rgba(255, 255, 255, 0.55)"      # 玻璃面板内输入控件底（覆盖 --bg-control）
+    glass-nav: "rgba(255, 255, 255, 0.82)"          # 导航条 / TabBar 玻璃底（高出面板一档）
+    glass-nav-line: "rgba(0, 0, 0, 0.08)"           # 导航条底缘发丝线
+    glass-mask: "rgba(0, 0, 0, 0.24)"               # 玻璃态遮罩（比 --mask 淡，面板自身模糊）
+    glass-shadow: "0 20rpx 60rpx rgba(26, 41, 52, 0.22), inset 0 0.5px 0 rgba(255, 255, 255, 0.90), inset 0 -0.5px 0 rgba(255, 255, 255, 0.42)"
+    glass-shadow-up: "0 -18rpx 60rpx rgba(26, 41, 52, 0.18), inset 0 0.5px 0 rgba(255, 255, 255, 0.90), inset 0 -0.5px 0 rgba(255, 255, 255, 0.42)"
+    nav-cap-bg: "rgba(255, 255, 255, 0.85)"         # 导航胶囊底（返回钮 / 店铺选择器 / 悬浮按钮）
+    nav-cap-border: "rgba(0, 0, 0, 0.12)"           # 胶囊描边（浅色主题取暗色，深色主题反相取高光）
+    nav-cap-fg: "#191819"
+  typography:                      # 字号阶梯基值（语义命名层）
+    font-lg: "40rpx"
+    font-md: "32rpx"               # 正文基准
+    font-sm: "28rpx"
+    font-xs2: "26rpx" # 13px 档：页面层 9 处直写 26rpx 的事实档位（标尺 24↔28 之间原无此档）
+  spacing:                         # 间距阶梯（8pt 制；角色语义命名，无数字 magic-number 别名）
+    sp-xs: "8rpx"
+    sp-sm: "16rpx"
+    sp-md: "24rpx"
+    sp-lg: "32rpx"
+    sp-xl: "48rpx"
+  radius:                          # 圆角基值（语义命名层）
+    radius: "32rpx"                # 卡片默认
+    radius-sm: "24rpx"
+    radius-pill: "999rpx"
+  shadow:                          # 阴影层级制（7 token：强度骨架 + 方向/类型/颜色变体）
+    # 强度骨架（全局档位，组件统一取用，禁止组件内联自定义阴影）
+    shadow-1: "0 4rpx 10rpx rgba(20, 28, 34, 0.10)"                  # L1 细微：按压/导航浅影
+    shadow-2: "0 16rpx 48rpx rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(231, 229, 227, 0.60)"  # L2 卡片：常态浮起
+    shadow-3: "0 8rpx 30rpx rgba(104, 94, 88, 0.12)"                 # L3 交互：按钮/悬浮/hover
+    shadow-4: "0 28rpx 90rpx rgba(72, 88, 99, 0.12), 0 0 0 0.5px rgba(231, 229, 227, 0.60)"  # L4 浮层：弹窗/页面
+    # 变体（全局 token 化；颜色变体 --shadow-badge 为主题差异项，各主题自定值）
+    shadow-up: "0 -18rpx 50rpx rgba(26, 41, 52, 0.16)"               # 上投：tabbar/sheet 底部浮层
+    shadow-inset: "inset 0 0 0 0.5px rgba(44, 55, 62, 0.10)"          # 内凹：分隔/凹槽
+    shadow-badge: "0 2rpx 5rpx rgba(180, 28, 28, 0.24)"              # 红影（主题差异项·默认值；深色主题覆盖提亮）
+    # 旧名映射（12 → 7）：press/topbar→shadow-1 · card→shadow-2 · btn/float/btn-hover→shadow-3 · page/dark→shadow-4 · sheet/tabbar→shadow-up · inset→shadow-inset · badge→shadow-badge
+    # 组件映射：s-card/s-cell-group/s-progress→shadow-2 · s-button/s-fab→shadow-3 · s-sheet→shadow-up · s-badge→shadow-badge
+  motion:                          # 动效时长
+    dur-fast: "0.16s ease"
+    dur-mid: "0.18s ease"
+
+
+
+
+# statusColor —— 业务 status 枚举 → s-tag 语义档 单源表（R-UI-1）
+# 四档语义判据（同值同档）：
+#   review 实心红＝审批流待审                pending 浅红＝进行中／未到终态
+#   approved 绿＝正常／完成／生效              rejected 红＝异常／驳回／失败
+#   overdue 红族＝逾期                        warn 黄＝提醒／待办（非审批；临期按红档，判据＝utils/format.ts expireInfo）
+#   muted 灰＝终态归档／停用／取消／作废        default 无档＝身份信息（不进表）
+# 消费链：canon → tools/gen_status_color_js.py → miniprogram/utils/canon-status-color.generated.ts
+#         → 端上取色点 require STATUS_COLOR（禁再手写 status→档 字典，守卫 G-USC-4）
+# 执法：tests/test_ui_status_color_single_source.py（G-USC-1..7）
+statusColor:
+  slots: [review, pending, approved, rejected, overdue, warn, muted, default]   # 值域＝s-tag properties.status（守卫 G-USC-2 双向对账）
+  slotTokens:                          # 档 → token 名（守卫 G-USC-3 逐个核 _base.wxss 已定义；default 无档不配 token）
+    review:   { fg: review-fg,   bg: review-bg }
+    pending:  { fg: pending-fg,  bg: pending-bg }
+    approved: { fg: done-fg,     bg: done-bg }
+    rejected: { fg: rejected-fg, bg: rejected-bg }
+    overdue:  { fg: rejected-fg, bg: rejected-bg }   # 逾期与驳会同 danger 语义族
+    warn:     { fg: signal-ink,  bg: signal-weak }
+    muted:    { fg: text-secondary, bg: brand-weak }
+    default:  { }
+  map:
+    admin_login_qr_status:  { pending: review, confirmed: approved, rejected: rejected, expired: muted }
+    backup_status:          { success: approved, failed: rejected, missing: rejected, expected_missing: muted, memory: warn }
+    dispatch_status:        { pending: pending, sending: pending, sent: approved, failed: rejected, skipped: muted }
+    form_ai_status:         { pending: pending, passed: approved, rejected: rejected, skipped: muted }
+    form_schema_status:     { draft: warn, published: approved, disabled: muted }
+    invitation_status:      { pending: pending, accepted: approved, expired: muted, revoked: muted }
+    member_status:          { active: approved, pending: pending, left: muted, removed: muted }
+    notify_channel_status:  { active: approved, disabled: muted }
+    team_status:           { active: approved, inactive: muted, deleted: rejected }
+    task_instance_status:   { pending: warn, submitted: review, verified: approved, rejected: rejected, escalated: overdue, closed: muted }
+    user_status:            { active: approved, disabled: muted }
+
+
+platformChrome:                   # 平台级 chrome（app.json 实测，非 wxss 变量；validate_design 与 app.json 比对）
+  navigationBar:
+    backgroundColor: "#FFFFFF"
+    textStyle: "black"
+  tabBar:
+    color: "#8A959D"
+    selectedColor: "#1A1919"
+    backgroundColor: "#FFFFFF"
+
+contrastBaseline:                 # WCAG 2.1 对比度基线（决策；check_contrast.py 实测依据）
+  normalText: 4.5                 # 正文字 ≥4.5:1
+  largeText: 3.0                  # 大字/图标 ≥3.0:1
+
+components:                       # 组件清单对账 SSOT（list ↔ miniprogram/components/s-* 目录双向一致，
+                                  #   枚数不在此手写——以 validate_design 规则④ 的现查对账为准）。
+                                  #   分类轴唯一 = categories（通用件／业务件／调试件），不设 demo 分区：
+                                  #   组件自带脱离业务、脱离 demo 的分类，业务组件单独成类。
+  count: 61
+  list:                           # 67 个 s-* 组件（custom-tab-bar 单独登记，不在此列）；增删以本 list 为准，沿革见 git log。
+    - s-action-group
+    - s-action-sheet
+    - s-ai-fab
+    - s-amount
+    - s-assignee-line
+    - s-avatar
+    - s-banner
+    - s-badge
+    - s-box-tag
+    - s-button
+    - s-card
+    - s-cell
+    - s-cell-group
+    - s-check-mark
+    - s-chip
+    - s-collapse
+    - s-comment-list
+    - s-detail-row
+    - s-debug-badge
+    - s-dialog
+    - s-divider
+    - s-empty
+    - s-fab
+    - s-filter
+    - s-form-item
+    - s-icon
+    - s-info-list
+    - s-input
+    - s-item-card
+    - s-loading
+    - s-member-picker
+    - s-metric-card
+    - s-md-view
+    - s-modal
+    - s-navbar
+    - s-photo-grid
+    - s-page-intro
+    - s-picker
+    - s-progress
+    - s-qr-box
+    - s-quick-grid
+    - s-rule-note
+    - s-search
+    - s-select
+    - s-sheet
+    - s-skeleton
+    - s-steps
+    - s-team-picker
+    - s-swiper
+    - s-tabs
+    - s-tag
+    - s-tag-picker
+    - s-timeline-item
+    - s-approval-card
+    - s-time
+    - s-toast
+    - s-upload
+    - s-user
+    - s-watermark
+    - s-close
+    - s-activity-feed
+  categories:                     # 组件原生分类（与业务/demo 无关；业务组件单独成类）
+                                  # 三类：通用件（基础/布局/交互，非业务）/ 业务件（业务专用）/ 调试件（调试红标）。
+                                  # 《组件库设计-V3.1.md》§二 分类汇总 + §6.3 组件分类口径唯一事实源；
+                                  # 展平必须 == list（validate_design 规则④ + tests/test_components.py 守卫，集合+数量一致，不锁顺序）。
+                                  # component-demo 页分区同样读此生成，无「demo 分区」独立概念。
+    通用件:
+      - s-button
+      - s-tag
+      - s-badge
+      - s-progress
+      - s-avatar
+      - s-banner
+      - s-user
+      - s-check-mark
+      - s-chip
+      - s-icon
+      - s-qr-box
+      - s-page-intro
+      - s-cell
+      - s-cell-group
+      - s-form-item
+      - s-card
+      - s-input
+      - s-select
+      - s-detail-row
+      - s-rule-note
+      - s-divider
+      - s-empty
+      - s-skeleton
+      - s-modal
+      - s-sheet
+      - s-toast
+      - s-dialog
+      - s-action-sheet
+      - s-swiper
+      - s-picker
+      - s-upload
+      - s-tabs
+      - s-filter
+      - s-search
+      - s-time
+      - s-fab
+      - s-ai-fab
+      - s-action-group
+      - s-steps
+      - s-team-picker
+      - s-member-picker
+      - s-loading
+      - s-navbar
+      - s-photo-grid
+      - s-tag-picker
+      - s-timeline-item
+      - s-assignee-line
+      - s-watermark
+      - s-close
+      - s-amount
+      - s-info-list
+    业务件:
+      - s-metric-card
+      - s-approval-card
+      - s-collapse
+      - s-comment-list
+      # - s-follow-bar 〔 平台化删 follow 域〕同上，移入 `removed`
+      - s-activity-feed
+      - s-quick-grid
+      - s-md-view
+      - s-box-tag
+      - s-item-card
+    调试件:
+      - s-debug-badge
+  docGaps: [] # 代码已实现但《组件库设计-V3.1.md》缺规格（已为 s-steps/s-time/s-card/s-debug-badge 补写规格，清空）
+  removed:                        # 移除清单（文档勿再收录）
+    - s-list-row
+    - s-section
+    # `s-follow-bar`（关注订阅条）与 `utils/follow-behavior.ts` 均不在本仓库；列表卡混合时间线由
+    #   `s-activity-feed` 承担（事件源 `entity:progress`＋`comment:added`，与关注订阅无关）。
+    - s-follow-bar
+    - s-box-card
+    - s-master-picker
+    # 业务形态件六枚（预约卡／计算器／客户行／商品卡／模块卡／记录行）：全仓零注册、零页面使用，
+    # 唯一引用面是 pages/demo 演示页与 component-demo 生成器——整目录随 demo 落点一并摘除。
+    # 判据＝miniprogram 内除自身目录与 pages/demo 外无任何 usingComponents／<s-*> 命中；
+    # 恢复前提是先有真实业务页注册，禁只回灌 demo 展示件。
+    - s-booking-card
+    - s-calculator
+    - s-customer-row
+    - s-goods-card
+    - s-module-card
+    - s-record-row
+  specs:                          # 组件规格明细（《组件库设计-V3.1.md》§二 明细表唯一事实源）
+                                  # 键集必须 == list（validate_design 规则④ + tests/test_components.py 守卫）。
+                                  # desc = 功能说明（设计决策散文）。
+    s-button: "主/次/幽灵/危险/成功 5 态 + mini/mini-s 尺寸 + disabled/loading"
+    s-tag: "状态五态 review/pending/approved/rejected/overdue + warn/muted 通用语义"
+    s-badge: "未读红点 + 数字圆点（>99 显示 99+）"
+    s-progress: "进度条（渐变填充；支持 thin 细条档（8rpx track）与 chrome 中性填充（var(--chrome)）两变体，收口 task-detail 协作区手写 .tk-progress-bar）"
+    s-avatar: "头像（四色轮转 + 图片变体）"
+    s-banner: "整行提示条（tone 语义色，现落 danger=--danger-weak 底 + --danger 字、去描边；宿主 display:block，外部 margin 由页面宿主类承担；文案走 text prop 或默认 slot，前缀符号由消费方写入不自带图标；catch:tap + triggerEvent('tap') 可点关闭/清除筛选，替代 pages/lending 手写 .filter-bar 逾期提示条）"
+    s-qr-box: "二维码容器（伪码点 + 生产态替换）"
+    s-icon: "图标容器（内置 SVG 编译为 base64 data URI 由 <image> 渲染——微信 WXML 内联 <svg> 非标准标签真机不显示/模拟器编译报错；零第三方依赖，锁 name/size/color 契约；语义色名 resolve：color=success 在组件内解析为 --success 实值《#22c55e》（data URI 独立文档不解析 var()），见 _base.wxss --success，守卫 tests/test_s_icon_colors.py 锚定防漂移）"
+    s-check-mark: "勾选标记（22px 圆黑底白字）"
+    s-chip: "可点快捷标签（胶囊：--bg-control 底 + --brand-ink 字 + --shadow-inset 描边——描边是必需载体，纯白主题（neutral）三档底色同为 #FFFFFF，无描边即白压白不可辨）；宿主 inline-flex、由父容器 flex-wrap 折行；props text（无 text 时用默认 slot 承载组合内容，如「店名（数量·单位）+ 借入店」后缀）+ active（选中态：--chrome-weak 底 + --chrome 字，同 s-filter-pill 选中口径）+ disabled（禁用态：--disabled-opacity 降透明，onTap 短路不抛 tap）+ bind:tap 透传，消费方用宿主节点 data-* 取业务数据；收口 qa「试试问」全宽白卡与工作台浮窗左内边距归零两处不一致；支持 active/disabled + slot，承接 pages/lending 源店分布胶囊手写 .team-option；尺度两档 props size（'md' 缺省＝min-height 72rpx + padding 0 28rpx + --font-sm，既有消费方不传即逐像素不变；'sm' 紧凑档＝--font-tiny 字 + --sp-xs/--sp-sm 内衬 + min-height 0 + --text-secondary 字色（元信息档，同 s-tag 口径），供对话气泡内的来源/引用类小胶囊；sm 档长文案经 .s-chip-label 走 nowrap+ellipsis 截断，生效前提＝消费方在宿主排布盒写 max-width+min-width（pages/qa、pages/workbench 的 .kb-src-chip））；支持 size 档，收编 qa 与 workbench 两处手写 .kb-src-chip（待办「两处手写胶囊」实为三处，workbench 一处系漏记）；s-member-picker 的 .smp-chip 判为不同族不入胶囊单源（整块不可点 + 内嵌 × 移除钮 + --bg-canvas 凹陷底），判据落 components/s-member-picker/index.wxss 注释；守卫 tests/test_components.py ⑰）"
+    s-page-intro: "页面头部（标题+描述，black/compact 变体）"
+    s-cell: "单元格行（无底无圆角 + 发丝分隔线，与 s-cell-group 组合）"
+    s-cell-group: "单元格组容器（圆角卡片 + 行全出血 + relations 末行无线）"
+    s-form-item: "表单项容器（label+input+help+error + inlineError 行内 error）"
+    s-card: "通用卡片容器（标题/副标题/右链接/内容区四要素，titleLevel lg/md，hoverable 整卡按压反馈=内层挂全局 .hover-scale；合并 s-section 并承接其 dark 红卡变体，为卡片容器的唯一组件，页面一律使用本组件（页面禁再定义全局 .card 类，硬零守卫）；loading 属性为真时内容区自动渲染 s-skeleton 骨架（skeleton 透传形状，缺省默认 3 行），落实「卡片内 loading 用骨架」；副标题扩**结构化档**（subtitleUserId／subtitleUserName／subtitleTail，三 prop 任一非空即启用、与纯文本 subtitle 互斥）：人名走 s-user（user-id 取头像、name 免查兜底）、subtitleTail 承载人名之后的尾随文案（桥接词／已人性化的时刻等，页面侧 ts 预格式化）——String prop 装不下组件节点（E9 属性位内嵌人名），故拆独立 props 由组件内渲染；**档内不挂 s-time**（两处消费方的时刻都是复合串内时间、按 §3.3 C6 归 ts 侧 humanizeTime；且 s-time 自带 catchtap，在「整卡即入口」的宿主里会吞掉本该冒泡到卡片的点击）；结构化档行内走 flex 居中排（非行内流基线：s-user 宿主 vertical-align:middle 与相邻文本基线不同基准会上下不齐），深色／品牌卡经 --s-user-name-color 桥下发白字）"
+    s-input: "输入框（含 textarea 变体；maxlength/confirmType/confirm 事件透传；focus 受控自动聚焦，外部 false→true 翻转触发）"
+    s-select: "选择框触发器（点按唤出 s-picker 底部弹层；显示当前值/占位 + chevron ▾，只读态灰化。全量收口 33 处手写控件壳——8 个类名族 .input / .picker-val / .schema-single / .schema-date-pill / .line-date / .rep-date-pill / .f-input / .item-pick，横跨 13 个页面/组件；含原生 picker 内壳（date/time/multiSelector 的滚轮由原生 picker 承载，触发器视觉统一走本组件）。与 s-input 共用同一控件高度口径（--ctl-h，见 styles/themes/_base.wxss 控件几何段与视觉规范 §3.13），是「触发器组件 + s-picker 弹层」配对中的触发器一侧；守卫 ⑫-e design.wxml_control_shell_exempt 禁页面手写控件壳回潮，自证 G-D11f）"
+    s-member-picker: "成员多选底部弹层（s-sheet 底座 + checkbox 列表 + 顶部已选 chips；不发起网络请求，options 由页面注入 member.list 过滤 active 后候选；新建任务重建落地）"
+    s-detail-row: "详情行（grid 82px 1fr）"
+    s-amount: "金额唯一件（金黄 #8A5A00）：props value（NumLike，内部走 utils/format money 格式化，null/undefined 落「—」不显示 0）+ text（成品串直通档：调用方契约给含符号/币符文本时原样排印，色/字重/字号仍归本件，s-record-row 消费）+ tone（gold 缺省 / gain / loss / plain 中性文本色，映射 --amount-gold / --amount-gain / --amount-loss / --text）+ size（sm 28rpx / md 32rpx 缺省 / lg 40rpx，单据详情主金额位用 lg）；字重 650、tabular-nums 等宽数字；宿主 inline-flex（与文本行内混排不断行）。全仓所有金额位统一消费本组件，禁页面手写金额色值；深色主题 gold 由 black-red/red-obsidian 差异块覆 #E8C56A，对比守卫 tests/test_theme_contrast.py"
+    s-info-list: "详情信息表（详情页统一信息表，替多页 s-detail-row 堆叠）：props rows（数组，项 {k, label, value, kind: text|link|amount|user, tone?, size?, url?, userId?, userName?, fallback?, suffix?, suffixTone?}）+ labelWidth（缺省 128rpx，列名宽的可按页传更宽档）；grid 两列 labelWidth/minmax(0,1fr)、column-gap 16rpx、行内衬 12rpx 0；label --font-sm --text-secondary 右对齐，value 左对齐；行间发丝线 0.5px var(--border) 非末行（::after 绝对定位，禁 border-bottom 撑高）；kind=link 值位 --brand-ink + › 后缀，catch:tap 抛 rowtap {k,url}，页面据此 this.navTo；kind=amount 内嵌 s-amount；kind=user 内嵌 s-user（name 直传，禁把外部侧员工 id 当 userId，userId 位供头像取号）；kind=text 可带 suffix/suffixTone（值尾随后缀枚，如详情页「生效日期（生效 N 天后补录）」；suffixTone=brand 转主题色）；空 value 落「—」；宿主 display:block"
+    s-rule-note: "提示条（数据口径说明）"
+    s-divider: "分割线（V3.1 无独立定义，从 border 样式提取）"
+    s-empty: "空态（默认中性图标 🗂️ + 标题 + 说明；icon 可覆盖，title/desc 文案语境化，默认 slot 承载操作按钮；全系统空态唯一收口）"
+    s-skeleton: "骨架屏（脉动动画；workbench 首页三数据区块 loading 态）"
+    s-modal: "遮罩层（rgba(0,0,0,.38)）"
+    s-sheet: "底部弹层（radius 28px top）"
+    s-close: "关闭按钮（弹层内唯一关闭单元）：36rpx 正圆玻璃壳——与弹层标题（34rpx 裸文本）视觉等重，禁 64rpx 大盒；64rpx 热区不占布局，透明 ::after 四周外扩 14rpx（守卫 ⑫ hit-slop 口径）；底取 --nav-cap-bg 半透明 + 0.5px --nav-cap-border 描边 + blur(var(--glass-nav-blur)) 轻磨砂，与 s-navbar-back 返回钮同族（祖先已是玻璃面板时 iOS 退化半透明白底，同 s-team-picker 情况）；✕ 为组件内自绘两条斜杆：外接 14rpx、杆长按「外接边长 × √2」推 ≈20rpx（杆端距圆心 10rpx，对壳半径 18rpx 留 8rpx 呼吸）、笔画 2.5rpx，currentColor 随 --nav-cap-fg 全主题自适应（不用字体字形）；v4 起无旋转动画（关闭即退场）；bind:close 出参、不持有弹层状态。弹层关闭只用本组件（本组件是弹层关闭按钮的唯一实现，无第二套类名），守卫 ⑯＝唯一化硬零"
+    s-toast: "轻提示（z-index 90, 1800ms；唯一入口 utils/toast.showToast，页面挂 <s-toast id=\"s-toast\">，icon ✅/❌/emoji；取不到实例回退原生）"
+    s-dialog: "对话框（基于 s-modal，含 textarea 输入变体）"
+    s-action-sheet: "底部操作面板（复用 s-sheet）"
+    s-picker: "底部弹层选择器（自研，零依赖；单列 selector 唯一口径：页面一律用本组件（⑫ 硬零不可豁免），date/time/multiSelector 滚轮维持原生并明文登记 guards design.wxml_allowed_raw；options 支持 {label,value} 对象（keys 可改名）或纯字符串项；change 回传 [idx]）"
+    s-upload: "上传组件（自研，零依赖）"
+    s-user: "小头像+姓名（s-avatar 四色轮转 + 图片变体；全局用户缓存 app.globalData.userMap 按 user_id 取值，缓存未命中按首字符生成占位头像不阻塞渲染；所有显示姓名处统一改小头像+姓名；头像直径=字号×1.4、占位字=头像×0.45，任务负责人 chips / 成员管理 / 审批详情人名行全部收口到本组件；姓名文字色桥 --s-user-name-color〔缺省 --text〕，供暗色卡片宿主下发白字（workbench 暗卡首用）；size 支持 px 档：档位名 xs/sm/md/lg（rpx）／数字直传 rpx（\"22\"）／**数字+px 后缀直传 px（\"10px\"）**——供横屏 px 例外页（pages/attendance/matrix_landscape 与 report_landscape，rpx 在横屏按屏宽换算放大约 2 倍，故该两页纪律为 px-only）使用，免该场景退化成裸文本名；px 档下头像与姓名间距、圆内占位字下限按单位折算（14rpx ↔ 7px 同档物理尺寸））"
+    s-comment-list: "标准审批流评论组件（评论展示 + 录入弹层一体，s-user 小头像 + 相对时间 + 评论图片九宫格；供任务/报销/审批等详情页统一接入；提交回调返回 {content, images}，无刷新 push；改造为「写评论」入口 + s-sheet 弹层：去发送按钮、弹层内 s-input textarea 自动聚焦 + s-upload 多图 ≤6，文字与图片至少一项）"
+    s-activity-feed: "列表卡内「最近进展 + 评论」混合时间线（列表混合时间线方案 §五）。整卡尾部一行一条，四类事件按时间**正序**（旧→新，自上而下读作时间线）混排——`followup` 跟进 / `status` 状态流转 / `verify` 任务核验 / `comment` 评论，行形如「标签 + 人名正文 + 相对时间」；「最近 N 条」的裁剪在服务端完成（取最新 N 条后翻回正序）。事件口径与关注通知完全同源（`server/start/events.ts` 的 `EntityProgressPayload.kind` + `CommentAddedPayload`），故「订阅后会收到什么」与「列表上看到什么」是同一批事实，禁自造第五类。**纯展示件，不发网络请求**（对齐 `s-follow-bar` / `s-member-picker`）：`items` 由列表接口 `activity_feed` 字段原样注入，条数上限 N 在**服务端**按 `canon.d/config.yaml → system.list_activity_count` 裁剪后下发，客户端不感知 N（否则「拿到 5 条只画 3 条」是第二份真相）。**字号是小一级而非小两级的组合口径**：正文 `--font-2xs`（卡片正文走 `--font-xs` ⇒ 即「小一级」）、标签与时间 `--font-mini`、行距 `--sp-2xs`——全落 token 档，禁逐 px 转录。**无分割线**：分割线是详情页本体尾部（`s-follow-bar divider`）的口径，列表卡信息密度低、靠间距分层即可，两处不是一套。**空数组整块不渲染**（列表卡不是空态位，不显示「暂无动静」）。抢事件防护：宿主卡片是 `bind:tap` 整卡跳详情，feed 自身**不加任何点击区**，唯一可点是内部 `s-time`（其 `catchtap` 已收敛）。只挂**列表页**（任务列表，含今日时间轴与常规列表两视图）：详情页是全量分轨（跟进流 + 处理历史 + 评论各一张卡），与本件的摘要混排是两层，不互相替代。`:host display: block` 必须显式声明（宿主默认 inline 会让页面给的 `mt*/mb*` 外部类静默失效，守卫 `tests/test_components.py`）"
+    s-swiper: "轮播（scroll-snap + dots）"
+    s-tabs: "Tab 标签页（胶囊选中态 + s-badge 徽标）"
+    s-filter: "筛选胶囊（filter-pill）"
+    s-search: "搜索栏（按钮文案/键盘确认键可配，AI 对话输入复用）"
+    s-time: "时间展示（人性化相对时间 ↔ 精确时间点击切换，catchtap 防冒泡）"
+    s-fab: "悬浮操作按钮（fixed 底部居中避让 tabBar；库存「＋」与 AI 对话入口统一基线）"
+    s-ai-fab: "液态发光球 AI 入口（Siri 质感·品牌红调，canvas 逐帧绘制液态变形球）"
+    s-action-group: "操作按钮组容器（horizontal/vertical + card 包裹 + 标题副标题；纯容器不管按钮本身）"
+    s-steps: "步骤条（vertical/horizontal，pending/done/error 三态）"
+    s-team-picker: "顶部店铺筛选条（飞书「所属团队」风：白底胶囊+店铺图标+店名+▾；点胶囊 → s-picker 底部弹层选店，弹层首行「全部可见店铺」；弹层打开时经 getTabBar().setHidden 联动隐藏底部导航（原生容器无法被 fixed/z-index 覆盖）；适配 workbench/inventory/moving/排班管理页；店铺统一建模，不再区分 shop/warehouse 可见性）"
+    s-navbar: "沉浸式导航栏（navigationStyle:custom 全屏模式的配套头部：运行时测量状态栏+胶囊按钮位置，导航条与胶囊垂直居中对齐并自动避让右上角原生胶囊；返回按钮/left/right 三区；导航区恒透明、不给整条背景——全屏沉浸口径全仓页面统一，整条色带/玻璃形态已下架；页面不渲染标题——所有页面去标题；首个接入=workbench 工作台）"
+    s-photo-grid: "只读图片缩略网格：收口 approval/task-detail/lending 三处各写各的 .imgs/.attachments-grid/.hd-imgs/.return-photos——三页参数一致（140rpx 方图 + gap --sp-xs2 + radius-xs），lending 为 compact 档（120rpx + gap --sp-xs），xs 档（72rpx + gap --sp-2xs）供列表行内「挨个排更多枚」用（现有两档在 750rpx 屏宽一行只放得下 5 枚）。size 三档走同一套类名前缀（--compact/--xs），缺省 default。点击看大图内置 utils/preview-behavior（全仓唯一预览入口），页面不再各自接 previewImages；空数组不渲染任何内容。契约（演进为 raw 输入）：images 传**原始落库值**，组件内部派生显示位（sm 缩略图，bind:error 回退原图）与预览位（原图绝对地址），解析单源 = @app/common::isUploadRef 经 config 出口，页面侧不再预调 resolveUploadUrl；非引用（设备本地临时路径 wxfile:// / http://tmp/）一律不渲染。外链 https 直链同形可用（isUploadRef 认 https://）。margin 不入组件，页面用外部类或 style 透传（approval 12rpx / task-detail 6rpx 用 style 内联）"
+    s-tag-picker: "标签经典多选：收口 app.wxss 半组件化 .tag-field/.tag-pill/.tag-list/.tag-row 族（entry/item-edit/master-edit 三页 wxml 逐字同构）。字段区胶囊回显（× catchtap 即时直删 → change 事件）+ s-sheet 确认制草稿弹层（打开时从 value 拷贝草稿，取消即丢弃，确定 → confirm 事件），行为三页完全同构故整体内化。契约：受控 value（外部 setData 即同步回显，entry 档案 chip 联动回填依赖此语义）；pool 为空时占位与弹层空态提示管理后台入口；title 可覆盖（master-edit 用「选择默认标签」）。样式隔离下组件自带全部类（含 sheet-content @import 与 hover 态），页面零样式残留"
+    s-timeline-item: "今日时间轴条目：收口 app.wxss 半组件化 .timeline-* 骨架（item/rail/time/axis/node/line/卡片壳，workbench 今日看板 + task/index 今日视图两页重复手写）。单项组件形态（页面 wx:for 循环——小程序 slot 不能在组件内 wx:for 按项注入，列表容器 .timeline/.timeline-view 留页面）。契约：timeText/state（current|overdue|done 三态类，由页面预计算传入——审批恒 current 等业务判定不进组件）/nodeDone（节点 ✓）/type（task|approval 两档）/last（末项不画贯穿线）。卡片内容整块走 slot 留页面（卡片异构：审批聚合卡/店名前缀/进展流；倒计时卡档位不属本组件契约）；暗卡白字经 --tl-name-color/--tl-assignee-mt/--s-user-name-color 变量桥覆写 slot 内文字（CSS 变量继承穿透样式隔离）。tap 整行代理 triggerEvent，dataset 由页面挂宿主节点"
+    s-assignee-line: "负责人协作行：收口 app.wxss 半组件化 .assignee-line/.assignee-mode-tag/.assignee-chip/.chip-circle/.assignee-progress 族（workbench 今日看板 + task/index 今日/非今日两处 + task-detail 协作区四处 wxml 同构；.chip-name 为死样式随删）。契约：chips（{userId,name,done} 数组，头像姓名统一 s-user size=24）/modeText（会签|或签小标签，空不渲染）/singleAssignee（单人负责不显示逐个完成圈——行首整体完成圈已表达完成态）/progressText（会签 N/M 文案）。卡内收紧经 --tl-assignee-mt 变量桥（s-timeline-item .timeline-card 下发 0，其余场景默认 --sp-xs），样式隔离下组件自带全族类"
+    s-metric-card: "指标卡（四色轮转）"
+    s-approval-card: "审批卡（审批中心统一用，审批业务专用；独立于 s-task-card，后者已下架）。底部 footer＝申请人（s-user 头像+姓名，applicantId 取全局 userMap）+ 单据时间（s-time，传原始值，内部人性化展示、点按切精确）"
+    s-box-tag: "箱子链接胶囊（📦 + 箱名一行胶囊：--brand-weak 底 + --brand-ink 字 + --radius-pill，全 token 无裸色值）。props name（箱名，页面经 utils/format derivePlaceDisplay 解析后注入，组件不造兜底名副本）+ boxId（空即退化为不可点纯展示态 --plain：--bg-control 底 + --text-muted 字、无按压反馈、onTap 短路不抛事件）。可点态 catch:tap → triggerEvent('tap')，业务数据由宿主节点 data-box-id/data-team-id 自取、跳转走宿主 navTo——组件禁持路由。箱状态配色口径已定（单源 canon 枚举 box_status 的 DESC，由 s-box-card 消费），本件专司「箱名链接」、不带 status。收口 moving/detail、item/detail 等处手写「📦 箱名」文本与裸跳转文案；宿主 display:inline-flex 显式声明（守卫 tests/test_components.py）；行为用例 tests/miniprogram/component-behavior.test.js"
+    s-item-card: "物品小卡片（列表行卡：贴左/上/下边的整高缩略图条带（图与卡边框零边距，首页 tile 款）+ 名称 + 元信息行 + 可选箱胶囊 + 右侧动作 slot，收口「物品行卡」同构重复实现：inventory goods-cell、shopping 行卡、moving/detail 箱内卡、装箱候选矮卡与箱史「曾装过」卡、item/detail batch-cell）。props photo（图条带；空出「无图」占位、同条带铺满）/ name / spec（规格·单位）/ qtyText（数量文案，页面预格式化，组件不二次计算）/ qtyInline（数量落位档：默认 false＝数量并入元信息行；true＝数量尾随名称行〔间距 --sp-xs 档，次级色、flex:none 恒可见——长名截断先吃名称不吃个数；个数样式对齐首页 .tile-qty（--font-xs2 / 600 / tabular-nums）〕，该档下数量段不再进 metaLine。item/detail 分类钻取行卡首用）/ teamName / desc（可选第三行，空则不渲染；承载备注/入库时间/装出箱时间/各店数量分布等第二行之外的补充，字号 --font-2xs 弱一档）/ boxName+boxId（在箱时内嵌 s-box-tag）/ boxInline（箱子行落位档：默认 false＝箱行落信息列末行；true＝提到名称行之后（第 2 行）、元信息/第三行顺延——item/detail 三段式（名称＋个数 / 箱胶囊 / 位置＋创建人·时间·备注）用。行序走 flex order 单源，wxml 不复制箱胶囊块。）/ size（standard 96rpx 图条带 / compact 64rpx 矮卡，仅覆盖真实替换面所需两档）/ photoPreview（缩略图可点看大图档，moving/detail 箱史「曾装过」行卡首用：true 且有图时条带挂 catch:tap 拦原生冒泡、只抛 phototap——宿主 bind:phototap 接 utils/preview-behavior 的 previewImages 看大图，图地址经宿主节点 data-url/data-urls 自取，组件不解析地址；点图不触发整卡 tap＝点图不跳页；缺省 false 时图区点击仍归整卡，既有消费页零影响）。整卡 catch:tap → triggerEvent('tap')，宿主 data-* 自取；右侧动作走 <slot name=\"action\">（slot 内容直挂 flex 行不套壳，宿主动作钮须 catchtap 防抢整卡点击）。metaLine 由 observer 以「 · 」拼接非空段（qtyInline 档数量段移出，只余 spec/teamName）；纯展示件不发网络请求。视觉口径：缩略图条带宽单源 --s-item-thumb-w（standard 96rpx / compact 64rpx），图绝对定位贴左/上/下边、与卡边框零边距，卡面 overflow hidden 收圆角；信息列以左内距让位（图宽＋图文间距），上/下/右内距走卡内距（--sp-sm）。字号全走 token（--font-2xs 等，替 inventory 裸 20rpx 债）；宿主 display:block 显式声明；styleIsolation=apply-shared（页面宿主状态叠加类须达卡面与文字节点：装箱候选选中底色、购物完成态划线，同 s-input/s-card 姿势）。与 s-goods-card 的关系：goods-card 是库存两列陈列卡（无事件、团队分布 chips、仅 demo 一个使用者），本件是列表行卡契约，形态与事件面均不同，不复用扩展。 新建；守卫 tests/test_components.py；行为用例 tests/miniprogram/component-behavior.test.js"
+    s-collapse: "折叠面板（details/summary）"
+    s-quick-grid: "快捷入口（4 列）"
+    s-loading: "页面级加载转圈（全站唯一承载件，覆盖 28 页 37 处）：收口前各页各写两行 <view class=\"loading-wrap\"><view class=\"loading-spinner\">、样式统一在 app.wxss 全局，属「样式统一了、结构没统一」的半组件化形态。props size（default 页级 100rpx 留白 / small 卡内或列表底部 32rpx）+ text（可选右侧说明，缺省只渲染转圈）。取值与 app.wxss 的 .loading-wrap/.loading-spinner 逐项等值，替换前后视觉零差异。两个横屏考勤页（matrix_landscape / report_landscape）刻意保留本地 .land-page-spinner（px 单位 + 横屏适配），不并入本件"
+    s-md-view: "Markdown 正文渲染（server 预解析两层节点树：块级 h1/h2/p/li/img/table/code/quote × 行内 runs；图片点击预览；30 主题 token 适配；仅 /uploads/ 图片与安全 href 放行）"
+    s-watermark: "身份水印（固定全屏 + -30deg 斜排交错平铺「姓名 手机号」，照飞书 App 身份水印还原；文字色取 var(--ink)、透明度落容器 → 全部主题自动适配零改主题文件；pointer-events:none 不挡交互，z-index 盖内容与弹层；数据源 getApp().globalData.user 的 display_name/nickname + phone，profile 未就绪时 wx:if 不渲染；业务页全量引入，豁免 login/splash/demo；尺寸档 props unit（'rpx' 缺省＝行高 260rpx/单元宽 440rpx/字号 24rpx；'px' 供横屏 px-only 页 pages/attendance/matrix_landscape 与 report_landscape——rpx 在横屏按屏宽换算放大约 2.25 倍，px 档经 .s-watermark--px 覆写为竖屏物理 px（rpx ÷ 2）且行列步进按 GAP_X_PX/GAP_Y_PX 重算，wxss 与 ts 两处值同源；两页必须传 px 档（守卫在册））"
+    s-debug-badge: "调试红标（调试模式挂各组件根节点，剥离 s- 前缀显示组件名；仅调试渲染，普通用户不可见）"
+  nav:                            # 导航件（非 s-* 组件，《组件库设计-V3.1.md》§2.6 唯一事实源；custom-tab-bar 单独登记不在此列）
+    statusbar: {status: "系统原生", desc: "小程序自带"}
+    topbar: {status: "页面级实现", desc: "各页面自定义"}
+    tabbar: {status: "custom-tab-bar/（自研，零 TDesign）", desc: "正式化入组件库，Tab PNG 双态 + s-badge 徽标"}
+
+contrastMatrix:                   # 【方案B·已启用】三向对照矩阵结构化映射源（机器生成用）
+  # 说明：本字段是《组件迁移手册》§二 对照矩阵的 SSOT。
+  #   - section    : 参考稿分区（component-demo-v3.1.html 的展示区块）
+  #   - specDomain : 规范主题域关键词，必须能在 docs/design/小程序端/视觉规范.md 的
+  #                  标题文本中匹配到（validate_design 规则⑩ fail-closed 校验，防失效引用）
+  #   - components : 小程序组件列表（须 ∈ components.list，否则 pytest 守卫报警）
+  #   - status（接入状态）不在此手写：由 build_docs 编译期实时扫 miniprogram/pages/**/*.wxml
+  #     统计，与 §六 同源，零漂移。
+  - section: 色彩系统
+    specDomain: 品牌色系统
+    components: [s-qr-box]
+  - section: 字体排版
+    specDomain: 字号阶梯（已收敛 ，单一语义体系）
+    components: []
+  - section: 间距栅格
+    specDomain: 间距（8pt 体系，已收敛）
+    components: []
+  - section: 按钮
+    specDomain: 品牌色系统
+    components: [s-button]
+  - section: 徽标标签
+    specDomain: 语义色（与品牌色分离）
+    components: [s-badge, s-tag]
+  - section: 表单控件
+    specDomain: 交互状态
+    components: [s-form-item, s-input]
+  - section: 卡片容器
+    specDomain: 分类色（装饰性，暖调，继承 warm-aurora 默认）
+    components: [s-card]
+  - section: 反馈组件
+    specDomain: 动效（代码现行）
+    components: [s-modal, s-sheet, s-dialog, s-action-sheet, s-toast, s-empty, s-skeleton]
+  - section: 导航组件（Tab Bar）
+    specDomain: 功能性色彩铁律（Functional Color · 必遵）
+    components: [custom-tab-bar]
+  - section: 数据展示
+    specDomain: 语义色（与品牌色分离）
+    components: [s-detail-row, s-metric-card]
+  - section: 图标
+    specDomain: 图标系统
+    components: [s-icon]
+  - section: 时间/步骤
+    specDomain: 字号阶梯（已收敛 ，单一语义体系）
+    components: [s-time, s-steps]
+  - section: 周排班日历
+    specDomain: 分类色（装饰性，暖调，继承 warm-aurora 默认）
+    components: [s-week-calendar]
+  - section: 业务卡
+    specDomain: 分类色（装饰性，暖调，继承 warm-aurora 默认）
+    components: [s-approval-card]
+  - section: 折叠/分割/提示
+    specDomain: 间距（8pt 体系，已收敛）
+    components: [s-collapse, s-divider, s-rule-note]
+  - section: 轮播
+    specDomain: 圆角（代码现行）
+    components: [s-swiper]
+  - section: 筛选/搜索/标签切换
+    specDomain: 交互状态
+    components: [s-filter, s-search, s-tabs, s-chip]
+  - section: 悬浮操作
+    specDomain: 动效（代码现行）
+    components: [s-fab, s-ai-fab]
+  - section: 单元格分组
+    specDomain: 间距（8pt 体系，已收敛）
+    components: [s-cell, s-cell-group]
+  - section: 快捷入口
+    specDomain: 分类色（装饰性，暖调，继承 warm-aurora 默认）
+    components: [s-quick-grid]
+  - section: 勾选标记
+    specDomain: 交互状态
+    components: [s-check-mark]
+  - section: 头像
+    specDomain: 语义色（与品牌色分离）
+    components: [s-avatar]
+  - section: 进度条
+    specDomain: 字号阶梯（已收敛 ，单一语义体系）
+    components: [s-progress]
+  - section: 页面头部
+    specDomain: 分类色（装饰性，暖调，继承 warm-aurora 默认）
+    components: [s-page-intro]
+  - section: 调试红标
+    specDomain: 功能性色彩铁律（Functional Color · 必遵）
+    components: [s-debug-badge]
+
+knownIssues:                      # 设计体系已知债务（决策登记，改/消时同步更新）
+  - "--font 数字命名（--font-9..36）与语义命名（--font-xs..xl/tiny）并存（P2 待收敛：字体双体系收敛方向待定）"
+  - "圆角/间距/背景为单一语义体系（--radius-* 语义 scale；无 --space-1..5；--bg-canvas/surface/control）"
+  - "页面层 token 裸值棘轮（⑮ check_design_debt）四维基线已清零（hex/rgba/字号/间距 = 0，近亲色硬零）；⑱ 主题色字面量挂账已清零，永久误报走 design.theme_literal_exempt"

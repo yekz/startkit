@@ -1,0 +1,69 @@
+/* s-assignee-line：负责人协作行（自 app.wxss 半组件化族收口，视觉逐字等值；
+   样式隔离下组件自带全部类） */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.assignee-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6rpx;
+  /* s-timeline-item 卡内经变量桥收紧为 0，其他场景默认 --sp-xs */
+  margin-top: var(--tl-assignee-mt, var(--sp-xs));
+  min-width: 0;
+}
+
+/* 会签 / 或签 模式小标签 */
+.assignee-mode-tag {
+  font-size: var(--font-2xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--soft);
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 单个负责人 chip：状态圆圈 + 姓名 */
+.assignee-chip {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  flex: 0 0 auto;
+}
+
+/* 已完成 chip 圆圈：绿底 + ✓ */
+.assignee-chip.done .chip-circle {
+  display: grid;
+  place-items: center;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background: var(--success, #22c55e);
+  color: var(--white);
+  font-size: 18rpx;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+/* 待完成 chip 圆圈：灰色空圈 */
+.assignee-chip.pending .chip-circle {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--border);
+  background: transparent;
+  flex: 0 0 auto;
+}
+
+/* 会签进度文案（N/M） */
+.assignee-progress {
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+  margin-left: 4rpx;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

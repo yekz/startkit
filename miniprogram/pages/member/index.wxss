@@ -1,0 +1,102 @@
+/* 成员列表：成员行（姓名／角色／状态）＋ 邀请面（角色选择、生成、码行、撤销） */
+.mm-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs2);
+  padding: var(--sp-sm) 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.mm-row:last-child {
+  border-bottom: none;
+}
+
+.mm-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+
+.mm-name {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mm-role {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.mm-gen-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-2xs) 0 var(--sp-sm);
+}
+
+.mm-gen-role {
+  flex: 1;
+  min-width: 0;
+}
+
+.mm-gen-note {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.mm-gen-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin-top: var(--sp-sm);
+  padding-top: var(--sp-sm);
+  border-top: 0.5px solid var(--border);
+}
+
+.mm-gen-toggle-text {
+  font-size: var(--font-sm);
+  color: var(--text);
+}
+
+.mm-gen-toggle-action {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.mm-code-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-sm) 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.mm-code-row:last-child {
+  border-bottom: none;
+}
+
+.mm-code-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2xs);
+}
+
+.mm-code {
+  font-size: var(--font-md);
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+.mm-code-hint {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}

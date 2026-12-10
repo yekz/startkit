@@ -1,0 +1,276 @@
+<!-- 任务详情：任务主卡（四段式）+ 检查标准 + 完成表单/完成情况 + 评论 + 核验 + 固定操作底栏。
+     根节点带 page--ops：仅当底栏会渲染时才预留底部留白，防固定底栏遮挡评论区/核验历史。
+     （app.wxss 规定 .page 全局唯一、页面禁重复定义，故留白走独立修饰类，不覆盖 .page 本身） -->
+<s-watermark />
+<view class="page {{canComplete || canRestart || canDelete || canVerify ? 'page--ops' : ''}} {{themeClass}}">
+  <!-- 沉浸式导航（全屏铺开）：返回按钮；tab 页无返回 -->
+  <s-navbar show-back="true" />
+  <s-loading wx:if="{{loading}}" />
+  <s-card wx:elif="{{!instance}}"><s-empty title="任务不存在或已删除" /></s-card>
+  <block wx:else>
+    <!-- 任务主卡（四段式重设计：标题行 → 状态带 → 协作区 → 溯源脚注）
+         分层依据：核心（要做什么/什么时候要）→ 协作（谁跟我一起/各自到哪一步）→ 溯源（谁建的/谁在看）。
+         三类信息平铺为同一视觉层会让逾期与未交进度被埋没，故按上述四段拉开层级。 -->
+    <s-card>
+      <!-- ① 标题行：任务名 + 优先级胶囊（优先级不再独占一行，避免与截止时间平级） -->
+      <view class="tk-top">
+        <view class="tk-name">{{titleMain}}<text wx:if="{{titleSuffix}}" class="tk-name-suffix">{{titleSuffix}}</text></view>
+        <view wx:if="{{priCls}}" class="pri-pill">
+          <view class="pri pri-{{priCls}}"></view>
+          <text>{{instance.priority}}{{priLabel ? ' · ' + priLabel : ''}}</text>
+        </view>
+      </view>
+
+      <!-- ② 状态带：把「状态」与「什么时候」绑成一条（逾期 danger / 待我 brand 弱底 / 完成成功色 / 其余中性） -->
+      <view class="tk-status tk-status--{{statusKind}}">
+        <view class="tk-status-dot"></view>
+        <text class="tk-status-text">{{statusText}}</text>
+        <text wx:if="{{statusMeta}}" class="tk-status-meta">{{statusMeta}}</text>
+      </view>
+
+      <!-- ③ 协作区：进度条 + 负责人 chip（与任务列表页同一套类，两端表达一致） -->
+      <view wx:if="{{totalCount > 0}}" class="tk-collab">
+        <view class="tk-collab-top">
+          <text class="tk-collab-label">{{modeText ? modeText + ' · ' : ''}}{{totalCount}} 名负责人</text>
+          <text class="tk-collab-count">{{doneCount}}/{{totalCount}}</text>
+        </view>
+        <s-progress class="tk-progress" thin chrome value="{{progressPct}}" />
+        <s-assignee-line wx:if="{{assigneeChips.length > 0}}" chips="{{assigneeChips}}" />
+      </view>
+
+      <!-- ④ 溯源脚注：创建信息降为最低权重（不从核心信息里抢注意力） -->
+      <view class="tk-foot">
+        <s-user user-id="{{instance.creator_id}}" name="{{instance._creator_name}}" size="20" />
+        <text>{{instance._createdPrefix}}</text>
+        <s-time wx:if="{{instance.created_at}}" value="{{instance.created_at}}" />
+      </view>
+
+      <!-- 〔平台化·follow 域删除〕原「关注订阅条挂主卡尾部」随关注面整域下线移除。 -->
+    </s-card>
+
+    <!-- 检查标准 / 说明：独立成一块
+         （「要做什么」与「到哪一步」是两类信息，检查标准不与主卡的协作进度挤在同一层） -->
+    <s-card wx:if="{{instance.rule_text || instance.note}}" title="检查标准">
+      <s-card wx:if="{{instance.rule_text}}" class="rule-box">{{instance.rule_text}}</s-card>
+      <view wx:if="{{instance.note}}" class="tk-note">备注：{{instance.note}}</view>
+    </s-card>
+
+    <!-- 完成态不再渲染大字「已完成」卡片：有完成表单时直接回显表单数据（见下方完成情况） -->
+    <s-card wx:if="{{instance.status === 'escalated'}}">
+      <view class="text-danger">该任务已升级，请联系店长处理</view>
+    </s-card>
+
+    <!-- 关闭态提示（方案）：管理端关闭后店员侧只读说明，无操作入口 -->
+    <s-card wx:if="{{instance.status === 'closed'}}">
+      <view class="tk-note">该任务已关闭，无需再处理</view>
+    </s-card>
+
+    <!-- 交接内容（交接班会签任务）：当日当班每人一份，全部挂在同一条会签任务下 → 逐份只读回显
+         。交接数据由表单域自存，本页只读展示、不复制副本
+         （轻量方案：内容随 task.detail 带出，不强接统一表单引擎）。 -->
+    <block wx:if="{{handovers.length > 0}}">
+      <s-card
+        wx:for="{{handovers}}"
+        wx:for-item="ho"
+        wx:key="_key"
+        title="{{ho._title}}"
+        subtitle-user-id="{{ho.user_id}}"
+        subtitle-user-name="{{ho.userName}}"
+        subtitle-tail="{{ho.timeText ? ' · ' + ho.timeText : ''}}"
+      >
+        <view wx:for="{{ho.items}}" wx:key="field" class="hd-item">
+          <view class="hd-label">{{item.label}}</view>
+          <view class="hd-text" wx:if="{{item.text}}">{{item.text}}</view>
+          <!-- 图片字段：原始相对路径直传，解析/缩略图/预览收归组件 -->
+          <s-photo-grid wx:if="{{item.images.length}}" images="{{item.images}}" style="margin-top: 6rpx;" />
+        </view>
+        <view wx:if="{{ho.remark}}" class="hd-remark">备注：{{ho.remark}}</view>
+      </s-card>
+    </block>
+
+    <!-- 待办卡面（异常与日报会签待办，方案）：服务端按 business_type 实时现查下发。
+         两类卡同一渲染块——异常三卡（负余额客户／超时未发货／超时未到货）卡内条目**零跳转**，
+         整卡也不挂 tap（服务端不下发 link，tapable 恒 false）；日报结论卡带 link ⇒ 整卡可点进本店报告，
+         并在卡尾多出一枚「查看报告」按钮（老板），两者同一处理函数、同一 link 源。
+         文案（含「超过 N 天」「欠 N 件」「未发 N 件」「余额」）全由服务端预格式化，端上禁拼业务口径。 -->
+    <s-card
+      wx:for="{{cards}}"
+      wx:for-item="card"
+      wx:key="_key"
+      title="{{card.title}}"
+      hoverable="{{card.tapable}}"
+      bindtap="onCardTap"
+      data-link="{{card.link}}"
+    >
+      <view
+        wx:for="{{card.items}}"
+        wx:for-item="row"
+        wx:key="_key"
+        class="cd-item"
+      >
+        <view class="cd-item-head">
+          <view class="cd-item-main">{{row.main}}</view>
+          <text wx:if="{{row.metric}}" class="cd-item-metric">{{row.metric}}</text>
+        </view>
+        <view wx:if="{{row.subText}}" class="cd-item-sub">{{row.subText}}</view>
+        <!-- 货品行＝s-item-card compact（老板「乙·逐货品带自己的图」，取示意稿 ④ 档）：
+             图贴左整高条带、无图同条带出「无图」占位 ⇒ 行高齐、图与货品的归属一眼定；
+             缺口数尾随名称行（qtyInline，长名截断先吃名称、数不被吃掉），货号落元信息行。
+             服务端一枚货品一图（AbnormalTaskService.pendingGoods 只填首图），故只吃 photo 标量位。
+             行卡根节点 catch:tap 吞掉冒泡＝点货品行不触发整卡 tap（异常条目本就零跳转）。 -->
+        <s-item-card
+          wx:for="{{row.goods}}"
+          wx:for-item="g"
+          wx:key="_key"
+          class="cd-goods"
+          size="compact"
+          qtyInline="{{true}}"
+          photo="{{g.thumb}}"
+          name="{{g.name}}"
+          qty-text="{{g.qty}}"
+          spec="{{g.codeText}}"
+        />
+      </view>
+      <!-- 卡尾「查看报告」钮（老板）：只有服务端下发 link 的卡出这枚，异常三卡 tapable 恒假⇒整块不出。
+           catchtap 拦住冒泡，避免一次点击同时走钮与整卡热区；跳转仍走 onCardTap→navTo（铁律 3.4）。 -->
+      <view wx:if="{{card.tapable}}" class="cd-foot">
+        <s-button
+          size="mini"
+          type="primary"
+          text="查看报告"
+          data-link="{{card.link}}"
+          catchtap="onCardTap"
+        />
+      </view>
+    </s-card>
+
+    <!-- 完成表单不再常驻详情页卡片（老板UX 收口）：
+         判据来自 load() 里并行预探 form_submission.resolveForRef(task_template, template_id, slot=task_complete)
+         落到 hasMountedForm——有挂载 ⇒ 点底栏「完成任务」开 s-sheet 弹层填表（见页尾）；
+         无挂载 ⇒ 底栏按钮直通 task.complete（原分支一字未动，含 $confirm 二次确认）。 -->
+
+    <!-- 完成情况（已完成 / 会签中我已完成 / 待核验）：只读回显每位负责人提交的表单，会签多份。
+         submitted 也渲染（老板）：manager 打开待核验任务时须看到员工填的内容，
+         旧条件 (isCompleted || meDone) 把 manager 排除在外＝「看不到待核验内容」bug 根因。 -->
+    <form-mount-panel
+      wx:if="{{!canComplete && (isCompleted || meDone || (instance && instance.status === 'submitted')) && instance.template_id}}"
+      id="formMountView"
+      card="{{true}}"
+      cardTitle="完成情况"
+      cardSubtitle="{{viewFormCount > 0 ? viewFormCount + ' 份已提交' : ''}}"
+      readonly="{{true}}"
+      slots="{{['task_complete']}}"
+      teamId="{{teamId}}"
+      refType="task_template"
+      refId="{{instance.template_id}}"
+      subRefType="task_instance"
+      subRefId="{{instance.id}}"
+      slotTitles="{{slotTitleMap}}"
+      nameMap="{{memberNameMap}}"
+      bind:mounted="onViewMounted"
+    />
+
+    <!-- 评论流（s-comment-list）：与订阅条分卡，关注不再挤在这里 -->
+    <s-card title="评论">
+      <s-comment-list
+        id="commentList"
+        comments="{{comments}}"
+        placeholder="写评论…"
+        bind:submit="addComment"
+      />
+    </s-card>
+
+    <!-- 核验历史（单独一块：展示每次核验/驳回记录，含人工核验） -->
+    <s-card title="核验历史" subtitle="{{instance.verify_history.length + ' 次'}}" wx:if="{{instance.verify_history && instance.verify_history.length > 0}}">
+      <view wx:for="{{instance.verify_history}}" wx:key="at" class="vh-item">
+        <view class="row between">
+          <view class="vh-status {{item._kind === 'verified' ? 'vh-ok' : (item._kind === 'countersign_pending' ? 'vh-mid' : (item._kind === 'manual_review' ? 'vh-wait' : 'vh-bad'))}}">
+            {{item.manual ? '人工' : ''}}{{item._kind === 'verified' ? '核验通过' : (item._kind === 'countersign_pending' ? '已签署·等待' : (item._kind === 'manual_review' ? '转人工核验' : (item._kind === 'escalated' ? '升级' : '不通过')))}}
+          </view>
+          <view class="text-secondary"><s-time value="{{item.at}}" /></view>
+        </view>
+        <view wx:if="{{item.summary}}" class="text-secondary vh-summary">{{item.summary}}</view>
+        <view wx:if="{{item.note}}" class="text-secondary vh-note">备注：{{item.note}}</view>
+        <!-- 多点位驳回：列出不通过点位 -->
+        <block wx:if="{{item.checkpoint_results && item.checkpoint_results.length > 0}}">
+          <view wx:for="{{item.checkpoint_results}}" wx:for-item="cp" wx:key="key" wx:if="{{!cp.passed}}" class="vh-cp">
+            <text class="text-danger">「{{cp.name}}」</text>
+            <view wx:for="{{cp.issues}}" wx:for-item="iss" wx:key="index" class="vh-issue">
+              <view class="text-danger">{{iss.desc}}</view>
+              <view class="text-secondary" wx:if="{{iss.suggestion}}">建议：{{iss.suggestion}}</view>
+            </view>
+          </view>
+        </block>
+        <!-- 单图驳回：问题列表 -->
+        <block wx:elif="{{item.issues && item.issues.length > 0}}">
+          <view wx:for="{{item.issues}}" wx:for-item="iss" wx:key="index" class="vh-issue">
+            <view class="text-danger">{{iss.desc}}</view>
+            <view class="text-secondary" wx:if="{{iss.suggestion}}">建议：{{iss.suggestion}}</view>
+          </view>
+        </block>
+      </view>
+    </s-card>
+  </block>
+
+  <!-- 操作区：固定底栏 + 并排按钮（对齐瑕疵/售后详情页范式；按钮不带 emoji 图标）。
+       收益：主操作常驻屏幕底部，无需滚到底找按钮；有 task_complete 挂载时点「完成任务」开 s-sheet 弹层填表，
+       无挂载则直通 task.complete（老板二段流）。
+       「我已完成，等待其他负责人」由主卡状态带（statusKind=me）承载，不在此重复出现。 -->
+  <view class="ops" wx:if="{{canComplete || canRestart || canDelete || canVerify}}">
+    <view class="ops-row">
+      <!-- canComplete 与 canRestart 互斥（前者需未完成、后者需已完成），同行最多 2 个按钮 -->
+      <s-button wx:if="{{canComplete}}" type="primary" block text="{{submitHint || '完成任务'}}" loading="{{_submitBusy['complete']}}" disabled="{{_submitBusy['complete']}}" bind:tap="completeTask"></s-button>
+      <!-- 核验入口：任务停在 submitted（待核验）且本人是核验人（owner/manager）。
+           通过 → 任务置已完成；驳回 → 整单打回未签署，全部负责人重交。 -->
+      <s-button wx:if="{{canVerify}}" type="primary" block text="核验通过" loading="{{_submitBusy['verify']}}" disabled="{{_submitBusy['verify']}}" bind:tap="onVerifyPass"></s-button>
+      <s-button wx:if="{{canVerify}}" type="danger" block text="驳回" loading="{{_submitBusy['verify']}}" disabled="{{_submitBusy['verify']}}" bind:tap="onVerifyReject"></s-button>
+      <s-button wx:if="{{canRestart}}" type="ghost" block text="重启任务" loading="{{_submitBusy['restart']}}" disabled="{{_submitBusy['restart']}}" bind:tap="restartTask"></s-button>
+      <s-button wx:if="{{canDelete}}" type="danger" block text="删除任务" loading="{{_submitBusy['delete']}}" disabled="{{_submitBusy['delete']}}" bind:tap="deleteTask"></s-button>
+    </view>
+  </view>
+
+  <!-- 完成任务弹层（老板）：有 task_complete 挂载时点底栏按钮走本弹层填表提交，
+       范式＝s-sheet + form-mount-panel 不带 card + gateLoading 骨架闸（原参照页已随域删除，判据留在本页）。
+       contentReady：form-mount-panel resolve 前冻结骨架高、就位后伸缩一次；底部提交按钮同门隐藏，
+       防「按钮先出、表单后到」的读感。submitHint 从底栏搬来——AI 核验分档文案此刻挂在弹层底部按钮。 -->
+  <s-sheet visible="{{completeSheetOpen}}"
+           title="完成任务"
+           contentReady="{{!completeFormLoading}}"
+           bind:close="closeCompleteSheet">
+    <view class="sheet-content">
+      <form-mount-panel
+        wx:if="{{instance && instance.template_id}}"
+        id="completeFormPanel"
+        slots="{{['task_complete']}}"
+        teamId="{{teamId}}"
+        refType="task_template"
+        refId="{{instance.template_id}}"
+        slotTitles="{{slotTitleMap}}"
+        gateLoading="{{completeFormLoading}}"
+        bind:mounted="onCompleteFormMounted"
+        bind:valid="onFormValid"
+        bind:error="onFormError"
+      />
+      <s-button wx:if="{{!completeFormLoading}}"
+                block
+                class="mt24"
+                text="{{submitHint || '提交完成'}}"
+                loading="{{_submitBusy['complete']}}"
+                disabled="{{_submitBusy['complete']}}"
+                wait-stage
+                bind:tap="submitComplete" />
+    </view>
+  </s-sheet>
+
+  <!-- 品牌化确认弹窗 -->
+  <s-dialog
+    visible="{{_cf.visible}}" showCancel="{{_cf.showCancel}}" showInput="{{_cf.showInput}}" inputPlaceholder="{{_cf.inputPlaceholder}}" inputValue="{{_cf.inputValue}}" bind:input="_cfInput"
+    title="{{_cf.title}}"
+    content="{{_cf.content}}"
+    confirmText="{{_cf.confirmText}}"
+    cancelText="{{_cf.cancelText}}"
+    bind:confirm="_cfOk"
+    bind:cancel="_cfCancel"
+  />
+</view>
+<s-toast id="s-toast"/>

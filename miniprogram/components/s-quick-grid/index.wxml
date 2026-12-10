@@ -1,0 +1,17 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-quick-grid"/>
+<view class="s-quick-grid {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view
+    wx:for="{{items}}"
+    wx:key="index"
+    class="s-quick-item {{item.active ? 's-quick-item-active' : ''}}"
+    bindtap="onItemTap"
+    hover-class="s-quick-item-hover"
+    data-index="{{index}}"
+  >
+    <view class="s-quick-icon s-quick-icon-color-{{index % 4}}">
+      <text>{{item.icon}}</text>
+      <s-badge wx:if="{{item.count > 0}}" class="s-quick-badge" count="{{item.count}}" size="sm" />
+    </view>
+    <text class="s-quick-label">{{item.label}}</text>
+  </view>
+</view>

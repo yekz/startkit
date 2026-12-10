@@ -1,0 +1,8 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-icon"/>
+<image
+  wx:if="{{src}}"
+  class="s-icon {{_sDebugOn ? 's-debug-ring' : ''}}"
+  src="{{src}}" webp
+  style="width:{{sizeRpx}}rpx;height:{{sizeRpx}}rpx;"
+  mode="aspectFit"
+/>

@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>箱子位置 × 物品首页改版 · 样式确认稿</title>
+<style>
+  :root {
+    /* 取 小程序 styles/themes/_base.wxss token 档位（rpx÷2→px），跟结构不跟像素 */
+    --ink: #191819; --text: #191819; --muted: #595A5C; --text-muted: #646B78;
+    --paper: #F0EFED; --soft: #F5F4F2; --surface: #FFFFFF; --row-bg: #F8F6F4;
+    --line: #E7E5E3; --border-control: #9F9D9C;
+    --brand: #EF3340; --brand-strong: #C92B36; --brand-light: #FDF1F2;
+    --warn-weak: rgba(240, 192, 90, 0.18); --warn-ink: #854D0E;
+    --success: #22C55E;
+    --radius: 16px; --radius-sm: 12px; --radius-xs: 8px; --radius-lg: 24px; --radius-pill: 999px;
+    --shadow-2: 0 8px 24px rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #DCDBD6; color: var(--ink);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+
+  /* ── demo 外壳（手机外） ─────────────────────────── */
+  .shell { max-width: 980px; margin: 0 auto; padding: 30px 20px 70px; }
+  .shell-head h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+  .shell-head .sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .screen-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .screen-tabs button {
+    border: 1px solid #C9C6C2; background: #fff; border-radius: var(--radius-pill);
+    padding: 8px 16px; font-size: 13px; cursor: pointer; transition: 0.15s;
+  }
+  .screen-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .phone-wrap { display: flex; justify-content: center; }
+
+  /* ── 手机壳 ─────────────────────────────────────── */
+  .phone {
+    position: relative; width: 390px; height: 800px; flex: none;
+    display: flex; flex-direction: column;
+    background: var(--paper); border-radius: 46px; overflow: hidden;
+    box-shadow: 0 0 0 9px #17181A, 0 0 0 10.5px #35363a, 0 40px 90px rgba(0, 0, 0, 0.38);
+  }
+  .statusbar {
+    flex: none; height: 40px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px 0 32px; font-size: 13px; font-weight: 600;
+  }
+  .statusbar .sb-r { display: flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: 1px; }
+  .statusbar .bat { width: 20px; height: 10px; border: 1px solid rgba(25, 24, 25, 0.5); border-radius: 3px; position: relative; }
+  .statusbar .bat::after { content: ""; position: absolute; inset: 1.5px; right: 6px; background: var(--ink); border-radius: 1px; }
+  .viewport { position: relative; flex: 1; overflow: hidden; }
+  .screen { position: absolute; inset: 0; overflow-y: auto; display: none; padding-bottom: 34px; }
+  .screen.on { display: block; }
+
+  /* ── 导航条 ─────────────────────────────────────── */
+  .navbar {
+    position: sticky; top: 0; z-index: 20; height: 46px;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px;
+    background: rgba(240, 239, 237, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .navbar .cap {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 13px;
+    border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.85);
+    border: 0.5px solid rgba(0, 0, 0, 0.12); font-size: 13px; font-weight: 500;
+  }
+  .navbar .cap .car { font-size: 9px; color: var(--muted); }
+  .navbar .back {
+    width: 30px; height: 30px; flex: none; display: grid; place-items: center; cursor: pointer;
+    border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.85);
+    border: 0.5px solid rgba(0, 0, 0, 0.12); font-size: 17px; padding: 0 0 2px;
+  }
+  .navbar .ttl { font-size: 16px; font-weight: 600; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── 首页头部（快捷宫格 / 搜索 / 筛选） ───────────── */
+  .quickcard { margin: 8px 14px 10px; background: var(--surface); border-radius: var(--radius); padding: 14px 10px 12px; }
+  .qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px; }
+  .q { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .q i { width: 42px; height: 42px; border-radius: var(--radius-pill); background: var(--soft); display: grid; place-items: center; font-size: 17px; font-style: normal; }
+  .q span { font-size: 10.5px; color: var(--muted); }
+  .search { display: flex; align-items: center; gap: 8px; height: 38px; margin: 0 14px 10px; padding: 0 14px; background: var(--surface); border-radius: var(--radius-pill); font-size: 13.5px; color: var(--text-muted); }
+  .filterrow { display: flex; gap: 8px; margin: 0 14px 12px; }
+  .sel {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    height: 40px; padding: 0 12px; background: var(--surface);
+    border: 0.5px solid var(--border-control); border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--text-muted);
+  }
+  .sel .car { font-size: 10px; flex: none; }
+
+  /* ── 用途分组（Feature 2 主体） ───────────────────
+     2026-09-28 追改（老板「去掉用途卡片，里面的内容改为直接展示」）：分组去掉卡面（surface/圆角/内边距），
+     组头降为纯文本行、tile 直落页面底——每格横向多出 2×内边距。.gcard 仅剩箱详情/档案详情在用。 */
+  .gcard { margin: 0 14px 12px; padding: 18px 16px; background: var(--surface); border-radius: var(--radius); }
+  .ggroup { margin: 0 14px 12px; }
+  .ghead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .ghead b { font-size: 16px; font-weight: 600; }
+  .ghead span { font-size: 12px; color: var(--text-muted); flex: none; }
+  .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile {
+    position: relative; overflow: hidden;
+    min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 4px;
+    padding: 9px 11px 10px; border: 0.5px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  /* 2026-09-28 追改：有分类图＝左缘 40px 微图贴左/上/下边框、满格高（上下左右零内边距），
+     文字列以左内边距让位；无图＝单列满宽。overflow hidden 让图角随格体圆角裁切。
+     高度必须显式 height: 100%——<image> 不吃 top/bottom 对拉，只认宽高（老板当日指正）。 */
+  .tile.ph { --thumb-w: 40px; padding-left: calc(var(--thumb-w) + 11px); }
+  .timg { position: absolute; left: 0; top: 0; height: 100%; width: var(--thumb-w); background: var(--row-bg); display: grid; place-items: center; font-size: 10px; color: var(--text-muted); }
+  .tile.oos { opacity: 0.62; }
+  .t1 { display: flex; align-items: baseline; gap: 6px; }
+  .t1 .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+  .t1 .qty { flex: none; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .t1 .oos-tag { flex: none; align-self: center; font-size: 10px; line-height: 1; color: var(--warn-ink); background: var(--warn-weak); border-radius: 4px; padding: 3px 5px; }
+  .t2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+
+  /* ── 行卡（箱内物品 / 档案详情行） ─────────────────── */
+  .ctitle { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+  .icard { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--line); }
+  .icard:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .thumb { flex: none; width: 46px; height: 46px; border-radius: 10px; background: var(--row-bg); display: grid; place-items: center; font-size: 10px; color: var(--text-muted); }
+  .ic-body { flex: 1; min-width: 0; }
+  .ic-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ic-meta { margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .ic-desc { margin-top: 2px; font-size: 11px; color: var(--text-muted); }
+  .ic-qty { flex: none; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .pill { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--brand-light); color: var(--brand-strong); font-size: 11px; font-weight: 500; vertical-align: 1px; }
+  .follow { border-bottom: 1px dashed rgba(239, 51, 64, 0.45); }
+
+  /* 信息卡（箱子详情） */
+  .inforow { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .inforow .v { color: var(--ink); font-weight: 600; }
+  .inforow .go { margin-left: auto; padding: 0; border: 0; background: none; color: var(--brand-strong); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .inforow .go.pulse { animation: pulse 1.6s ease-in-out 3; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .cname { display: flex; align-items: center; gap: 8px; }
+  .cname b { font-size: 17px; font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; }
+  .tag.warn { background: var(--warn-weak); color: var(--warn-ink); }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .btn { padding: 7px 14px; border-radius: var(--radius-pill); border: 0.5px solid var(--line); background: var(--surface); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.ok { background: var(--success); border-color: var(--success); color: #fff; }
+  .hint { margin-top: 10px; font-size: 11.5px; color: var(--text-muted); line-height: 1.6; }
+
+  /* 档案详情：汇总 + 分组 */
+  .msum { display: flex; align-items: center; gap: 12px; }
+  .msum .thumb { width: 52px; height: 52px; border-radius: var(--radius-sm); }
+  .msum b { font-size: 17px; font-weight: 600; display: block; }
+  .msum span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  .mtabs { display: flex; gap: 8px; margin: 12px 0 2px; }
+  .mtab { padding: 5px 12px; border-radius: var(--radius-pill); background: var(--soft); font-size: 12px; color: var(--muted); }
+  .mtab.on { background: var(--brand-light); color: var(--brand-strong); font-weight: 600; }
+  .mhead { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+  .mhead::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); flex: none; }
+
+  /* ── 底部弹层（设置箱位置） ───────────────────────── */
+  .mask { position: absolute; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.24); opacity: 0; pointer-events: none; transition: opacity 0.16s ease; }
+  .mask.on { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px 20px;
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -9px 30px rgba(26, 41, 52, 0.16);
+    transform: translateY(101%); transition: transform 0.2s ease-out;
+  }
+  .mask.on .sheet { transform: none; }
+  .sheet h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; text-align: center; }
+  .sheet-list { max-height: 320px; overflow-y: auto; }
+  .srow { display: flex; align-items: center; width: 100%; padding: 13px 6px; border: 0; background: none; cursor: pointer; font-size: 15px; text-align: left; border-bottom: 0.5px solid rgba(0, 0, 0, 0.06); }
+  .srow:last-child { border-bottom: 0; }
+  .srow .ck { margin-left: auto; color: var(--brand-strong); font-weight: 700; opacity: 0; }
+  .srow.cur .ck { opacity: 1; }
+  .srow.clear { color: var(--muted); }
+  .sheet-foot { display: flex; gap: 10px; margin-top: 14px; }
+  .sheet-foot button { flex: 1; height: 44px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; }
+  .sheet-foot .cancel { border: 0.5px solid var(--border-control); background: rgba(255, 255, 255, 0.55); }
+  .sheet-foot .ok { border: 0; background: var(--brand); color: #fff; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 92px; z-index: 80; transform: translate(-50%, 6px);
+    padding: 9px 18px; border-radius: var(--radius-pill); background: rgba(25, 24, 25, 0.86);
+    color: #fff; font-size: 12.5px; opacity: 0; pointer-events: none; transition: 0.2s;
+    max-width: 78%; text-align: center;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ── 手机下方说明 ─────────────────────────────────── */
+  .notes { max-width: 700px; margin: 40px auto 0; font-size: 13.5px; color: #2c2b2a; line-height: 1.85; }
+  .notes h2 { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+  .notes ol, .notes ul { margin: 0; padding-left: 20px; }
+  .notes li { margin-bottom: 6px; }
+  .notes .k { color: var(--brand-strong); font-weight: 600; }
+  .resetbtn { margin-top: 24px; padding: 7px 14px; border-radius: var(--radius-pill); border: 1px solid #C9C6C2; background: #fff; font-size: 12.5px; cursor: pointer; }
+
+  @media (max-width: 460px) {
+    .shell { padding: 14px 0 40px; }
+    .shell-head, .notes { padding-left: 16px; padding-right: 16px; }
+    .screen-tabs { padding-left: 16px; }
+    .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="shell-head">
+    <h1>箱子位置 × 物品首页改版 · 样式确认稿</h1>
+    <p class="sub">2026-09-28 · 对应方案《2026-09-28 箱子位置与物品首页用途分组方案》§四 · 三屏 + 箱子位置联动演示。<br>
+    取值遵循「跟结构不跟像素」：色/距/字号取小程序 <code>_base.wxss</code> token 档位（rpx÷2→px）。</p>
+    <nav class="screen-tabs" id="tabs">
+      <button data-tab="home" class="on">① 物品首页（用途分组 · 双栏）</button>
+      <button data-tab="box">② 箱子详情（设置位置 · 可交互）</button>
+      <button data-tab="master">③ 档案详情（统一位置显示）</button>
+    </nav>
+  </header>
+
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="sb-r">●●●●○ 5G <i class="bat"></i></span>
+      </div>
+
+      <div class="viewport">
+        <!-- ① 物品首页 ==================================================== -->
+        <section class="screen on" data-screen="home">
+          <div class="navbar"><span class="cap">南山店 <span class="car">▼</span></span></div>
+
+          <div class="quickcard">
+            <div class="qgrid">
+              <div class="q"><i>➕</i><span>录入</span></div>
+              <div class="q"><i>📷</i><span>连拍</span></div>
+              <div class="q"><i>🛒</i><span>采购申请</span></div>
+              <div class="q"><i>📊</i><span>统计报表</span></div>
+              <div class="q"><i>🤝</i><span>借用</span></div>
+              <div class="q"><i>🚚</i><span>搬家</span></div>
+              <div class="q"><i>⏰</i><span>临期</span></div>
+              <div class="q"><i>📉</i><span>库存不足</span></div>
+            </div>
+          </div>
+
+          <div class="search">🔍 搜索物品名称</div>
+          <div class="filterrow">
+            <div class="sel"><span>全部用途</span><span class="car">▼</span></div>
+            <div class="sel"><span>全部分类</span><span class="car">▼</span></div>
+            <div class="sel"><span>全部位置</span><span class="car">▼</span></div>
+          </div>
+
+          <!-- 用途分组（1/4）：团队耗材 —— 无卡面，组头纯文本 -->
+          <div class="ggroup">
+            <div class="ghead"><b>团队耗材</b><span>5 条</span></div>
+            <div class="tgrid">
+              <div class="tile ph">
+                <div class="timg">图</div>
+                <div class="t1"><span class="nm">收银纸</span><span class="qty">× 14</span></div>
+                <div class="t2"><span>南山店 ×14</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">购物袋</span><span class="qty">× 3 + 2</span></div>
+                <div class="t2"><span>南山店 ×3 + 2</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">一次性雨衣</span><span class="qty">× 40</span></div>
+                <div class="t2"><span>南山店 ×40</span></div>
+              </div>
+              <div class="tile oos">
+                <div class="t1"><span class="nm">快递面单</span><span class="oos-tag">缺货</span><span class="qty">× 0</span></div>
+                <div class="t2"><span>南山店 ×0</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">价签纸</span><span class="qty">× 5</span></div>
+                <div class="t2"><span>南山店 ×5</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 用途分组（2/4）：设备器材 -->
+          <div class="ggroup">
+            <div class="ghead"><b>设备器材</b><span>4 条</span></div>
+            <div class="tgrid">
+              <div class="tile ph">
+                <div class="timg">图</div>
+                <div class="t1"><span class="nm">手持扫码枪</span><span class="qty">× 4</span></div>
+                <div class="t2"><span>南山店 ×4</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">对讲机</span><span class="qty">× 6</span></div>
+                <div class="t2"><span>南山店 ×6</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">针式打印机</span><span class="qty">× 1</span></div>
+                <div class="t2"><span>南山店 ×1</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">备用电源线</span><span class="qty">× 10</span></div>
+                <div class="t2"><span>南山店 ×10</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 用途分组（3/4）：营销物料 -->
+          <div class="ggroup">
+            <div class="ghead"><b>营销物料</b><span>2 条</span></div>
+            <div class="tgrid">
+              <div class="tile">
+                <div class="t1"><span class="nm">展架</span><span class="qty">× 4</span></div>
+                <div class="t2"><span>南山店 ×4</span></div>
+              </div>
+              <div class="tile">
+                <div class="t1"><span class="nm">宣传单页</span><span class="qty">× 500</span></div>
+                <div class="t2"><span>南山店 ×500</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 用途分组（4/4）：未设用途（恒最后组） -->
+          <div class="ggroup">
+            <div class="ghead"><b>未设用途</b><span>1 条</span></div>
+            <div class="tgrid">
+              <div class="tile">
+                <div class="t1"><span class="nm">备用电池</span><span class="qty">× 8</span></div>
+                <div class="t2"><span>南山店 ×8</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ② 箱子详情 ==================================================== -->
+        <section class="screen" data-screen="box">
+          <div class="navbar"><button class="back" data-tab-go="home">‹</button><span class="ttl">箱子详情</span></div>
+
+          <div class="gcard" style="margin-top:8px;">
+            <div class="cname"><b>3号箱</b><span class="tag warn">未封箱</span></div>
+            <div class="inforow" style="margin-top:6px;"><span>物品 4 件 · 箱码 BX-0926-003</span></div>
+            <div class="inforow"><span>团队 南山店</span></div>
+            <div class="inforow"><span>开箱 2026-09-26 14:02 · 小叶</span></div>
+            <div class="inforow">
+              <span>位置</span><span class="v follow" data-box-loc="3号箱">仓库A</span>
+              <button class="go pulse" id="setLocBtn">设置</button>
+            </div>
+            <div class="acts">
+              <button class="btn primary">添加物品</button>
+              <button class="btn ok">封箱</button>
+              <button class="btn">导出清单</button>
+            </div>
+            <div class="hint">未封箱：可继续往箱内添加或移除物品，装箱完成后点封箱</div>
+          </div>
+
+          <div class="gcard">
+            <div class="ctitle">箱内物品</div>
+            <div class="icard">
+              <div class="thumb">无图</div>
+              <div class="ic-body">
+                <div class="ic-name">1. 收银纸</div>
+                <div class="ic-meta">团队耗材 · <span class="follow" data-box-loc="3号箱">仓库A</span></div>
+                <div class="ic-desc">09-26 14:20 入库</div>
+              </div>
+              <div class="ic-qty">8 卷</div>
+            </div>
+            <div class="icard">
+              <div class="thumb">无图</div>
+              <div class="ic-body">
+                <div class="ic-name">2. 购物袋</div>
+                <div class="ic-meta">团队耗材 · <span class="follow" data-box-loc="3号箱">仓库A</span></div>
+                <div class="ic-desc">09-26 14:22 入库</div>
+              </div>
+              <div class="ic-qty">3 包</div>
+            </div>
+            <div class="icard">
+              <div class="thumb">无图</div>
+              <div class="ic-body">
+                <div class="ic-name">3. 一次性雨衣</div>
+                <div class="ic-meta">团队耗材 · <span class="follow" data-box-loc="3号箱">仓库A</span></div>
+                <div class="ic-desc">09-27 10:05 入库</div>
+              </div>
+              <div class="ic-qty">10 件</div>
+            </div>
+            <div class="icard">
+              <div class="thumb">无图</div>
+              <div class="ic-body">
+                <div class="ic-name">4. 备用电源线</div>
+                <div class="ic-meta">设备器材 · <span class="follow" data-box-loc="3号箱">仓库A</span></div>
+                <div class="ic-desc">09-27 10:12 入库</div>
+              </div>
+              <div class="ic-qty">3 条</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ③ 档案详情（分类模式） ======================================== -->
+        <section class="screen" data-screen="master">
+          <div class="navbar"><button class="back" data-tab-go="home">‹</button><span class="ttl">收银纸</span></div>
+
+          <div class="gcard" style="margin-top:8px;">
+            <div class="msum">
+              <div class="thumb">无图</div>
+              <div>
+                <b>收银纸</b>
+                <span>共 14 卷 · 用途 团队耗材</span>
+              </div>
+            </div>
+            <div class="mtabs">
+              <span class="mtab on">在库物品 3</span>
+              <span class="mtab">含已清零 0</span>
+            </div>
+          </div>
+
+          <div id="masterGroups"></div>
+        </section>
+      </div>
+
+      <!-- 设置箱位置弹层 -->
+      <div class="mask" id="mask">
+        <div class="sheet" id="sheet">
+          <h3>选择箱位置</h3>
+          <div class="sheet-list" id="sheetList"></div>
+          <div class="sheet-foot">
+            <button class="cancel" id="sheetCancel">取消</button>
+            <button class="ok" id="sheetOk">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>这张稿子怎么玩</h2>
+    <ol>
+      <li>切到 <span class="k">② 箱子详情</span> → 点「位置」行右侧的 <span class="k">设置</span> → 选一个新位置（比如 仓库B）→ 确定。<br>
+          手机里所有出现「📦3号箱」的地方同步变化：箱详情的箱内物品位置段、档案详情的分组归位——这就是「箱内物品自动跟随更新」（实现为读侧派生，不写任何物品行）。</li>
+      <li><span class="k">① 物品首页</span>：分组=用途（未设用途恒最后）；条目第二行＝逐店量段「店名 ×n」（2026-09-28 二裁「只显示 X 店 xN，不显示位置和箱子，否则根本显示不下」——位置/箱不再上 tile，最多两行超出省略）。分组键＝<b>物品的用途</b>（2026-09-28 三裁）：同一分类下不同用途各成一格、格内量/分布各取该子集；档案自带的用途只作新建物品时的默认值，分组不读它。</li>
+      <li><span class="k">③ 档案详情</span>：收银纸 3 行分别在「仓库A（📦3号箱）」「收银台」「未设位置（📦设备箱）」三组——在箱行的位置按箱位置归组；在 ② 里把 3号箱 挪到 仓库B，这里第 1 行会整行挪到「仓库B」组。</li>
+      <li>缺货（快递面单）整格置灰、名称行后缀小号「缺货」标；条目左侧带 <span class="k">80rpx 分类微图</span>（＝档案主图，2026-09-28 追改；该档案无图时整格单列满宽、不留灰块——demo 里有「图」块的就是有图档）。</li>
+      <li>2026-09-28 视觉三追改（老板）：① 量段一律<b>不显示单位</b>（「× 14 卷」→「× 14」；单位混用保留逐项分列「× 3 + 2」）；② 微图<b>贴左/上/下边框、满格高</b>（高度走显式 <code>height: 100%</code>——小程序 <code>&lt;image&gt;</code> 不吃 top/bottom 对拉），上下左右零内边距，图角随格体圆角裁切；③ 用途分组<b>去卡面</b>，组头降为纯文本行、tile 直落页面底——两个并排因此每格横向多出约 2×11px。</li>
+      <li>2026-09-28 二裁（老板）：tile 第二行<b>只出逐店「店名 ×n」</b>，位置/箱不上 tile；图示已照改。<b>〔2026-09-28 追改②〕</b> 他店段行卡亦退役——两段（本店/他店）皆为用途分组 tile，他店 tile 钻取不带 <code>team_id</code>（租户全览）；位置组合串与箱名截断在首页全线下线。</li>
+      <li>2026-09-28 追改①（老板「增加全部分类下拉选择，顺序改为：用途 分类 位置」）：筛选行由两下拉改<b>三下拉</b>、左起 用途 / 分类 / 位置（图示已照改）；分类弹层＝单列平铺、末位「全部分类」清除项，选中后按 master_id 行级过滤（同位置/用途口径）。</li>
+    </ol>
+    <h2>口径备注（对应方案 §六 待确认清单）</h2>
+    <ul>
+      <li>箱未设位置 → 显示「未设位置」，不回落物品自己的货位（那是开箱回位用的，露出来会误导）。</li>
+      <li>tile 第二行＝逐店「店名 ×n」（全店模式下逐店并列，以「；」分隔）；单店模式只一片。位置组合串「店名 位置 📦箱 ×量」<b>已随 2026-09-28 追改②全线下线</b>（他店段行卡退役，两段同款 tile）。</li>
+      <li>箱名 4 字截断随 2026-09-28 追改②自本页下线（他店段行卡退役）；其它页（箱详情、档案详情）保持全名。</li>
+      <li>分类微图尺寸取 80rpx（40px）行内左列；要更大/更小或改满宽横图，确认时一并裁定（替代原「无缩略图」默认档）。</li>
+      <li>弹层取「点选 + 确定」交互（对应真实 s-picker）；demo 内点选即预览，确定后生效。</li>
+    </ul>
+    <button class="resetbtn" id="resetBtn">重置演示</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LOCS = ['仓库A', '仓库B', '收银台', '办公区', '前台'];
+  const BOX = '3号箱';
+  // 箱位置状态（本 demo 的「服务端」）：设备箱/春节礼盒存放箱 未设位置
+  const state = { boxLoc: { [BOX]: '仓库A' } };
+  let pending = null;
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const locOf = (box) => state.boxLoc[box] || '未设位置';
+
+  /* 档案详情行数据（收银纸 3 行） */
+  const rows = [
+    { no: 1, qty: '8 卷', purpose: '团队耗材', desc: '09-26 14:20 入库', box: BOX, loc: null },
+    { no: 2, qty: '4 卷', purpose: '团队耗材', desc: '09-24 09:12 入库', box: null, loc: '收银台' },
+    { no: 3, qty: '2 卷', purpose: '团队耗材', desc: '09-20 16:40 入库', box: '设备箱', loc: null },
+  ];
+  const displayLoc = (r) => (r.box ? locOf(r.box) : (r.loc || '未设位置'));
+
+  /* ①③ 的位置文本跟随（在箱行 → 箱位置） */
+  function refreshLocs() {
+    $$('[data-box-loc]').forEach((el) => { el.textContent = locOf(el.dataset.boxLoc); });
+  }
+
+  /* ③ 档案详情：按显示位置分组，组序＝组内最小行号（保序） */
+  function renderMaster() {
+    const groups = new Map();
+    rows.forEach((r) => {
+      const key = displayLoc(r);
+      if (!groups.has(key) || r.no < groups.get(key).min) {
+        const g = groups.get(key) || { key, min: r.no, rows: [] };
+        g.min = Math.min(g.min, r.no);
+        g.rows.push(r);
+        groups.set(key, g);
+      }
+    });
+    const ordered = [...groups.values()].sort((a, b) => a.min - b.min);
+    $('#masterGroups').innerHTML = ordered.map((g) => `
+      <div class="gcard">
+        <div class="mhead">南山店 × ${g.key}</div>
+        ${g.rows.map((r) => `
+          <div class="icard">
+            <div class="thumb">无图</div>
+            <div class="ic-body">
+              <div class="ic-name">${r.no}. 收银纸${r.box ? `<span class="pill">📦${r.box}</span>` : ''}</div>
+              <div class="ic-meta">${r.purpose}</div>
+              <div class="ic-desc">${r.desc}</div>
+            </div>
+            <div class="ic-qty">${r.qty}</div>
+          </div>`).join('')}
+      </div>`).join('');
+  }
+
+  /* 弹层：点选 + 确定（对应真实 s-picker） */
+  function renderSheet() {
+    const cur = state.boxLoc[BOX] || '';
+    const opts = LOCS.map((l) => ({ v: l, label: l })).concat([{ v: '', label: '清除位置', clear: true }]);
+    $('#sheetList').innerHTML = opts.map((o) => `
+      <button class="srow ${o.v === cur ? 'cur' : ''} ${o.clear ? 'clear' : ''}" data-v="${o.v}">
+        <span>${o.label}</span><span class="ck">✓</span>
+      </button>`).join('');
+  }
+
+  function openSheet() {
+    pending = state.boxLoc[BOX] || '';
+    renderSheet();
+    $('#mask').classList.add('on');
+  }
+  function closeSheet() { $('#mask').classList.remove('on'); }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+  }
+
+  function applyAll() {
+    refreshLocs();
+    renderMaster();
+    renderSheet();
+  }
+
+  /* ── 事件 ── */
+  $('#tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (btn) switchTab(btn.dataset.tab);
+  });
+  document.addEventListener('click', (e) => {
+    const back = e.target.closest('[data-tab-go]');
+    if (back) { switchTab(back.dataset.tabGo); return; }
+  });
+
+  function switchTab(name) {
+    $$('#tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === name));
+    const sc = $(`.screen[data-screen="${name}"]`);
+    if (sc) sc.scrollTop = 0;
+  }
+
+  $('#setLocBtn').addEventListener('click', openSheet);
+  $('#sheetCancel').addEventListener('click', closeSheet);
+  $('#mask').addEventListener('click', (e) => { if (e.target.id === 'mask') closeSheet(); });
+  $('#sheetList').addEventListener('click', (e) => {
+    const row = e.target.closest('.srow');
+    if (!row) return;
+    pending = row.dataset.v;
+    $$('.srow', $('#sheetList')).forEach((r) => r.classList.toggle('cur', r.dataset.v === pending));
+  });
+  $('#sheetOk').addEventListener('click', () => {
+    if (pending) state.boxLoc[BOX] = pending; else delete state.boxLoc[BOX];
+    closeSheet();
+    applyAll();
+    toast(pending ? `箱位置已更新为「${pending}」` : '已清除箱位置');
+  });
+
+  $('#resetBtn').addEventListener('click', () => {
+    state.boxLoc = { [BOX]: '仓库A' };
+    applyAll();
+    toast('演示已重置');
+  });
+
+  applyAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "usingComponents": {
+    "schema-form": "../schema-form/index",
+    "s-time": "../s-time/index",
+    "s-user": "../s-user/index",
+    "s-skeleton": "../s-skeleton/index"
+  }
+}

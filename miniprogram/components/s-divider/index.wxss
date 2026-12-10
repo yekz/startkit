@@ -1,0 +1,43 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-divider：分割线，支持中间文字或自定义内容 */
+.s-divider {
+  display: flex;
+  align-items: center;
+  margin: 24rpx 0;
+}
+
+.s-divider::before,
+.s-divider::after {
+  content: '';
+  flex: 1;
+  height: 0.5px;
+  background: var(--border);
+}
+
+.s-divider-dashed::before,
+.s-divider-dashed::after {
+  border-top: 0.5px dashed var(--border);
+  background: transparent;
+  height: 0;
+}
+
+.s-divider-content {
+  display: flex;
+  align-items: center;
+  padding: 0 16rpx;
+}
+
+.s-divider-text {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

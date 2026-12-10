@@ -1,0 +1,87 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-action-group： 操作按钮组容器
+   统一「一组操作按钮」的布局容器，覆盖三类场景：
+   - 卡片内操作区（card=true）：白浮层 + 标题 + wrap 按钮组
+   - 行内操作区（card=false）：仅 gap 对齐的 wrap 按钮
+   - 垂直操作区（layout=vertical）：按钮垂直堆叠，stretch 撑满
+   - 对齐方式（align）：支持 left / center / right（默认 right） */
+
+.s-action-group {
+  display: flex;
+  flex-direction: column;
+  /* 标题 color:inherit 兜底 --text（深色主题提亮，防继承原生黑） */
+  color: var(--text);
+}
+
+/* 行内模式（card=false）：与上方内容拉开垂直间距（组件间间距 ≥ 组内间距，邻近原则）
+   默认 mt24；行内并排场景（flex row 内）页面可传 --action-group-mt:0 覆盖归零 */
+.s-action-group:not(.s-action-group-card) {
+  margin-top: var(--action-group-mt, var(--sp-md, 24rpx));
+}
+
+/* 卡片包裹态：同 .card 规格（radius 24/sh-card） */
+.s-action-group-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-lg);
+  box-shadow: var(--shadow-2);
+}
+
+/* 组头部：同 s-cell-group-head 规格 */
+.s-action-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-bottom: var(--sp-md);
+}
+
+.s-action-group-title {
+  font-size: var(--font-lg); /* 46rpx→var(--font-lg) 40rpx，与 s-section 容器标题统一 */
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.s-action-group-subtitle {
+  font-size: var(--font-xs);
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+/* 默认水平 wrap 布局：组内 gap 16rpx（8px × 2，按钮组内间距 < 组件间间距，邻近原则） */
+.s-action-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  align-items: center;
+}
+
+/* 对齐方式 */
+.s-action-group-align-left {
+  justify-content: flex-start;
+}
+
+.s-action-group-align-center {
+  justify-content: center;
+}
+
+.s-action-group-align-right {
+  justify-content: flex-end;
+}
+
+/* 垂直布局：按钮垂直堆叠 + stretch */
+.s-action-group-vertical .s-action-group-body {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

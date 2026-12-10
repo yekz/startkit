@@ -1,0 +1,58 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-form-item： 表单项容器 */
+.s-form-item {
+  margin-bottom: var(--sp-md);
+}
+
+.s-form-item-label {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  margin-bottom: var(--sp-xs2);
+  font-size: var(--font-sm);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* inlineError：error 行内右靠用 margin-left:auto（label 行有三个子节点，用 justify-content
+ * 会连「标题 + 必填 *」一并摊开，破坏星号紧贴标题的全系统版式） */
+.s-form-item-error-inline {
+  font-size: 22rpx;
+  font-weight: 400;
+  color: var(--danger);
+  margin-left: auto;
+  padding-left: var(--sp-sm);
+}
+
+.s-form-item-required {
+  color: var(--danger);
+}
+
+.s-form-item-help {
+  display: block;
+  margin-top: var(--sp-xs);
+  font-size: 22rpx; /* 11px × 2 */
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.s-form-item-error {
+  display: block;
+  margin-top: var(--sp-xs);
+  font-size: 22rpx;
+  color: var(--danger);
+}
+
+/* 错误态红边框：由 s-input 组件自身 .s-input-error 类处理（微信组件
+ * styleIsolation=isolated 禁止标签选择器 + 不支持 :deep()，穿透样式需用
+ * apply-shared 或 externalClasses；此处依赖子组件自实现错误态样式） */
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

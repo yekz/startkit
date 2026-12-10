@@ -1,0 +1,1540 @@
+{
+  "admin_login_qrs": {
+    "count": 2,
+    "files": [
+      "coverage-auth.test.js"
+    ]
+  },
+  "after_sale_order": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "form_submissions.ref_type 的 canon 业务值（售后单），字符串列非主键"
+  },
+  "after_sale_orders": {
+    "count": 4,
+    "files": [
+      "ai-domains.test.js",
+      "us-e2e-today-board.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（售后单表），非 id"
+  },
+  "after_sale_source": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 字段名/export_key（after_sale_orders 列），非 id"
+  },
+  "aftersale_create": {
+    "count": 3,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon form_mount_slot 枚举值（售后建单挂载点），非 id"
+  },
+  "aftersale_overdue": {
+    "count": 2,
+    "files": [
+      "coverage-points.test.js"
+    ],
+    "reason": "canon points_ledger_source 枚举值（售后漏跟进自动扣分），非 id"
+  },
+  "ai_check": {
+    "count": 4,
+    "files": [
+      "coverage-task.test.js",
+      "us-e2e-task.test.js"
+    ],
+    "reason": "canon 退役列名（task_templates 旧核验列，147 号迁移删列）—— D4 断言其不在响应 DTO 中，字符串属性键非 id 值"
+  },
+  "ai_conversations": {
+    "count": 9,
+    "files": [
+      "ai-global.test.js",
+      "coverage-ai.test.js"
+    ]
+  },
+  "ai_messages": {
+    "count": 3,
+    "files": [
+      "ai-global.test.js",
+      "coverage-ai.test.js"
+    ]
+  },
+  "ai_passed": {
+    "count": 1,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "canon shift_handover_status 枚举值（AI 通过），非 id"
+  },
+  "approval_tasks": {
+    "count": 23,
+    "files": [
+      "coverage-approval.test.js",
+      "coverage-leave.test.js",
+      "page-driven-approval.test.js",
+      "page-driven-expense.test.js",
+      "page-driven-leave.test.js",
+      "page-driven-moving.test.js",
+      "page-driven-swap.test.js",
+      "page-driven-workbench.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "arrival_date": {
+    "count": 2,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon 字段名/export_key（defect_orders 到货日期列），非 id"
+  },
+  "audit_logs": {
+    "count": 2,
+    "files": [
+      "coverage-admin.test.js"
+    ]
+  },
+  "b1": {
+    "count": 9,
+    "files": [
+      "coverage-lending.test.js"
+    ]
+  },
+  "base64": {
+    "count": 4,
+    "files": [
+      "harness.js",
+      "wx-proxy-fidelity.test.js",
+      "page-driven-hot.test.js"
+    ],
+    "reason": "Buffer 编码名（`toString('base64')`／data URI 的 `;base64,` 段），与 utf8/sha256 同族，非 id"
+  },
+  "box_items": {
+    "count": 10,
+    "files": [
+      "harness.js",
+      "page-driven-item-box.test.js",
+      "page-driven-moving.test.js",
+      "page-driven.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— box_items 装箱关系成员表（批箱-2 唯一权威），seedCanon/断言/helper 读表名，非 id"
+  },
+  "box_unpack": {
+    "count": 1,
+    "files": [
+      "coverage-box.test.js"
+    ],
+    "reason": "canon stock_log_type 枚举值（搬家箱拆箱流水，canon.d/data.enums.yaml），字符串列非主键"
+  },
+  "c1": {
+    "count": 1,
+    "files": [
+      "pages.test.js"
+    ]
+  },
+  "cf1": {
+    "count": 3,
+    "files": [
+      "coverage-task.test.js"
+    ]
+  },
+  "change_request": {
+    "count": 5,
+    "files": [
+      "coverage-request.test.js",
+      "page-driven-moving.test.js"
+    ]
+  },
+  "change_request_approvals": {
+    "count": 2,
+    "files": [
+      "page-driven-moving.test.js"
+    ]
+  },
+  "change_requests": {
+    "count": 8,
+    "files": [
+      "coverage-approval.test.js",
+      "flow-inventory-review-nav.test.js",
+      "page-driven-moving.test.js",
+      "page-driven-review.test.js",
+      "page-driven-workbench.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "child_process": {
+    "count": 1,
+    "files": [
+      "harness.js"
+    ]
+  },
+  "color_diff": {
+    "count": 1,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon defect_reason 枚举值（色差），非 id"
+  },
+  "cp_a": {
+    "count": 2,
+    "files": [
+      "page-driven-task.test.js"
+    ]
+  },
+  "cp_b": {
+    "count": 1,
+    "files": [
+      "page-driven-task.test.js"
+    ]
+  },
+  "customer_name": {
+    "count": 2,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 字段名/export_key（顾客姓名），非 id"
+  },
+  "customer_phone": {
+    "count": 2,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 字段名/export_key（顾客手机号），非 id"
+  },
+  "defect_create": {
+    "count": 3,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon form_mount_slot 枚举值（瑕疵建单挂载点），非 id"
+  },
+  "defect_order": {
+    "count": 1,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "form_submissions.ref_type 的 canon 业务值（瑕疵单），字符串列非主键"
+  },
+  "defect_orders": {
+    "count": 3,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（瑕疵单表），非 id"
+  },
+  "dev1": {
+    "count": 2,
+    "files": [
+      "coverage-auth.test.js"
+    ]
+  },
+  "e1": {
+    "count": 2,
+    "files": [
+      "client-error-report.test.js"
+    ]
+  },
+  "e2": {
+    "count": 1,
+    "files": [
+      "client-error-report.test.js"
+    ]
+  },
+  "entity_follows": {
+    "count": 2,
+    "files": [
+      "page-driven-follow.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（单据关注表），非 id"
+  },
+  "err_mon_cnt": {
+    "count": 1,
+    "files": [
+      "coverage-error-monitor.test.js"
+    ],
+    "reason": "wx storage 键名（前端错误监控日计数），配置键非 id（批三 N-35 测试）"
+  },
+  "err_mon_day": {
+    "count": 1,
+    "files": [
+      "coverage-error-monitor.test.js"
+    ],
+    "reason": "wx storage 键名（前端错误监控日界标记），配置键非 id（批三 N-35 测试）"
+  },
+  "expense_approvals": {
+    "count": 9,
+    "files": [
+      "coverage-approval.test.js",
+      "defects.test.js",
+      "page-driven-approval.test.js",
+      "page-driven-expense.test.js",
+      "page-driven-workbench.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "expiry_date": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "canon 字段名（items.expiry_date 保质期列）——dataset.field 派发用的列名常量，非 id"
+  },
+  "field_1": {
+    "count": 1,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "finance_approver_openid": {
+    "count": 22,
+    "files": [
+      "ai-global.test.js",
+      "coverage-admin.test.js",
+      "coverage-ai.test.js",
+      "coverage-approval.test.js",
+      "coverage-auth.test.js",
+      "coverage-box.test.js"
+    ]
+  },
+  "form_mounts": {
+    "count": 2,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "form_schema_versions": {
+    "count": 2,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "form_schemas": {
+    "count": 2,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "form_submissions": {
+    "count": 1,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（交接班双表统一后的表单提交表），非 id"
+  },
+  "from_location_id": {
+    "count": 1,
+    "files": [
+      "coverage-box.test.js"
+    ]
+  },
+  "from_user_name": {
+    "count": 1,
+    "files": [
+      "coverage-schedule.test.js"
+    ],
+    "reason": "canon 字段名（swap detail 出参键）——断言该键**不存在**的 in 检查，非 id"
+  },
+  "ghost_type": {
+    "count": 3,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "测试专用的「未收录 notify_type」占位值（notifications.notify_type 字符串枚举列），用于验证前端标签回落原始 key，非 id"
+  },
+  "global_config": {
+    "count": 22,
+    "files": [
+      "ai-global.test.js",
+      "coverage-admin.test.js",
+      "coverage-ai.test.js",
+      "coverage-approval.test.js",
+      "coverage-auth.test.js",
+      "coverage-box.test.js"
+    ]
+  },
+  "h1": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "2026-10-20 平台化删 kb 域时误摘（原册把它挂在 page-driven-kb.test.js 名下）：该桩实为 page-driven-ai.test.js 的 AI 历史分页用例，与 h3 同族同因——AI 历史分页用例的 historyMessages 消息文本桩（'h1'…'h7' 是一页 7 条消息的正文占位，断言只比数组形状），非 id；a14bab134 引入"
+  },
+  "h2": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "同 h1：与 h3 同族的 AI 历史分页消息文本桩，非 id（2026-10-20 误摘后订正补回）"
+  },
+  "h3": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "AI 历史分页用例的 historyMessages **消息文本桩**（'h1'…'h7' 是一页 7 条消息的正文占位，断言只比数组形状），非 id；该用例由 a14bab134（[TS strict 渐进⑧]）写下、名册当时未回写⇒本批顺手补登"
+  },
+  "h4": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "同 h3：AI 历史分页用例的消息文本桩，非 id（a14bab134 引入，本批补登）"
+  },
+  "h5": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "同 h3：AI 历史分页用例的消息文本桩，非 id（a14bab134 引入，本批补登）"
+  },
+  "h6": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "同 h3：AI 历史分页用例的消息文本桩，非 id（a14bab134 引入，本批补登）"
+  },
+  "h7": {
+    "count": 1,
+    "files": [
+      "page-driven-ai.test.js"
+    ],
+    "reason": "同 h3：AI 历史分页用例的消息文本桩，非 id（a14bab134 引入，本批补登）"
+  },
+  "handover_checklist": {
+    "count": 31,
+    "files": [
+      "form-mount-panel.test.js",
+      "form-mount-panel-multimount.test.js"
+    ],
+    "reason": "canon form_mount_slot 枚举值（交接清单挂载点，form_mounts.slot 是 VARCHAR 非主键）；与同族 handover_content 同判据"
+  },
+  "handover_content": {
+    "count": 1,
+    "files": [
+      "page-driven-workbench.test.js"
+    ],
+    "reason": "canon form_mount_slot 枚举值（交接内容挂载点）；2026-09-09 瑕疵模块联调时发现该存量未登记，非本模块引入"
+  },
+  "impersonation_sessions": {
+    "count": 2,
+    "files": [
+      "coverage-member.test.js"
+    ]
+  },
+  "in_stock": {
+    "count": 73,
+    "files": [
+      "coverage-admin.test.js",
+      "coverage-item.test.js",
+      "coverage-lending.test.js",
+      "coverage-request.test.js",
+      "flow-inventory-review-nav.test.js",
+      "flow-masterdetail.test.js"
+    ]
+  },
+  "in_team": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 售后来源枚举 option value（店内），字符串列非 id"
+  },
+  "item_masters": {
+    "count": 41,
+    "files": [
+      "coverage-item.test.js",
+      "flow-inventory-review-nav.test.js",
+      "flow-masterdetail.test.js",
+      "inventory-teamscope.test.js",
+      "page-driven-item.test.js",
+      "page-driven-lending.test.js"
+    ]
+  },
+  "leave_approvals": {
+    "count": 10,
+    "files": [
+      "coverage-approval.test.js",
+      "coverage-leave.test.js",
+      "page-driven-approval.test.js",
+      "page-driven-leave.test.js",
+      "page-driven-workbench.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "leave_balances": {
+    "count": 1,
+    "files": [
+      "us-e2e-leave-render.test.js"
+    ]
+  },
+  "leave_result": {
+    "count": 1,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "notification 业务类型枚举（通知 category 值），非 id"
+  },
+  "low_stock": {
+    "count": 1,
+    "files": [
+      "page-driven-nav.test.js"
+    ]
+  },
+  "min_qty": {
+    "count": 2,
+    "files": [
+      "coverage-shopping.test.js",
+      "us-e2e-shopping.test.js"
+    ]
+  },
+  "miniprogram_npm": {
+    "count": 1,
+    "files": [
+      "harness.js"
+    ]
+  },
+  "missing_part": {
+    "count": 1,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon defect_reason 枚举值（配件缺失），非 id"
+  },
+  "month_grant": {
+    "count": 1,
+    "files": [
+      "coverage-points.test.js"
+    ]
+  },
+  "multi_select": {
+    "count": 1,
+    "files": [
+      "component-behavior.test.js"
+    ],
+    "reason": "canon 表单组件类型枚举（多选），非 id"
+  },
+  "n1": {
+    "count": 23,
+    "files": [
+      "coverage-approval.test.js",
+      "coverage-leave.test.js",
+      "page-driven-approval.test.js",
+      "page-driven-expense.test.js",
+      "page-driven-leave.test.js",
+      "page-driven-moving.test.js",
+      "page-driven-swap.test.js",
+      "page-driven-workbench.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "n2": {
+    "count": 2,
+    "files": [
+      "page-driven-swap.test.js"
+    ]
+  },
+  "n3": {
+    "count": 2,
+    "files": [
+      "page-driven-swap.test.js"
+    ]
+  },
+  "node_modules": {
+    "count": 3,
+    "files": [
+      "harness.js"
+    ]
+  },
+  "node_name": {
+    "count": 1,
+    "files": [
+      "coverage-schedule.test.js"
+    ],
+    "reason": "canon 字段名（approval_tasks 审批链显示名键）——in 检查判契约字段齐备，非 id"
+  },
+  "not_a_reason": {
+    "count": 1,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "负例用的非法枚举值（断言 400），非 id"
+  },
+  "not_a_type": {
+    "count": 1,
+    "files": [
+      "coverage-request.test.js"
+    ]
+  },
+  "o_fk_": {
+    "count": 2,
+    "files": [
+      "page-driven-bind.test.js"
+    ],
+    "reason": "影子账号让位占位 openid 前缀（o_fk_<id>_<ts>），非 id"
+  },
+  "order_no": {
+    "count": 2,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 字段名/export_key（订单号），非 id"
+  },
+  "order_value": {
+    "count": 2,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 字段名/export_key（订单销售价值），非 id"
+  },
+  "out_of_stock": {
+    "count": 1,
+    "files": [
+      "coverage-item.test.js"
+    ]
+  },
+  "pending_dispose": {
+    "count": 11,
+    "files": [
+      "coverage-request.test.js",
+      "flow-inventory-review-nav.test.js",
+      "page-driven-item.test.js",
+      "page-driven-review.test.js",
+      "us-e2e-request-render.test.js",
+      "us-e2e-request.test.js"
+    ]
+  },
+  "person_select": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 表单字段类型枚举（person_select），非 id"
+  },
+  "points_balances": {
+    "count": 3,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（积分余额表），非 id"
+  },
+  "points_categories": {
+    "count": 2,
+    "files": [
+      "coverage-points.test.js",
+      "page-driven-points.test.js"
+    ],
+    "reason": "canon 集合名（鸡腿分类表，seedCanon 播种时传集合名），非 id；2026-09-10 分类化新增"
+  },
+  "points_ledger": {
+    "count": 4,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（积分流水表），非 id"
+  },
+  "price_adjust": {
+    "count": 29,
+    "files": [
+      "ai-global.test.js",
+      "coverage-admin.test.js",
+      "coverage-ai.test.js",
+      "coverage-approval.test.js",
+      "coverage-auth.test.js",
+      "coverage-box.test.js"
+    ]
+  },
+  "published_at": {
+    "count": 1,
+    "files": [
+      "fixtures/canon-fixture.js"
+    ]
+  },
+  "punch_early": {
+    "count": 1,
+    "files": [
+      "coverage-points.test.js"
+    ],
+    "reason": "canon points_ledger_source 枚举值（早退自动扣分），非 id"
+  },
+  "punch_lack": {
+    "count": 1,
+    "files": [
+      "coverage-points.test.js"
+    ],
+    "reason": "canon points_ledger_source/points_penalty_scene 枚举值（缺卡自动扣分，非 id）；2026-09-14 缺卡 cron 方案落地、2026-09-15 断言引入"
+  },
+  "punch_late": {
+    "count": 4,
+    "files": [
+      "ai-domains.test.js",
+      "coverage-points.test.js"
+    ],
+    "reason": "canon points_ledger_source 枚举值（迟到自动扣分），非 id"
+  },
+  "punch_on": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon form_mount_slot 枚举值（上班打卡挂载点），非 id"
+  },
+  "punch_submit": {
+    "count": 2,
+    "files": [
+      "coverage-schedule.test.js"
+    ],
+    "reason": "PunchService.submitPunch 写入 on_record 的真实业务值（server/app/services/PunchService.ts:249）；on_record 为 object 列非 id，属业务字符串须登记基线"
+  },
+  "reason_images": {
+    "count": 2,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 表单字段名/export_key（售后详情图片，after_sale_orders 列），非 id"
+  },
+  "reason_other": {
+    "count": 2,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon 字段名/export_key（defect_orders 其它原因说明列），非 id"
+  },
+  "reason_text": {
+    "count": 2,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 表单字段名/export_key（售后详情，after_sale_orders 列），非 id"
+  },
+  "role_builtin_end_user": {
+    "count": 1,
+    "files": [
+      "coverage-role.test.js"
+    ],
+    "reason": "canon builtin_roles 的角色 slug —— roles 主键是整型，slug↔id 换算单源 server/app/auth/builtin-role-ids.ts；测试按 canon_id 字符串取角色模板，字符串属性键非 id 值"
+  },
+  "role_builtin_manager": {
+    "count": 1,
+    "files": [
+      "coverage-role.test.js"
+    ],
+    "reason": "canon builtin_roles 的角色 slug —— roles 主键是整型，slug↔id 换算单源 server/app/auth/builtin-role-ids.ts；测试按 canon_id 字符串取角色模板，字符串属性键非 id 值"
+  },
+  "role_builtin_owner": {
+    "count": 1,
+    "files": [
+      "coverage-role.test.js"
+    ],
+    "reason": "canon builtin_roles 的角色 slug —— roles 主键是整型，slug↔id 换算单源 server/app/auth/builtin-role-ids.ts；测试按 canon_id 字符串取角色模板，字符串属性键非 id 值"
+  },
+  "role_builtin_platform_admin": {
+    "count": 1,
+    "files": [
+      "coverage-role.test.js"
+    ],
+    "reason": "canon builtin_roles 的角色 slug —— roles 主键是整型，slug↔id 换算单源 server/app/auth/builtin-role-ids.ts；测试按 canon_id 字符串取角色模板，字符串属性键非 id 值"
+  },
+  "role_builtin_staff": {
+    "count": 1,
+    "files": [
+      "coverage-role.test.js"
+    ],
+    "reason": "canon builtin_roles 的角色 slug —— roles 主键是整型，slug↔id 换算单源 server/app/auth/builtin-role-ids.ts；测试按 canon_id 字符串取角色模板，字符串属性键非 id 值"
+  },
+  "s1": {
+    "count": 1,
+    "files": [
+      "client-error-report.test.js"
+    ]
+  },
+  "s2": {
+    "count": 1,
+    "files": [
+      "client-error-report.test.js"
+    ]
+  },
+  "sales_person": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 表单字段名（负责销售），非 id"
+  },
+  "sales_user_id": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon export_key（after_sale_orders 列），非 id"
+  },
+  "schedule_flow_items": {
+    "count": 1,
+    "files": [
+      "coverage-schedule-flow.test.js"
+    ]
+  },
+  "self_select": {
+    "count": 2,
+    "files": [
+      "coverage-leave.test.js",
+      "us-e2e-leave.test.js"
+    ]
+  },
+  "sha256": {
+    "count": 1,
+    "files": [
+      "build-cache.js"
+    ]
+  },
+  "shift_handovers": {
+    "count": 3,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— seedCanon 播种集合名（交接班表），非 id"
+  },
+  "shift_punch": {
+    "count": 2,
+    "files": [
+      "ai-domains.test.js"
+    ],
+    "reason": "form_submissions.ref_type 枚举值（交接班内容挂载于打卡行），非 id"
+  },
+  "shift_punches": {
+    "count": 1,
+    "files": [
+      "page-driven-workbench.test.js"
+    ]
+  },
+  "shift_swap": {
+    "count": 14,
+    "files": [
+      "coverage-schedule.test.js",
+      "page-driven-swap.test.js"
+    ]
+  },
+  "shift_swap_approvals": {
+    "count": 2,
+    "files": [
+      "page-driven-swap.test.js"
+    ]
+  },
+  "shift_swaps": {
+    "count": 3,
+    "files": [
+      "page-driven-swap.test.js",
+      "page-driven-workbench.test.js"
+    ]
+  },
+  "shift_templates": {
+    "count": 12,
+    "files": [
+      "page-driven-schedule.test.js",
+      "page-driven-swap.test.js",
+      "page-driven-workbench.test.js",
+      "us-e2e-schedule-render.test.js"
+    ]
+  },
+  "shopping_list": {
+    "count": 3,
+    "files": [
+      "page-driven-shopping.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "single_select": {
+    "count": 1,
+    "files": [
+      "coverage-aftersale.test.js"
+    ],
+    "reason": "canon 表单组件类型枚举（单选），非 id"
+  },
+  "size_issue": {
+    "count": 1,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon defect_reason 枚举值（尺码不符），非 id"
+  },
+  "stock_log": {
+    "count": 1,
+    "files": [
+      "page-driven-item.test.js"
+    ]
+  },
+  "stock_request_": {
+    "count": 1,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "三通知点的公共前缀，用于 indexOf 分组过滤未读角标（非具体 id/枚举值本身），2026-09-29 批"
+  },
+  "stock_request_approved": {
+    "count": 4,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "canon notification_type 枚举值（三域单据「已被接收」通知点，2026-09-29 借用/调拨/搬家接入通知中心批），字符串枚举非 id"
+  },
+  "stock_request_rejected": {
+    "count": 3,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "canon notification_type 枚举值（三域单据「被拒绝」通知点，2026-09-29 批），字符串枚举非 id"
+  },
+  "stock_request_submitted": {
+    "count": 4,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "canon notification_type 枚举值（三域单据「新单提报」通知点，2026-09-29 批），字符串枚举非 id"
+  },
+  "stocktake_loss": {
+    "count": 1,
+    "files": [
+      "page-driven-item.test.js"
+    ],
+    "reason": "出库原因枚举键（OUT_REASONS.key 断言），字符串枚举非 id（批三 N-14 测试）"
+  },
+  "team_id": {
+    "count": 1,
+    "files": [
+      "fixtures/canon-fixture.js"
+    ]
+  },
+  "team_members": {
+    "count": 62,
+    "files": [
+      "ai-global.test.js",
+      "coverage-admin.test.js",
+      "coverage-ai.test.js",
+      "coverage-approval.test.js",
+      "coverage-auth.test.js",
+      "coverage-box.test.js"
+    ]
+  },
+  "syt_token": {
+    "count": 1,
+    "files": [
+      "coverage-points.test.js"
+    ]
+  },
+  "task_complete": {
+    "count": 3,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "task_instance": {
+    "count": 3,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "task_instances": {
+    "count": 13,
+    "files": [
+      "coverage-task.test.js",
+      "page-driven-task.test.js",
+      "page-driven.test.js"
+    ]
+  },
+  "task_lists": {
+    "count": 1,
+    "files": [
+      "coverage-task.test.js"
+    ]
+  },
+  "task_overdue": {
+    "count": 1,
+    "files": [
+      "coverage-points.test.js"
+    ],
+    "reason": "canon points_ledger_source 枚举值（任务超时自动扣分），非 id"
+  },
+  "task_remind": {
+    "count": 1,
+    "files": [
+      "page-driven-notification.test.js"
+    ],
+    "reason": "notification 业务类型枚举（通知 category 值），非 id"
+  },
+  "task_template": {
+    "count": 1,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "task_templates": {
+    "count": 1,
+    "files": [
+      "coverage-task.test.js"
+    ]
+  },
+  "test_admin_login_qrs": {
+    "count": 3,
+    "files": [
+      "coverage-admin.test.js",
+      "coverage-auth.test.js",
+      "us-e2e-admin.test.js"
+    ]
+  },
+  "test_admin_sessions": {
+    "count": 1,
+    "files": [
+      "coverage-auth.test.js"
+    ]
+  },
+  "test_after_sale_followups": {
+    "count": 1,
+    "files": [
+      "page-driven-aftersale.test.js"
+    ],
+    "reason": "测试库表名（db.all 参数，售后跟进表），非 id"
+  },
+  "test_after_sale_orders": {
+    "count": 1,
+    "files": [
+      "page-driven-aftersale.test.js"
+    ],
+    "reason": "测试库表名（db.all 参数，售后单表），非 id"
+  },
+  "test_after_sale_status_logs": {
+    "count": 1,
+    "files": [
+      "page-driven-aftersale.test.js"
+    ],
+    "reason": "测试库表名（db.all 参数，售后状态留痕表），非 id"
+  },
+  "test_ai_conversations": {
+    "count": 2,
+    "files": [
+      "ai-global.test.js",
+      "coverage-ai.test.js"
+    ]
+  },
+  "test_approval_tasks": {
+    "count": 49,
+    "files": [
+      "coverage-expense.test.js",
+      "coverage-leave.test.js",
+      "coverage-request.test.js",
+      "coverage-schedule.test.js",
+      "page-driven-expense.test.js",
+      "page-driven-leave.test.js",
+      "page-driven-moving.test.js",
+      "page-driven-swap.test.js",
+      "us-e2e-expense-render.test.js",
+      "us-e2e-expense.test.js",
+      "us-e2e-leave.test.js"
+    ]
+  },
+  "test_audit_logs": {
+    "count": 1,
+    "files": [
+      "page-driven-moving.test.js"
+    ]
+  },
+  "test_box_items": {
+    "count": 2,
+    "files": [
+      "harness.js"
+    ],
+    "reason": "canon 集合（表）名 —— test_box_items 测试库成员表名（harness boxOfItem/boxedItemIds 读表），非 id"
+  },
+  "test_boxes": {
+    "count": 20,
+    "files": [
+      "coverage-box.test.js",
+      "page-driven-moving.test.js",
+      "us-e2e-box-render.test.js",
+      "us-e2e-box.test.js"
+    ]
+  },
+  "test_change_request_approvals": {
+    "count": 4,
+    "files": [
+      "coverage-request.test.js",
+      "page-driven-moving.test.js"
+    ]
+  },
+  "test_change_requests": {
+    "count": 30,
+    "files": [
+      "closed-loop.test.js",
+      "coverage-box.test.js",
+      "coverage-lending.test.js",
+      "coverage-request.test.js",
+      "page-driven-item.test.js",
+      "page-driven-moving.test.js"
+    ]
+  },
+  "test_comments": {
+    "count": 4,
+    "files": [
+      "coverage-expense.test.js",
+      "coverage-leave.test.js",
+      "page-driven-expense.test.js",
+      "page-driven-task.test.js"
+    ]
+  },
+  "test_defect_orders": {
+    "count": 2,
+    "files": [
+      "coverage-defect.test.js",
+      "page-driven-defect.test.js"
+    ],
+    "reason": "内部表名 —— db.all 直查缺陷单表校验派生字段落库（brand/sku/关联键），字符串列非 id"
+  },
+  "test_entity_follows": {
+    "count": 1,
+    "files": [
+      "page-driven-follow.test.js"
+    ],
+    "reason": "canon 集合（表）名 + harness 测试库前缀 —— db.all 回读关注行，非 id"
+  },
+  "test_error_log": {
+    "count": 1,
+    "files": [
+      "client-error-report.test.js"
+    ]
+  },
+  "test_expense_approvals": {
+    "count": 18,
+    "files": [
+      "coverage-expense.test.js",
+      "page-driven-expense.test.js",
+      "us-e2e-expense-render.test.js",
+      "us-e2e-expense.test.js"
+    ]
+  },
+  "test_expenses": {
+    "count": 23,
+    "files": [
+      "coverage-expense.test.js",
+      "page-driven-expense.test.js",
+      "us-e2e-expense-render.test.js",
+      "us-e2e-expense.test.js"
+    ]
+  },
+  "test_form_submissions": {
+    "count": 1,
+    "files": [
+      "form-submission-action.test.js"
+    ]
+  },
+  "test_impersonation_sessions": {
+    "count": 2,
+    "files": [
+      "page-driven-member.test.js"
+    ]
+  },
+  "test_item_masters": {
+    "count": 4,
+    "files": [
+      "coverage-admin.test.js",
+      "coverage-item.test.js",
+      "page-driven-ai.test.js",
+      "us-e2e-item.test.js"
+    ]
+  },
+  "test_items": {
+    "count": 95,
+    "files": [
+      "closed-loop.test.js",
+      "coverage-admin.test.js",
+      "coverage-box.test.js",
+      "coverage-item.test.js",
+      "coverage-lending.test.js",
+      "coverage-request.test.js"
+    ]
+  },
+  "test_leave_approvals": {
+    "count": 18,
+    "files": [
+      "coverage-leave.test.js",
+      "page-driven-leave.test.js",
+      "us-e2e-leave.test.js"
+    ]
+  },
+  "test_leave_balances": {
+    "count": 1,
+    "files": [
+      "coverage-leave.test.js"
+    ]
+  },
+  "test_leaves": {
+    "count": 30,
+    "files": [
+      "coverage-leave.test.js",
+      "page-driven-approval.test.js",
+      "page-driven-leave.test.js",
+      "us-e2e-leave-render.test.js",
+      "us-e2e-leave.test.js"
+    ]
+  },
+  "test_lendings": {
+    "count": 13,
+    "files": [
+      "coverage-lending.test.js",
+      "page-driven-lending.test.js",
+      "us-e2e-warranty-lending-render.test.js",
+      "us-e2e-warranty-lending.test.js"
+    ]
+  },
+  "test_locations": {
+    "count": 11,
+    "files": [
+      "coverage-item.test.js",
+      "page-driven-ai.test.js",
+      "page-driven-item.test.js",
+      "us-e2e-item.test.js",
+      "us-e2e-location-search-render.test.js"
+    ]
+  },
+  "test_points_ledger": {
+    "count": 1,
+    "files": [
+      "coverage-points.test.js"
+    ]
+  },
+  "test_punch_location_tickets": {
+    "count": 2,
+    "files": [
+      "coverage-schedule.test.js"
+    ],
+    "reason": "canon 集合（表）名 —— punch_location_tickets 签票表（测试库 test_ 前缀），db.all 读表名，非 id"
+  },
+  "test_purposes": {
+    "count": 6,
+    "files": [
+      "coverage-item.test.js"
+    ]
+  },
+  "test_regions": {
+    "count": 3,
+    "files": [
+      "us-e2e-region.test.js",
+      "us-e2e-schedule-region.test.js"
+    ]
+  },
+  "test_roles": {
+    "count": 26,
+    "files": [
+      "ai-global.test.js",
+      "coverage-admin.test.js",
+      "coverage-ai.test.js",
+      "coverage-approval.test.js",
+      "coverage-auth.test.js",
+      "coverage-box.test.js"
+    ]
+  },
+  "test_schedule_flow_items": {
+    "count": 1,
+    "files": [
+      "page-driven.test.js"
+    ],
+    "reason": "集合（表）名 —— db.all() 参数，非 fixture id 字面量（2026-09-10 排班流水刷新用例）"
+  },
+  "test_schedule_week_templates": {
+    "count": 1,
+    "files": [
+      "coverage-schedule.test.js"
+    ]
+  },
+  "test_schedules": {
+    "count": 29,
+    "files": [
+      "coverage-schedule.test.js",
+      "page-driven-schedule.test.js",
+      "us-e2e-schedule-render.test.js",
+      "us-e2e-schedule.test.js"
+    ]
+  },
+  "test_shift_punches": {
+    "count": 3,
+    "files": [
+      "coverage-schedule.test.js",
+      "page-driven-workbench.test.js"
+    ]
+  },
+  "test_shift_swap_approvals": {
+    "count": 9,
+    "files": [
+      "coverage-schedule.test.js",
+      "page-driven-swap.test.js"
+    ]
+  },
+  "test_shift_swaps": {
+    "count": 9,
+    "files": [
+      "coverage-schedule.test.js",
+      "page-driven-swap.test.js"
+    ]
+  },
+  "test_shift_templates": {
+    "count": 2,
+    "files": [
+      "coverage-schedule.test.js",
+      "us-e2e-schedule.test.js"
+    ]
+  },
+  "test_shopping_list": {
+    "count": 17,
+    "files": [
+      "coverage-shopping.test.js",
+      "page-driven-shopping.test.js",
+      "us-e2e-shopping-render.test.js",
+      "us-e2e-shopping.test.js"
+    ]
+  },
+  "test_stock_log": {
+    "count": 1,
+    "files": [
+      "page-driven-item.test.js"
+    ]
+  },
+  "test_members": {
+    "count": 3,
+    "files": [
+      "page-driven-join.test.js"
+    ],
+    "reason": "测试库原始表名（db.all 直查），非主键 id"
+  },
+  "test_invitations": {
+    "count": 2,
+    "files": [
+      "page-driven-join.test.js"
+    ],
+    "reason": "测试库原始表名（db.all 直查），非主键 id"
+  },
+  "test_team_members": {
+    "count": 29,
+    "files": [
+      "coverage-member.test.js",
+      "coverage-schedule.test.js",
+      "coverage-team.test.js",
+      "page-driven-bind.test.js",
+      "page-driven-member.test.js",
+      "page-driven-team.test.js"
+    ]
+  },
+  "test_teams": {
+    "count": 44,
+    "files": [
+      "closed-loop.test.js",
+      "coverage-box.test.js",
+      "coverage-lending.test.js",
+      "coverage-request.test.js",
+      "coverage-team.test.js",
+      "coverage-wifi.test.js"
+    ]
+  },
+  "test_tags": {
+    "count": 1,
+    "files": [
+      "coverage-item.test.js"
+    ]
+  },
+  "test_task_comments": {
+    "count": 4,
+    "files": [
+      "coverage-expense.test.js",
+      "coverage-leave.test.js",
+      "page-driven-expense.test.js",
+      "page-driven-task.test.js"
+    ]
+  },
+  "test_task_instances": {
+    "count": 21,
+    "files": [
+      "coverage-task.test.js",
+      "page-driven-task.test.js",
+      "us-e2e-task-render.test.js",
+      "us-e2e-task.test.js"
+    ]
+  },
+  "test_task_lists": {
+    "count": 1,
+    "files": [
+      "coverage-task.test.js"
+    ]
+  },
+  "test_task_templates": {
+    "count": 4,
+    "files": [
+      "coverage-team.test.js",
+      "us-e2e-task.test.js"
+    ]
+  },
+  "test_user_prefs": {
+    "count": 2,
+    "files": [
+      "coverage-auth.test.js"
+    ]
+  },
+  "test_user_region_roles": {
+    "count": 3,
+    "files": [
+      "us-e2e-region.test.js"
+    ]
+  },
+  "test_user_role_teams": {
+    "count": 2,
+    "files": [
+      "coverage-box.test.js",
+      "us-e2e-member.test.js"
+    ]
+  },
+  "test_users": {
+    "count": 13,
+    "files": [
+      "coverage-auth.test.js",
+      "coverage-member.test.js",
+      "page-driven-auth.test.js",
+      "page-driven-bind.test.js",
+      "us-e2e-login-render.test.js",
+      "us-e2e-member.test.js"
+    ]
+  },
+  "test_warranties": {
+    "count": 7,
+    "files": [
+      "page-driven-warranty.test.js",
+      "us-e2e-warranty-lending-render.test.js",
+      "us-e2e-warranty-lending.test.js"
+    ]
+  },
+  "test_wifi_requests": {
+    "count": 11,
+    "files": [
+      "coverage-wifi.test.js",
+      "flow-wifi-review.test.js",
+      "page-driven-wifi.test.js",
+      "us-e2e-wifi-render.test.js",
+      "us-e2e-wifi.test.js"
+    ]
+  },
+  "test_wifi_whitelist": {
+    "count": 13,
+    "files": [
+      "coverage-wifi.test.js",
+      "flow-wifi-review.test.js",
+      "page-driven-wifi.test.js",
+      "us-e2e-wifi-render.test.js",
+      "us-e2e-wifi.test.js"
+    ]
+  },
+  "ti_1": {
+    "count": 1,
+    "files": [
+      "page-driven-nav.test.js"
+    ]
+  },
+  "transfer_box_out": {
+    "count": 3,
+    "files": [
+      "coverage-box.test.js",
+      "page-driven-moving.test.js"
+    ]
+  },
+  "transfer_out": {
+    "count": 1,
+    "files": [
+      "page-driven-item.test.js"
+    ],
+    "reason": "出库原因枚举键（OUT_REASONS.key 断言），字符串枚举非 id（批三 N-14 测试）"
+  },
+  "u1": {
+    "count": 1,
+    "files": [
+      "page-driven.test.js"
+    ]
+  },
+  "u_1": {
+    "count": 2,
+    "files": [
+      "defects.test.js"
+    ]
+  },
+  "used_up": {
+    "count": 1,
+    "files": [
+      "coverage-request.test.js"
+    ]
+  },
+  "user_id": {
+    "count": 1,
+    "files": [
+      "us-e2e-ai.test.js"
+    ]
+  },
+  "user_region_roles": {
+    "count": 6,
+    "files": [
+      "inventory-teamscope.test.js",
+      "us-e2e-schedule-region.test.js"
+    ]
+  },
+  "user_role_teams": {
+    "count": 26,
+    "files": [
+      "ai-global.test.js",
+      "coverage-admin.test.js",
+      "coverage-ai.test.js",
+      "coverage-approval.test.js",
+      "coverage-auth.test.js",
+      "coverage-expense.test.js"
+    ]
+  },
+  "utf8": {
+    "count": 1,
+    "files": [
+      "defects.test.js"
+    ]
+  },
+  "wifi_requests": {
+    "count": 3,
+    "files": [
+      "flow-wifi-review.test.js",
+      "page-driven-wifi.test.js"
+    ]
+  },
+  "wifi_whitelist": {
+    "count": 1,
+    "files": [
+      "page-driven-wifi.test.js"
+    ]
+  },
+  "wx_placeholder_8888": {
+    "count": 1,
+    "files": [
+      "coverage-admin.test.js"
+    ]
+  },
+  "wx_real_9": {
+    "count": 4,
+    "files": [
+      "page-driven-bind.test.js"
+    ]
+  },
+  "xprj_shop_id": {
+    "count": 3,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon 停用列名（defect_orders 上两枚已停用的笑铺关联列，随 xprj 域下线退为库内停用列、零 DDL）—— 本档三处都是 `assert.ok(!('该键' in r))` 的**负例断言**（禁出网投影/列表行/详情 order 带出），字符串属性键非 id 值"
+  },
+  "xprj_spu_id": {
+    "count": 3,
+    "files": [
+      "coverage-defect.test.js"
+    ],
+    "reason": "canon 停用列名（defect_orders 上两枚已停用的笑铺关联列，随 xprj 域下线退为库内停用列、零 DDL）—— 本档三处都是 `assert.ok(!('该键' in r))` 的**负例断言**（禁出网投影/列表行/详情 order 带出），字符串属性键非 id 值"
+  }
+}

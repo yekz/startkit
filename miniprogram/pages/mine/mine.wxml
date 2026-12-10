@@ -1,0 +1,134 @@
+<s-watermark />
+<view class="page page--safe {{themeClass}}">
+  <!-- 沉浸式导航：tab 一级页无返回按钮无标题 -->
+  <s-navbar show-back="{{false}}" />
+  <!-- 用户卡｜.card.user-card/.avatar/.avatar-img→s-section+s-avatar，.btn-primary→s-button
+       去深暗改贴主题主色（s-card brand 变体，底=--brand 随主题） -->
+  <s-card brand="{{true}}">
+    <view class="user-card-wrap">
+    <block wx:if="{{loading}}">
+      <s-skeleton avatar avatarSize="96" lines="{{[
+        { avatar: true, avatarSize: 96, gap: 20, rows: [
+          { width: '40%', height: 32, radius: 8 },
+          { width: '60%', height: 24, radius: 8 }
+        ]}
+      ]}}"></s-skeleton>
+    </block>
+    <block wx:elif="{{user}}">
+      <view class="user-row">
+        <view class="avatar-wrap">
+          <!-- （微信官方「我的」形态）：整个头像 = chooseAvatar 原生按钮，
+               热区即 48px 头像本体（≥44pt 最小可点面）；「更新」角标为纯视觉提示
+               （pointer-events:none），非独立可点控件。 -->
+          <button
+            class="avatar-pick-btn"
+            open-type="chooseAvatar"
+            bind:tap="ensurePrivacy"
+            bind:chooseavatar="onChooseAvatar"
+            hover-class="avatar-pick-btn--hover"
+          >
+            <s-avatar src="{{user.avatar_url}}" text="{{avatarChar}}" size="48"></s-avatar>
+          </button>
+          <view class="avatar-edit-badge">更新</view>
+        </view>
+        <view class="grow">
+          <view class="user-name">{{user.display_name || user.nickname}}</view>
+          <!-- 修复：暗卡上文字须提亮档，teamName 保留完整信息（对比 #F47079 on #1A1919 ≈4.5:1） -->
+          <view class="team-on-dark">{{teamName || '未选择店铺'}}</view>
+          <!-- 【随积分域整域删除】原「本月鸡腿余额」胶囊（points-badge，按分类动态渲染）已下线。 -->
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <s-button type="primary" block text="微信一键登录" bind:tap="goLogin"></s-button>
+    </block>
+      <!-- 联名主题水印：用户卡右上角淡显当前主题 IP 图（themeImg 非空才显示） -->
+      <image wx:if="{{themeImg}}" class="more-watermark" src="{{themeImg}}" webp mode="aspectFit" />
+    </view>
+  </s-card>
+
+  <!-- 菜单｜s-section+s-list-row(menu) 圆角行堆叠 → s-cell-group+s-cell
+       单元格分组行（单卡全出血＋发丝分隔线；本组维持分组卡不拆逐行卡片） -->
+  <s-cell-group>
+    <!-- 【随积分域整域删除】原「鸡腿明细」cell（店员/店长入口）已下线。 -->
+    <s-cell wx:if="{{isOwner}}" title="团队管理" arrow hasIconSlot bind:tap="goTeams">
+      <text slot="icon" class="emoji-icon">🏪</text>
+    </s-cell>
+    <s-cell wx:if="{{isOwner}}" title="成员管理" arrow hasIconSlot bind:tap="goMembers">
+      <text slot="icon" class="emoji-icon">👥</text>
+    </s-cell>
+    <!-- 表单数据：各业务域挂载表单收集到的提交集中查看，仅老板可见 -->
+    <s-cell wx:if="{{isOwner}}" title="表单数据" arrow hasIconSlot bind:tap="goFormData">
+      <text slot="icon" class="emoji-icon">📝</text>
+    </s-cell>
+    <!-- 随团队组删除：原「考勤 WiFi」入口（wifi.pendingCount 角标 + WiFi 管理页）随面下线。 -->
+    <!-- 【随积分域整域删除】原「鸡腿管理」cell（owner/区域主管/店长入口）已下线。 -->
+    <!-- 扫码登录后台入口放宽为 owner 或区域主管（后端 login 下发 can_admin_console） -->
+    <s-cell wx:if="{{canAdmin}}" title="登录后台" arrow hasIconSlot bind:tap="goQrLogin">
+      <text slot="icon" class="emoji-icon">🔳</text>
+    </s-cell>
+    <!-- 加入店铺/绑定账号仅老板可见 -->
+    <s-cell wx:if="{{isOwner}}" title="组件演示" arrow hasIconSlot bind:tap="goDemo">
+      <text slot="icon" class="emoji-icon">👁️</text>
+    </s-cell>
+    <!-- 老板调试模式：S 组件左上角红标显示组件英文名；仅 owner 可见 -->
+    <s-cell wx:if="{{isOwner}}" title="调试模式" hasIconSlot bind:tap="onDebugTap">
+      <text slot="icon" class="emoji-icon">🔧</text>
+      <text slot="note" class="debug-toggle-state {{sDebugOn ? 'debug-toggle-on' : ''}}">{{sDebugOn ? '开' : '关'}}</text>
+    </s-cell>
+  </s-cell-group>
+
+  <!-- 主题外观（主题系统）：一键切换，保存到账户（users.theme）；按来源分组 + 组内推荐恒排第一 -->
+  <!-- selectorHidden 主题不再出现在网格（能力保留）；当前生效为隐藏项时标题附名字兜底 -->
+  <s-card title="{{themeSectionTitle}}">
+    <block wx:for="{{themeGroups}}" wx:key="title" wx:for-item="group">
+      <view class="theme-group-title">{{group.title}}</view>
+      <view class="theme-grid">
+        <view
+          wx:for="{{group.items}}"
+          wx:key="id"
+          wx:for-item="item"
+          class="theme-card {{currentTheme === item.id ? 'active' : ''}}"
+          data-theme="{{item.id}}"
+          bindtap="onThemeTap"
+        >
+          <!-- 微缩主题预览屏：内联 --m-* 取自各主题自身完整数据（swatches/navBg/chart），完全自包含，
+               不继承页面根节点当前主题变量 → 选中其他主题时本卡片样式不再随之变化 -->
+          <view class="theme-mini" style="--m-nav-bg:{{item.navBg}};--m-nav-fg:{{item.navFg === 'white' ? '#FFFFFF' : '#1A1A1A'}};--m-bg-page:{{item.swatches[0]}};--m-bg-card:#FFFFFF;--m-ink:{{item.swatches[3] || '#1A1A1A'}};--m-muted:#9A9A9A;--m-line:rgba(0,0,0,0.08);--m-brand:{{item.swatches[1]}};--m-c1:{{item.swatches[1]}};--m-c2:{{item.chart[3] || item.swatches[2]}};--m-c3:{{item.chart[4] || item.swatches[2]}};--m-c4:{{item.chart[5] || item.swatches[2]}}">
+            <view class="t-nav"><i class="t-title"></i><i class="t-dot"></i><i class="t-dot2"></i></view>
+            <view class="t-page">
+              <view class="t-card">
+                <view class="t-row1"><i></i><i class="t-badge"></i></view>
+                <view class="t-row2"><i></i><i></i></view>
+                <view class="t-cats"><i></i><i></i><i></i><i></i></view>
+                <view class="t-cta"></view>
+              </view>
+            </view>
+            <text class="live-tag">LIVE</text>
+          </view>
+          <view class="theme-name">{{item.name}}<text wx:if="{{item.rec}}" class="rec-badge">推荐</text></view>
+          <view class="theme-desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </block>
+  </s-card>
+
+  <view class="version-footer">v{{version}}{{versionNote}}</view>
+
+  <!-- 品牌化确认弹窗（s-dialog） -->
+  <s-dialog
+    visible="{{_cf.visible}}"
+    title="{{_cf.title}}"
+    content="{{_cf.content}}"
+    confirmText="{{_cf.confirmText}}"
+    cancelText="{{_cf.cancelText}}"
+    showCancel="{{_cf.showCancel}}"
+    showInput="{{_cf.showInput}}"
+    inputPlaceholder="{{_cf.inputPlaceholder}}"
+    inputValue="{{_cf.inputValue}}"
+    bind:confirm="_cfOk"
+    bind:cancel="_cfCancel"
+    bind:input="_cfInput"
+  />
+</view>
+<s-toast id="s-toast"/>

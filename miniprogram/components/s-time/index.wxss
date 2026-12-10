@@ -1,0 +1,22 @@
+:host {
+  position: relative;
+  display: inline;
+}
+
+.s-time {
+  /* inline-block：transform 对 display:inline 无效，缩放按压需可变换盒（短时长文本换行观感不变） */
+  display: inline-block;
+}
+.s-time--tap {
+  /* 可点击提示：保留文字色，按压时轻微缩放 */
+}
+.s-time--hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

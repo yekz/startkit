@@ -1,0 +1,61 @@
+/* s-tabs / s-filter 组件自带 margin-bottom: 16rpx，页面层无需重复设置 */
+
+/* 导航栏店铺选择器容器 */
+.nav-team {
+  display: flex;
+  align-items: center;
+}
+
+/* filter-row：状态筛选（s-filter 胶囊）+ 类型 picker 同一行 flex 左右布局 */
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 0 24rpx;
+}
+.filter-row .s-filter {
+  margin-bottom: 0; /* 覆盖默认 16rpx，由 filter-row 统一控制底部间距 */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* kind picker：右侧下拉按钮 */
+.kind-picker {
+  flex-shrink: 0;
+}
+.kind-picker__btn {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 8rpx 16rpx;
+  background: var(--soft);
+  border-radius: 32rpx;
+  font-size: var(--font-xs2);
+  color: var(--text);
+  line-height: 1.4;
+}
+.kind-picker__arrow {
+  font-size: var(--font-2xs);
+  color: var(--text-secondary);
+}
+
+/* 审批卡列表间距（同 workbench/mine .row-stack 惯例） */
+.row-stack { display: flex; flex-direction: column; gap: 16rpx; }
+
+/* 催办操作区：按钮右对齐，已催办次数提示左对齐 */
+.approval-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16rpx;
+  padding-top: 8rpx;
+}
+.approval-remind-tip {
+  margin-right: auto;
+  font-size: var(--font-xs);
+  color: var(--brand-strong, #8b5cf6);
+}
+
+/* 空 */

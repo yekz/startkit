@@ -1,0 +1,68 @@
+<s-watermark />
+<view class="page {{themeClass}}">
+  <s-navbar show-back="true" />
+
+  <s-loading wx:if="{{loading}}" />
+  <s-empty wx:elif="{{!rows.length}}" title="暂无成员" desc="该团队还没有成员" />
+
+  <block wx:else>
+    <s-card title="{{groupTitle}}">
+      <view wx:for="{{rows}}" wx:key="key" class="mm-row">
+        <s-avatar src="{{item.avatarUrl}}" text="{{item.initial}}" size="34" />
+        <view class="mm-cell">
+          <text class="mm-name">{{item.name}}</text>
+          <text class="mm-role">{{item.roleText}}</text>
+        </view>
+        <s-tag status="{{item.statusTag}}" text="{{item.statusText}}" />
+      </view>
+    </s-card>
+
+    <!-- 邀请面：仅持 member.manage 的老板可见（canManage 由 invitation.list 的 403 判定），
+         店员／店长整块不渲染，禁留空壳或「暂无邀请码」占位。 -->
+    <block wx:if="{{canManage}}">
+      <s-card title="邀请成员">
+        <view class="mm-gen-row">
+          <view class="mm-gen-role" bindtap="openRolePicker">
+            <s-select value="{{inviteRoleLabel}}" placeholder="选择角色" />
+          </view>
+          <s-button
+            text="生成邀请码"
+            size="mini"
+            loading="{{inviteLoading}}"
+            bind:tap="onCreateInvite"
+          />
+        </view>
+        <text class="mm-gen-note">邀请码 7 天内有效，交予本人后凭码加入本店。</text>
+        <view wx:if="{{invites.length}}" class="mm-gen-toggle" bindtap="onToggleInvites">
+          <text class="mm-gen-toggle-text">待加入邀请（{{invites.length}}）</text>
+          <text class="mm-gen-toggle-action">{{invitesVisible ? '收起' : '查看'}}</text>
+        </view>
+      </s-card>
+
+      <s-card wx:if="{{invitesVisible && invites.length}}" title="待加入邀请">
+        <view wx:for="{{invites}}" wx:key="key" class="mm-code-row">
+          <view class="mm-code-main" bindtap="onCopyInvite" data-code="{{item.code}}">
+            <text class="mm-code">{{item.code}}</text>
+            <text class="mm-code-hint">{{item.hint}} · {{item.roleText}}{{item.expiryText}}</text>
+          </view>
+          <s-button
+            text="撤销"
+            size="mini"
+            type="ghost"
+            data-id="{{item.key}}"
+            bind:tap="onRevokeInvite"
+          />
+        </view>
+      </s-card>
+    </block>
+  </block>
+</view>
+<s-picker
+  visible="{{showRolePicker}}"
+  title="邀请角色"
+  value="{{[roleIndex]}}"
+  options="{{roleOptions}}"
+  bind:change="onRolePickerConfirm"
+  bind:cancel="closeRolePicker"
+/>
+<s-toast id="s-toast" />

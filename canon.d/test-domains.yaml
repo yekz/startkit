@@ -1,0 +1,396 @@
+# ===== 业务域定义单一事实源（SSOT）=====
+#
+# 用途：把「改了哪些源码 → 该跑哪些业务测试」从「按文件名猜」变成「查表 + 反查」。
+# 消费方：scripts/git-hooks/domain_scope.py（唯一解析实现）→ pre-commit 的 Node 侧段
+#         与 scripts/run-domain-tests.sh（人工/agent 入口）共用同一份判定。
+#
+# 本文件管理两类选择：
+#   ① 业务语义测试（L3）：Japa spec 与小程序逻辑 E2E 测试文件——按业务域裁剪。
+# ② pytest 侧「工程流程域」（process）：git hooks／部署／nginx／
+#      待办／bootstrap 类守卫 21 份。它们退出默认全量面（tests/conftest.py 降档，
+#      一键回全量＝TEST_FULL_FACE=1 或 run-domain-tests.sh --all），改为「命中该域才跑」：
+#      run-domain-tests.sh --staged/--domain process 按 triggers 选中；pytest_scope.py
+#      在裁剪分支把同一名册加回。该域 japa/mp 为空＝纯 pytest 域，Node 侧不因此跑任何东西。
+#      GUARD_SUITE 与其余常驻守卫仍不随域裁剪，pytest 规则守卫层仍由 pytest_scope.py 负责。
+#
+# 治理规则：
+#   - 所有 glob 一律**相对仓库根**书写（japa 也在内，形如 server/tests/item_*.spec.ts），
+#     由 domain_scope.py 输出 JAPA_FILES 时转成相对 server/ 的路径。单一书写口径防漂移。
+#   - 支持 `**`（跨目录段）、`*`（段内任意）、`?`（单字符）。
+#   - 每条 glob 必须至少命中一个真实文件；域间 japa/mp 集合不得相交；
+#     miniprogram/pages/ 每个一级子目录必须被某域 triggers 或 fallback_pages 覆盖。
+#     以上由 tests/test_test_domains_fresh.py 强制，改完本文件必须跑它。
+#   - 允许「纯 pytest 域」：japa/mp 皆空、pytest_extra 非空（现仅 process）。D 组域非空判据
+#     据此放宽为 japa∪mp∪pytest_extra 非空。
+#   - 域边界三判据（任一成立即入域）：① 与域主表存在外键/存储语义耦合；
+#     ② action 前缀经 registry.ts 解析到同一 controller/service 闭包；③ 页面归属。
+#     禁按「名字看着像」划域——实测命名可归属率 Japa 93.8%、小程序侧仅 71.7%，命名不是判据。
+#
+# 改完跑：python -m pytest tests/test_test_domains_fresh.py -q
+
+version: 1
+
+# ─────────────────────────────────────────────────────────────
+# 域定义：四件套 = triggers（源码触发面）/ japa（域内 spec）/
+#            mp（域内小程序测试）/ pytest_extra（域内 pytest 附加，只增不减）
+# ─────────────────────────────────────────────────────────────
+domains:
+  task:
+    label: 任务域
+    triggers:
+      - server/app/services/TaskService.ts
+      - server/app/services/TaskDutyService.ts
+      - server/app/controllers/TasksController.ts
+      - server/app/models/TaskInstances.ts
+      - server/app/models/TaskLists.ts
+      - server/app/models/TaskTemplates.ts
+      - miniprogram/pages/task/**
+      - miniprogram/pages/task-detail/**
+    japa:
+      - server/tests/task_*.spec.ts
+    mp:
+      - tests/miniprogram/coverage-task.test.js
+      - tests/miniprogram/page-driven-task.test.js
+      - tests/miniprogram/us-e2e-task.test.js
+      - tests/miniprogram/us-e2e-task-render.test.js
+    pytest_extra:
+      - tests/test_task_detail_card_contract.py
+
+  team:
+    label: 租户锚点与成员读侧域（teams 作租户基座，成员身份与角色落在 members 单表）
+    triggers:
+      - server/app/services/team-service.ts
+      - server/app/services/member-resolution.ts
+      - server/app/services/lib/owner-guard.ts
+      - server/app/controllers/TeamsController.ts
+      - server/app/controllers/UserRoleController.ts
+      - server/app/models/Teams.ts
+      - server/app/models/Members.ts
+      - server/app/models/PlatformAdmins.ts
+      - server/app/models/Invitations.ts
+      - miniprogram/pages/team/**
+      - miniprogram/pages/member/**
+      - miniprogram/pages/join/**
+    japa:
+      - server/tests/team_scope_batch2.spec.ts
+      - server/tests/team_snapshot_ttl.spec.ts
+      - server/tests/team_users.spec.ts
+      - server/tests/owner_single_source.spec.ts
+      - server/tests/revoked-membership-visibility.spec.ts
+    mp:
+      - tests/miniprogram/coverage-role.test.js
+      - tests/miniprogram/page-driven-team-member.test.js
+      - tests/miniprogram/page-render-team-member.test.js
+      - tests/miniprogram/page-driven-join.test.js
+    pytest_extra:
+      - tests/test_owner_single_source.py
+      - tests/test_scope_guard.py
+
+  approval:
+    label: 审批域
+    triggers:
+      - server/app/services/ApprovalFlowService.ts
+      - server/app/services/lib/FlowEngine.ts
+      - server/app/services/lib/ApprovalRemind.ts
+      - server/app/controllers/ApprovalCenterController.ts
+      - server/app/controllers/ApprovalFlowsController.ts
+      - server/app/models/ApprovalFlows.ts
+      - server/app/models/ApprovalFlowVersions.ts
+      - server/app/models/ApprovalTasks.ts
+      - server/app/services/CommentsService.ts
+      - server/app/models/Comments.ts
+      - miniprogram/pages/approval/**
+    japa:
+      - server/tests/approval_*.spec.ts
+      - server/tests/p1_approval_takeover_guards.spec.ts
+      - server/tests/p2_approval_task_correctness_guards.spec.ts
+    mp:
+      - tests/miniprogram/entity-route.test.js
+      #   triggers: server/app/services/FollowService.ts／server/app/controllers/FollowController.ts／
+      #            server/app/models/EntityFollows.ts（三件已 git rm）
+      #            entity_progress_notify.spec.ts）
+    pytest_extra: []
+
+  notify:
+    label: 通知域
+    triggers:
+      - server/app/services/notification.ts
+      - server/app/services/notify.ts
+      - server/app/services/wechat.ts
+      - server/app/services/wechat-auth.ts
+      - server/app/services/wxSubscription.ts
+      - server/app/services/feishu.ts
+      - server/app/controllers/NotificationsController.ts
+      - server/app/controllers/NotifyChannelsController.ts
+      - server/app/controllers/NotifyPointController.ts
+      - server/app/controllers/NotifyRecordController.ts
+      # 评论/进度事实的扇出面（保留域）：listener 与收件人解析器
+      #   名字带 Follow 但属通知域（与 entity_follows 零依赖），禁按名判域。
+      - server/app/listeners/FollowNotifyListener.ts
+      - server/app/services/lib/NotifyRecipients.ts
+      - server/app/models/Notifications.ts
+      - server/app/models/NotifyChannels.ts
+      - server/app/models/NotificationPointConfigs.ts
+      - server/app/models/WxEmployeeSubscriptions.ts
+      - miniprogram/pages/notification/**
+    japa:
+      - server/tests/notify_*.spec.ts
+      - server/tests/notification*.spec.ts
+      - server/tests/wechat_*.spec.ts
+      - server/tests/wx_*.spec.ts
+      # 评论/进度扇出两腿（收件人＝角色人 − actor）
+      - server/tests/entity_progress_notify.spec.ts
+    mp:
+      - tests/miniprogram/page-driven-notification.test.js
+      - tests/miniprogram/wx-notify-subscription.test.js
+    pytest_extra:
+      - tests/test_notify_card_header_guard.py
+      - tests/test_notify_page_route_guard.py
+
+  form:
+    label: 表单引擎域
+    triggers:
+      - server/app/services/FormMountService.ts
+      - server/app/services/FormSchemaService.ts
+      - server/app/services/FormSchemaValidator.ts
+      - server/app/services/FormSubmissionService.ts
+      - server/app/controllers/FormSchemasController.ts
+      - server/app/controllers/FormMountsController.ts
+      - server/app/controllers/FormSubmissionsController.ts
+      - server/app/models/FormSchemas.ts
+      - server/app/models/FormSchemaVersions.ts
+      - server/app/models/FormMounts.ts
+      - server/app/models/FormSubmissions.ts
+      - miniprogram/pages/form-data/**
+    japa:
+      - server/tests/form_*.spec.ts
+    mp:
+      - tests/miniprogram/form-mount-panel.test.js
+      - tests/miniprogram/form-mount-panel-multimount.test.js
+      - tests/miniprogram/form-submission-action.test.js
+      - tests/miniprogram/page-driven-form-data.test.js
+      - tests/miniprogram/schema-form-readonly.test.js
+    pytest_extra: []
+
+  ai:
+    label: AI 问答域
+    triggers:
+      - server/app/services/ai-shared.ts
+      - server/app/services/ai-answer-blocks.ts
+      - server/app/services/ask-context.ts
+      - server/app/services/audit-context.ts
+      - server/app/controllers/AiController.ts
+      - server/app/models/AiConversations.ts
+      - server/app/models/AiMessages.ts
+      - miniprogram/pages/qa/**
+    japa:
+      - server/tests/ai*.spec.ts
+    mp:
+      - tests/miniprogram/ai-global.test.js
+      - tests/miniprogram/coverage-ai.test.js
+      - tests/miniprogram/page-driven-qa.test.js
+      - tests/miniprogram/us-e2e-ai.test.js
+      - tests/miniprogram/domains.test.js
+    pytest_extra: []
+
+  report:
+    label: 审计域（报表域已删，仅存审计腿）
+    triggers:
+      - server/app/services/AuditMonthlyService.ts
+      - server/app/services/audit.ts
+      - server/app/controllers/AuditController.ts
+      - server/app/controllers/AuditLogsController.ts
+      - server/app/models/AuditLogs.ts
+    japa:
+      - server/tests/audit_*.spec.ts
+      - server/tests/audit_monthly.spec.ts
+    mp: []
+    pytest_extra: []
+
+  config:
+    label: 系统配置域（canon 配置注册表 → ConfigService → 配置中心读/写/复位三腿）
+    triggers:
+      - canon.d/config.yaml
+      - server/app/services/ConfigService.ts
+      - server/app/controllers/admin-config.ts
+      - server/app/transformers/admin-config-item.ts
+      - server/app/models/GlobalConfig.ts
+      - server/app/models/TenantConfigs.ts
+    japa:
+      - server/tests/config_*.spec.ts
+      - server/tests/tenant_config_*.spec.ts
+    mp: []
+    pytest_extra: []
+
+  # ── 纯 pytest 域（非业务域）：F7 工程流程族（K4 降档）──
+  # 名单＝原默认全量面里「git hooks／部署／nginx／待办／bootstrap」族 21 份守卫；
+  # 降档语义＝tests/conftest.py 对 `pytest tests/` 目录口径默认剔除本名册，
+  # 命中 triggers（或 --domain process 显式）才跑；全量一键入口＝TEST_FULL_FACE=1 / --all。
+  process:
+    label: 工程流程域（git hooks／部署／nginx／待办／bootstrap）
+    triggers:
+      - scripts/git-hooks/**
+      - scripts/git-lock
+      - scripts/git-lock.py
+      - scripts/install-git-hooks.sh
+      - scripts/deploy.sh
+      - scripts/deploy-ecs.sh
+      - scripts/lib/deploy-mp.sh
+      - scripts/lib/deploy-lock.sh
+      - scripts/lib/read_secret.py
+      - scripts/backup-sentinel.sh
+      - scripts/bootstrap-dev.sh
+      - scripts/ensure-deps.sh
+      - scripts/check_conflict_markers.py
+      - scripts/audit_no_verify_linkage_debt.py
+      - scripts/test_config.py
+      - scripts/sync_test_config.py
+      - scripts/ssl-app.conf
+      - scripts/nginx-security-headers.conf
+      - scripts/ip-proxy.conf
+      - canon.secrets.example.yaml
+      - canon.d/deploy.yaml
+      - test.config.json
+      - docs/system/待办.md
+      - miniprogram/version.ts
+      - admin-web/vite.config.ts
+      - admin-web/src/utils/version-gate.ts
+    japa: []
+    mp: []
+    pytest_extra:
+      # git hooks／提交链流程（7）
+      - tests/test_git_lock.py
+      - tests/test_git_lock_merge_diagnosis.py
+      - tests/test_git_config_integrity.py
+      - tests/test_install_git_hooks_atomic.py
+      - tests/test_hook_worktree_paths.py
+      - tests/test_conflict_marker_guard.py
+      - tests/test_audit_no_verify_linkage_debt.py
+      # 部署／发布运维（7）
+      - tests/test_deploy_mp_lib.py
+      - tests/test_deploy_commit_pairing.py
+      - tests/test_deploy_concurrency_lock.py
+      - tests/test_deploy_ecs_db_backup_prune.py
+      - tests/test_deploy_ecs_rollback_guard.py
+      - tests/test_backup_sentinel.py
+      - tests/test_version_pairing_guard.py
+      # nginx 模板面（2）
+      - tests/test_nginx_conf_audit.py
+      - tests/test_nginx_gzip_parity.py
+      # 待办治理（2）
+      - tests/test_todo_discipline.py
+      - tests/test_todo_claim_gate.py
+      # 开发环境引导（3）
+      - tests/test_bootstrap_dev.py
+      - tests/test_bootstrap_env_credentials.py
+      - tests/test_ensure_deps.py
+
+
+
+# ─────────────────────────────────────────────────────────────
+# 跨域常驻 spec（不随域裁剪）：守的是「多个域共同依赖的不变式」，
+# 归属任何单一域都会漏。改动任何 server/ 业务代码都应跑。
+# ─────────────────────────────────────────────────────────────
+always_japa:
+  - server/tests/p2_audit_bypass_guards.spec.ts
+  - server/tests/p3_server_consistency_guards.spec.ts
+  - server/tests/p4_risk_guards.spec.ts
+  - server/tests/action_fail_closed.spec.ts
+
+# ─────────────────────────────────────────────────────────────
+# 契约面触发：命中即 **Japa 不裁剪**（跑全量 spec）。
+# 判据：该文件是全后端共同依赖的边界（action 注册表 / 鉴权 / 数据层 / 启动装配 /
+# 共享 helper 层 / 测试基座），改动影响面无法按域收敛。
+# ─────────────────────────────────────────────────────────────
+contract_triggers:
+  - server/app/api/**
+  - server/app/auth/**
+  - server/database/**
+  - server/start/**
+  - server/app/services/util.ts
+  - server/app/services/lib/**
+  # 横切面：这些目录被全后端共享，改动爆炸面无法按域收敛
+  - server/app/middleware/**
+  - server/app/listeners/**
+  - server/app/tasks/**
+  - server/app/exceptions/**
+  - server/app/health_checks/**
+  - server/app/utils/**
+  - server/app/*.generated.ts
+  - server/app/controllers/ApiController.ts
+  - server/app/controllers/UploadController.ts
+  - server/app/services/holidays.ts
+  - server/app/services/thumbnails.ts
+  - server/tests/bootstrap.ts
+  - server/tests/helpers.ts
+  - server/tests/factory_helper.ts
+  - server/tests/run_japa.ts
+  - server/tests/ignitor-boot.ts
+  # 认证与会话边界：登录态签发/校验面，改动爆炸面无法按域收敛
+  - server/app/controllers/AuthController.ts
+  - server/app/controllers/admin-auth.ts
+  - server/app/services/openid.ts
+  - server/app/models/AdminSessions.ts
+  - server/app/models/AdminLoginQrs.ts
+
+# ─────────────────────────────────────────────────────────────
+# 全量触发：命中即 Node 侧**两侧都跑全量**（Japa 全量 + 小程序全量）。
+# 判据：改的是**裁剪规则的实现**或三端共享包——此时「按域裁剪」这件事本身不可信，
+# 只有全量能证明新判据安全。
+#
+# ⚠️ 注意：本文件（域表）**故意不在此列**。它是**数据**不是规则——改表不会动任何产品码，
+#    「跑小程序全量」对「表是否正确」零信息量，却要付 11–23min（实测全量 657–1382s）。
+#    那会让域表变成没人敢改的文件，而**漂移的域表**才是本机制真正的失败模式。
+#    域表自身的正确性由两道闸保证：① 本文件属 canon.d/（受控层，需 owner 审批 +
+#    [STABLE-CORE]）；② tests/test_test_domains_fresh.py 七组结构约束（死 glob / 域间相交 /
+#    域非空 / 页面完备 / 裁剪逻辑受全量保护 / 解析器行为）。改表只需跑该守卫。
+# ─────────────────────────────────────────────────────────────
+full_triggers:
+  - scripts/git-hooks/domain_scope.py
+  - scripts/git-hooks/pytest_scope.py
+  - scripts/git-hooks/pre-commit
+  - scripts/git-hooks/mark_node_verified.py
+  - scripts/git-hooks/run-guard-tests.py
+  - scripts/run-domain-tests.sh
+  - packages/**
+
+# ─────────────────────────────────────────────────────────────
+# 小程序基座触发：命中即**小程序侧全量**（Japa 不受影响）。
+# 判据：这些件被每一个小程序测试共享（编译基座/桥/夹具/运行入口/页面注册表），
+# 改动的爆炸面就是整个小程序套件；按域收敛无意义。
+# ─────────────────────────────────────────────────────────────
+mp_base_triggers:
+  - scripts/run-miniprogram-tests.sh
+  - scripts/test_config.py
+  - test.config.json
+  - tests/miniprogram/harness.js
+  - tests/miniprogram/page-e2e-runner.js
+  - tests/miniprogram/build-cache.js
+  - tests/miniprogram/bridge/**
+  - tests/miniprogram/fixtures/**
+  - miniprogram/app.json
+  - miniprogram/app.ts
+  - miniprogram/config.ts
+
+# ─────────────────────────────────────────────────────────────
+# 页面兜底：miniprogram/pages/<dir> 改动但该目录不属任何域时跑这组通用渲染冒烟。
+# 判据：页面改动的回归面不能为 0（现状就是 0＝回归真空）；但也不该为此付小程序全量
+# （实测全量 657–1382s）。兜底组取「不依赖具体业务域、纯渲染/注册面」的三件。
+# ─────────────────────────────────────────────────────────────
+fallback_mp:
+  - tests/miniprogram/page-render-smoke.test.js
+  - tests/miniprogram/pages.test.js
+  - tests/miniprogram/component-behavior.test.js
+
+# 显式声明「不归任何业务域」的页面目录（跨切面聚合页）。
+# 这些目录改动走 fallback_mp，不升档——它们本就是聚合面，按域收敛无意义。
+# 与域 triggers 必须不相交（守卫强制）。
+fallback_pages:
+  - miniprogram/pages/workbench
+  - miniprogram/pages/mine
+  - miniprogram/pages/login
+  - miniprogram/pages/splash
+  - miniprogram/pages/demo
+  # SaaS 阶段 4：C 端独立分包（方案 §六阶段 4）。与 B 端页面域不重叠——
+  # 它的数据面是 users/自身（C 端独立 token），不属任何门店业务域。
+  - miniprogram/pages/c

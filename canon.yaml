@@ -1,0 +1,27 @@
+# canon 装配壳（!include 装配）
+#
+# 本文件不再内联事实，仅作装配壳：各域事实写在 canon.d/<域>.yaml（单一事实源，SSOT），
+# 由 tools/canon_schema.py 的 load_canon_dict() 在加载时经 `!include` 合并为完整 dict
+# （与历史单文件行为等价；gen_*/validate_canon/tests 全部透明复用，无需改动）。
+#
+# 编辑约定：改某域只改对应 canon.d/<域>.yaml，不要直接改本文件。
+#   - 顶层域：canon.d/{meta,project,deploy,ui,design,ai,conventions,env}.yaml
+#   - data 子域：canon.d/data.{rbac,error_codes,notify_types,collections,enums}.yaml
+#   改完跑：python tools/canon_orchestrator.py --all（铁律 §2.14 统一归口：校验→数据域生成器→
+#     COLLECTION_FIELDS 户籍回写→coverage→docs 编译→主题域→报告/产物）
+#
+# 机密分级（同前）：公开事实进 git（canon.d/*.yaml）；真隐私只在 gitignored 的
+#   canon.secrets.yaml，仅运行时合并、不进文档。切勿在散文文档里再写副本。
+
+
+meta: !include canon.d/meta.yaml
+project: !include canon.d/project.yaml
+deploy: !include canon.d/deploy.yaml
+ui: !include canon.d/ui.yaml
+design: !include canon.d/design.yaml
+ai: !include canon.d/ai.yaml
+conventions: !include canon.d/conventions.yaml
+env: !include canon.d/env.yaml
+config: !include canon.d/config.yaml
+contract: !include canon.d/contract.yaml
+data: !include canon.d/data.yaml

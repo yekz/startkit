@@ -1,0 +1,21 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-rule-note： 提示条（数据口径说明）*/
+.s-rule-note {
+  padding: 34rpx; /* 17px × 2 */
+  border-radius: var(--radius);
+  background: var(--bg-surface); /* 原白 66% 半透明底在深色主题合成中灰 + 提亮文字 1.1:1 失效；改跟随主题卡片底 */
+  border: 0.5px solid var(--border);
+  font-size: var(--font-xs); /* 12px × 2 */
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

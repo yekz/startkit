@@ -1,0 +1,32 @@
+<!-- s-upload：自研上传组件——添加按钮 + 已选文件网格（缩略图/删除/预览） -->
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-upload"/>
+<view class="s-upload {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 已选文件列表：图/视频缩略图，右上角 × 删除，点击预览 -->
+  <view class="s-upload-grid" wx:if="{{files.length}}">
+    <view
+      wx:for="{{files}}"
+      wx:key="index"
+      class="s-upload-item"
+      bindtap="onPreview"
+      data-index="{{index}}"
+      hover-class="hover-scale"
+    >
+      <image wx:if="{{item.type !== 'video' && (item._thumbSrc || item._displaySrc || item.url)}}" class="s-upload-thumb" src="{{item._thumbSrc || item._displaySrc || item.url}}" webp mode="aspectFill" data-index="{{index}}" bind:error="onThumbError" />
+      <view wx:else class="s-upload-video">▶</view>
+      <view wx:if="{{item.status === 'loading'}}" class="s-upload-mask">上传中 {{item.percent || 0}}%</view>
+      <view wx:elif="{{item.status === 'error'}}" class="s-upload-mask s-upload-error">失败</view>
+      <view class="s-upload-del" catchtap="onRemove" data-index="{{index}}">×</view>
+    </view>
+  </view>
+  <!-- 添加按钮（最多 maxCount 张，超出隐藏） -->
+  <view
+    wx:if="{{files.length < maxCount}}"
+    class="s-upload-add {{chooseLoading ? 's-upload-add-loading' : ''}}"
+    bindtap="onChoose"
+    hover-class="hover-scale"
+  >
+    <text class="s-upload-add-icon">＋</text>
+    <text class="s-upload-add-text">{{addContent || '添加'}}</text>
+  </view>
+  <slot></slot>
+</view>

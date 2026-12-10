@@ -1,0 +1,119 @@
+/* s-search：输入框 + 操作按钮 一体化组件（搜索/提问通用）。
+   :host 撑满容器（修复：自定义组件宿主默认 inline，flex 行内被压成约 3/4 宽） */
+:host {
+  position: relative;
+
+  display: flex;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+}
+
+.s-search {
+  display: flex;
+  width: 100%;
+  gap: 16rpx;
+  align-items: center;
+}
+
+/* 输入区包裹层：自绘占位节点的定位基准（原生 placeholder 已弃用，见 index.wxml 注释）。
+   宿主撑满的职责由本层承接，输入框仍以 flex:1 铺满本层，行内布局与原先一致。 */
+.s-search-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.s-search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 88rpx;
+  box-sizing: border-box;
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--bg-control);
+  /* 右内边距常驻预留：给框内清空 X 让位，避免 X 出现/消失时文本区宽度抖动。
+     X 命中盒占框内右侧 4rpx..92rpx，故文字截止取 96rpx。 */
+  padding: 0 96rpx 0 28rpx;
+  font-size: var(--font-md);
+  color: var(--text);
+}
+
+/* 自绘占位文本：对齐输入框内文起点（边框 1rpx + 内边距 28rpx）并垂直居中；
+   右截止与输入框同步取 96rpx 预留位（边框 1rpx + 95rpx），保证占位与正文的截断点一致；
+   pointer-events:none 保证点击穿透到 input（与 s-watermark 同款用法）。 */
+.s-search-ph {
+  position: absolute;
+  left: 29rpx;
+  right: 96rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--font-md);
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* 框内清空 X（「所有搜索框，输入内容后框内右侧应有 X 按钮（点击清空并自动重新搜索
+   恢复未搜索状态）」；契约见 index.ts 文件头）。
+   热区取显式 88rpx×88rpx = 44px×44px（视觉规范 §3.10 无障碍底线，禁靠 padding 凑），
+   与 .s-search-input 的 min-height 88rpx 等高，故命中盒天然落在框内、不外溢。
+   绝对定位覆盖在输入框右端的预留空白上——同层渲染由本组件既有的 .s-search-ph（同为绝对定位覆盖 input，
+   iOS/安卓真机验证）背书；X 有实体几何且带 aria 标签，不吃 placeholder 那套漏画路径。
+   ✕ 用双斜杆自绘（口径同 s-close：字体 ✕ 字形随端笔画不一、s-icon 的 data URI 不解析 var()）。
+   前景色取 --text-secondary 而非 --text-muted——守卫 的「可点字形禁 muted」口径照搬：
+   muted 是「仅大字」档，部分主题上不足 4.5:1，作可点符号不可读。 */
+.s-search-clear {
+  position: absolute;
+  right: 4rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 88rpx;
+  height: 88rpx;
+  box-sizing: border-box;
+  color: var(--text-secondary);
+}
+
+/* ✕ 外接盒 30rpx（15px）：两条斜杆的定位基准 */
+.s-search-clear-x {
+  position: relative;
+  width: 30rpx;
+  height: 30rpx;
+}
+
+/* 斜杆：杆长 = 外接 30rpx × √2 ≈ 42rpx，笔画 3rpx（1.5px），色随前景 currentColor */
+.s-search-clear-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42rpx;
+  height: 3rpx;
+  margin-left: -21rpx;
+  margin-top: -1.5rpx;
+  border-radius: 1.5rpx;
+  background: currentColor;
+}
+
+.s-search-clear-bar-a {
+  transform: rotate(45deg);
+}
+
+.s-search-clear-bar-b {
+  transform: rotate(-45deg);
+}
+
+.s-search .s-button {
+  flex-shrink: 0;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

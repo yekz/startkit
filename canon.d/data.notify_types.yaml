@@ -1,0 +1,31 @@
+# 通知点登记表（站内通知点的语义说明面）：key / purpose（谁发给谁）/ desc（产生方）。
+#
+# 键集单一事实源 = canon.d/data.enums.yaml 的 notification_type 枚举（落库 notification_type 取值）。
+# 本表的 key 集必须与该枚举的 value 集**逐名相等**，双向都由守卫钉死：
+#   tests/test_structural_governance.py::test_g2_notify_types_align_enum_keyset
+# 新增或改名通知点只改枚举域，然后按同一批把本表对齐（漏一边即判红）。
+#
+# 本域不含模板 ID / 环境变量字段——微信外发通道判定的唯一登记面是
+# canon.d/data.wx_employee_templates.yaml（经 server/app/services/wechat.ts::wechatNotifyReady 消费）。
+# 本表不进任何 JS 生成物：消费方只有文档块（tools/build_docs.py::_block_notify_templates）与守卫。
+- key: task_escalate
+  purpose: 任务超时未完成升级 → 本店老板
+  desc: 任务域超时升级（产生方 task_escalate.task 兜底腿，事件腿走 NotifyListener）
+- key: task_remind
+  purpose: 任务待完成提醒 → 任务责任人
+  desc: 任务域每日轮提醒（产生方 task_remind.task）
+- key: task_pending_verify
+  purpose: 核验型任务提交后待核验 → 本店老板与店长，排除提交人
+  desc: 核验型任务提交后停在待核验，同时提醒本店负责人与店长、排除提交人（产生方 NotifyListener）
+- key: approval_remind
+  purpose: 审批催办 → 当前节点审批人
+  desc: 审批节点超时催办（产生方 ApprovalRemind）
+- key: approval_pending
+  purpose: 待审批提醒 → 当前节点审批人
+  desc: 审批节点待审批提醒（产生方 ApprovalRemind）
+- key: comment_added
+  purpose: 单据新评论 → 创建人、相关人、关注人
+  desc: 单据新评论扇出（产生方 FollowNotifyListener）
+- key: entity_progress
+  purpose: 单据进度更新含审批结果 → 创建人、相关人、关注人
+  desc: 单据进度更新扇出，含审批结果（产生方 FollowNotifyListener）

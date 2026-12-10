@@ -1,0 +1,125 @@
+<!-- s-md-view：Markdown 正文两层渲染（块级 × 行内 runs；WXML 不支持递归模板，server 已拍平） -->
+<view class="mdv">
+  <block wx:for="{{viewBlocks}}" wx:key="index" wx:for-item="b" wx:for-index="bi">
+
+    <!-- 标题 -->
+    <view
+      wx:if="{{b.t === 'h1' || b.t === 'h2'}}"
+      id="{{b.anchor}}"
+      class="mdv-h {{b.t === 'h1' ? 'mdv-h1' : 'mdv-h2'}}"
+    >{{b.runs[0].text}}</view>
+
+    <!-- 图片块：src＝md 缩略图（显示位）、orig＝原图（预览位 / 缩略图失败回退位） -->
+    <image
+      wx:elif="{{b.t === 'img'}}"
+      class="mdv-img"
+      src="{{b.src}}" webp
+      mode="widthFix"
+      lazy-load
+      data-src="{{b.src}}"
+      data-orig="{{b.orig}}"
+      data-bi="{{bi}}"
+      bind:error="onImgError"
+      bind:tap="onImgTap"
+    />
+
+    <!-- 代码块 -->
+    <view wx:elif="{{b.t === 'code'}}" class="mdv-code">
+      <text user-select>{{b.text}}</text>
+    </view>
+
+    <!-- 引用块 -->
+    <view wx:elif="{{b.t === 'quote'}}" class="mdv-quote">
+      <text class="mdv-run-{{r.t}}" wx:for="{{b.runs}}" wx:key="index" wx:for-item="r">{{r.text}}</text>
+    </view>
+
+    <!-- 列表项 -->
+    <view wx:elif="{{b.t === 'li'}}" class="mdv-li" style="padding-left: {{(b.level - 1) * 24}}rpx;">
+      <view class="mdv-li-dot {{b.level > 1 ? 'mdv-li-dot-sub' : ''}}"></view>
+      <view class="mdv-p">
+        <block wx:for="{{b.runs}}" wx:key="index" wx:for-item="r" wx:for-index="ri">
+          <text
+            wx:if="{{r.t === 'text' || r.t === 'b' || r.t === 'i' || r.t === 'code'}}"
+            class="mdv-run-{{r.t}}"
+          >{{r.text}}</text>
+          <image
+            wx:elif="{{r.t === 'img'}}"
+            class="mdv-inline-img"
+            src="{{r.href}}" webp
+            mode="widthFix"
+            lazy-load
+            data-href="{{r.href}}"
+            data-orig="{{r.orig}}"
+            data-bi="{{bi}}"
+            data-ri="{{ri}}"
+            bind:error="onImgError"
+            bind:tap="onInlineImgTap"
+          />
+          <text
+            wx:elif="{{r.t === 'link'}}"
+            class="mdv-link"
+            data-href="{{r.href}}"
+            bind:tap="onLinkTap"
+          >{{r.text}}</text>
+          <!-- 业务实体 ref（AI 回答）：主题色可点，tap → reftap 事件（页面路由到实体详情） -->
+          <text
+            wx:elif="{{r.t === 'ref'}}"
+            class="mdv-ref"
+            data-type="{{r.ref_type}}"
+            data-id="{{r.ref_id}}"
+            bind:tap="onRefTap"
+          >{{r.text}}</text>
+        </block>
+      </view>
+    </view>
+
+    <!-- 表格 -->
+    <view wx:elif="{{b.t === 'table'}}" class="mdv-table">
+      <view class="mdv-tr mdv-tr-head">
+        <text class="mdv-run-text" wx:for="{{b.head}}" wx:key="index" wx:for-item="h">{{h.text}}</text>
+      </view>
+      <view class="mdv-tr" wx:for="{{b.rows}}" wx:key="index" wx:for-item="row">
+        <text class="mdv-run-text" wx:for="{{row}}" wx:key="index" wx:for-item="c">{{c.text}}</text>
+      </view>
+    </view>
+
+    <!-- 段落 -->
+    <view wx:else class="mdv-p">
+      <block wx:for="{{b.runs}}" wx:key="index" wx:for-item="r" wx:for-index="ri">
+        <text
+          wx:if="{{r.t === 'text' || r.t === 'b' || r.t === 'i' || r.t === 'code'}}"
+          class="mdv-run-{{r.t}}"
+          user-select
+        >{{r.text}}</text>
+        <image
+          wx:elif="{{r.t === 'img'}}"
+          class="mdv-inline-img"
+          src="{{r.href}}" webp
+          mode="widthFix"
+          lazy-load
+          data-href="{{r.href}}"
+          data-orig="{{r.orig}}"
+          data-bi="{{bi}}"
+          data-ri="{{ri}}"
+          bind:error="onImgError"
+          bind:tap="onInlineImgTap"
+        />
+        <text
+          wx:elif="{{r.t === 'link'}}"
+          class="mdv-link"
+          data-href="{{r.href}}"
+          bind:tap="onLinkTap"
+        >{{r.text}}</text>
+        <!-- 业务实体 ref（AI 回答，见上方 li 分支同注释） -->
+        <text
+          wx:elif="{{r.t === 'ref'}}"
+          class="mdv-ref"
+          data-type="{{r.ref_type}}"
+          data-id="{{r.ref_id}}"
+          bind:tap="onRefTap"
+        >{{r.text}}</text>
+      </block>
+    </view>
+
+  </block>
+</view>

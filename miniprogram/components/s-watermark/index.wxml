@@ -1,0 +1,9 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-watermark"/>
+<!-- 身份水印：固定全屏斜排平铺「姓名 手机号」（内容为空时不渲染；装饰层不进无障碍树） -->
+<view wx:if="{{content}}" class="s-watermark {{unit === 'px' ? 's-watermark--px' : ''}} {{themeClass}} {{_sDebugOn ? 's-debug-ring' : ''}}" aria-hidden="true">
+  <view class="s-watermark-rotor" style="transform: translate(-50%, -50%) rotate({{angle}}deg)">
+    <view class="s-watermark-row" wx:for="{{rows}}" wx:key="*this">
+      <text class="s-watermark-cell" wx:for="{{cells}}" wx:for-item="cell" wx:key="*this">{{content}}</text>
+    </view>
+  </view>
+</view>

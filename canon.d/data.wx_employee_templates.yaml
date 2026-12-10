@@ -1,0 +1,66 @@
+# 微信用工关系消息模板登记（SSOT）
+#
+# 一条模板可覆盖多个站内通知点（canon 枚举 notification_type 的取值），故此处按「模板 → 通知点」一对多登记。
+# 消费方：tools/gen_notify_js.py 渲染成 server/app/services/lib/canon-notify.generated.js 的
+#         WX_EMPLOYEE_TEMPLATES，由 server/app/services/wechat.ts 建「通知点 → 模板」映射；
+#         未命中映射的通知点 = 该点尚未申请模板 → 微信通道结果为 skipped（不重试），飞书照发。
+# field_map：模板槽位 → notifications.data 候选键（按序回退，首个非空者胜出）。
+#   特殊候选源：@created_at = 通知落库时刻（东八区格式化）；@recipient = 收件人昵称。
+#   候选全空 → 该槽位不传（微信侧空槽位报错，宁缺勿塞）。
+# 覆盖度事实（本文件即单源，方案与待办禁复述分数）：以下模板登记**已拿到真实模板 ID** 的通知点。
+#   尚未登记的点（带微信外发意图）＝ task_pending_verify——
+#     产生方 server/app/listeners/NotifyListener.ts:227 传 channels:['feishu','wechat']，但本文件
+#     未登记该点 ⇒ 通道出口判 skipped。
+#     注意：该点载荷四键 thing1 / thing2 / time3 / date3 与下方 task_expiry 模板的 field_map **完全同形**，
+#     可考虑并入 task_expiry 一条模板（少一次申请、少一格 6 条绑定上限）。
+#   打通姿势＝三件同批、缺一即静默不发：mp 后台申请模板 → 真实模板 ID 连同该模板的真实槽位键
+#     登记进本文件与 canon.d/config.yaml → 新迁移把该点 notification_point_configs.external 翻 1
+#     （历史迁移禁改写，须另起新迁移）。只翻点位开关而本文件未登记 ⇒ wechat.ts::templateForNotifyType
+#     返 null、wechatNotifyReady=false ⇒ 通道出口仍判 skipped。
+#     槽位键由 mp 侧选定的模板决定，**申请前预登记 field_map = 凭空造真实模板里不存在的键，禁做**。
+#     已打通的先例＝doc_follow（覆盖 comment_added / entity_progress 两点）。
+#   notification_type 枚举取值以 canon.d/data.enums.yaml 为准，新增通知点时按「是否需要外发」
+#   决定是否申请模板并在此追加登记。
+- key: approval_progress
+  title: 审批进度通知
+  config_key: wechat.tpl_approval_progress
+  notify_types:
+    - approval_pending
+    - approval_remind
+  declared_daily_quota: 5
+  field_map:
+    thing1: [biz, thing1] # 审批类型（approval_pending 用 biz，其余用 thing1）
+    thing2: [thing2] # 审批结果 / 当前状态
+    thing3: [staff, submitter, '@recipient'] # 申请人（缺省回落收件人昵称——审批结果类通知的收件人即申请人）
+    time1: ['@created_at'] # 提交时间（单据提交时刻未随通知落库，取通知落库时刻）
+    thing4: [thing4] # 备注（审批提醒类无备注 → 该槽位不传）
+  desc: 覆盖审批族 2 个通知点（approval_pending / approval_remind）；模板 ID 见 canon.d/config.yaml。
+- key: task_expiry
+  title: 任务待办提醒
+  config_key: wechat.tpl_task_expiry
+  notify_types:
+    - task_remind
+    - task_escalate
+  declared_daily_quota: 5
+  field_map:
+    thing1: [thing1] # 事项名称（任务名）
+    thing2: [thing2] # 事项进度（待完成，请及时处理 / 超时未完成，已升级）
+    time1: [time3, '@created_at'] # 截止时间（任务 = YYYY-MM-DD HH:mm）
+    time2: [date3, '@created_at'] # 日期（提醒当日 YYYY-MM-DD）
+  desc: 覆盖任务两点（task_remind / task_escalate）；模板 ID 见 canon.d/config.yaml。
+- key: doc_follow
+  title: 单据关注动态提醒
+  config_key: wechat.tpl_doc_follow
+  notify_types:
+    - comment_added
+    - entity_progress
+  declared_daily_quota: 20
+  field_map:
+    thing1: [biz] # 单据名称（站内语义键 biz = 单据摘要，各域取名为「调拨单 #id」「{品牌} {SKU}」等，≤30 字由通道出口截 20）
+    thing2: [actor, '@recipient'] # 操作人（站内键 actor = 展示名；缺省回落收件人昵称）
+    phrase1: [status_phrase] # 单据状态（微信 phrase 槽上限 5 个汉字，取值＝canon 状态枚举中文标签，产出腿 server/app/services/lib/follow-status-phrase.ts；长度与非汉字由通道出口 wechat.ts::buildTemplateData 校验，不合法即不传该键）
+    time1: ['@created_at'] # 时间（通知落库时刻——评论/流转时刻未随通知落库，同 approval_progress 的 time1 口径）
+  desc: 一条模板覆盖单据关注扇出两点（comment_added / entity_progress）；模板 ID 见 canon.d/config.yaml。
+    评论摘要 **不进微信**（微信四槽＝单据／操作人／状态／何时），评论正文只走站内＋飞书；
+    phrase1 取语义键 status_phrase（站内载荷与飞书卡片同键渲染）。
+    额度按两点合计峰值申报（窗口限流按通知点 × wechat_rate_limit_seconds，两维度不同谱）。

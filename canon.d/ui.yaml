@@ -1,0 +1,7 @@
+weekStrip:                            # 本周排班 scroll-view 几何参数（workbench + s-week-calendar）
+  gapRpx: 12 # 列距
+  peekPx: 18                          # 相邻周单侧漏出量(px)；同时作 .week-track 左右内边距
+  itemPaddingRpx: 4                   # .week-swiper-item 内缩（peek 露出更多相邻周）
+  dayTagText: "人流"                  # 日类型标签显示文案
+  dayTypeConcept: "人流日"            # 日类型术语（逻辑层 isPeak 判定保留，非显示文案）
+

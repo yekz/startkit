@@ -1,0 +1,9 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-cell-group"/>
+<view class="s-cell-group {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-cell-group-head" wx:if="{{title || subtitle}}">
+    <text class="s-cell-group-title" wx:if="{{title}}">{{title}}</text>
+    <text class="s-cell-group-subtitle" wx:if="{{subtitle}}">{{subtitle}}</text>
+  </view>
+  <slot name="header"></slot>
+  <slot></slot>
+</view>

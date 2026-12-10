@@ -1,0 +1,5 @@
+schemaVersion: 2
+lastUpdated: "2026-08-20"
+owner: "叶科忠"
+note: "易变事实只存此处；散文文档不得重述，改此处后跑 python tools/validate_canon.py && python tools/gen_docs.py。"
+

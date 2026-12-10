@@ -1,0 +1,5 @@
+git: "完工即提交；本机对象库损坏+并行会话，走 clone→cp→ff SOP（勿盲目 pull/rebase）"
+notify:
+  channel: "飞书"
+  # openId（飞书 open_id）为真隐私，已移入 gitignored 的 canon.secrets.yaml，不入文档
+

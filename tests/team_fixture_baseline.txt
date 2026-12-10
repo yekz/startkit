@@ -1,0 +1,8 @@
+# OD-12-B 测试 fixture「本地造店桩」棘轮基线（2026-10-03 批 G1c）。
+# 判据本体：tests/test_team_fixture_ratchet.py（名册双向逐字相等：新增未登＝红、
+#   在册却已不本地造＝也红；体例同 tests/japa_assert_shape_baseline.txt）。
+# 条目格式：`server/tests/<spec>::<桩函数名>|<体内直连落库处数>`。
+# 只降不升：迁移一颗到集中源 TeamFactory（server/tests/factory_helper.ts）后跑
+#   `python tests/test_team_fixture_ratchet.py --snapshot` 下压，别把条目留着当豁免。
+# 现值：见 tests/test_team_fixture_ratchet.py 模块头「现查」段（建线当日重测）。
+

@@ -1,0 +1,58 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-skeleton： 骨架屏（脉动动画 + 头像+文字混合布局） */
+.s-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;  /* 行间垂直间距 */
+}
+
+/* 单行容器：水平布局（头像 + 文字区） */
+.s-skeleton-line {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* 左侧头像圆形占位 */
+.s-skeleton-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  animation: skeleton-pulse 1.2s ease infinite;
+}
+
+/* 右侧文字区（flex:1 占满剩余空间） */
+.s-skeleton-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;  /* 文字行间垂直间距 */
+  min-width: 0;
+}
+
+/* 有头像时文字区顶部对齐（与头像中心线对齐第一行文字） */
+.s-skeleton-text--with-avatar {
+  /* 头像 64rpx 时，顶部微调让首行文字与头像视觉中心对齐 */
+  margin-top: var(--sp-xs);
+}
+
+/* 矩形条 */
+.s-skeleton-row {
+  background: var(--soft);
+  border-radius: 8rpx;
+  animation: skeleton-pulse 1.2s ease infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

@@ -1,0 +1,78 @@
+<!-- pages/notification/chat.wxml — 通知中心·分类内对话子页（旧的在上面，上滑触顶加载更早） -->
+<s-watermark />
+<view class="page {{themeClass}} ntf-page-chat">
+  <!-- 全屏 custom（设计规范，全局 navigationStyle=custom 不覆写）：透明导航（不给顶部整条背景，
+       与系统其它页面一致），列表全屏滚动；返回 = s-navbar 标准圆钮；
+       「全部已读」兜底钮在导航条左侧 slot（返回钮旁）。 -->
+  <s-navbar show-back="true" fixed>
+    <s-button slot="left" type="ghost" size="mini" text="全部已读" disabled="{{!chatUnread}}" bind:tap="markTypeRead" />
+  </s-navbar>
+
+  <scroll-view
+    class="ntf-chat-scroll"
+    scroll-y
+    scroll-into-view="{{chatAnchor}}"
+    upper-threshold="50"
+    bindscrolltoupper="onChatScrollUpper"
+  >
+    <!-- 最旧端尽头在顶部（旧在上）：触顶加载中 / 已无更早；首屏即全量时常驻 -->
+    <view class="ntf-topline" wx:if="{{chatLoadingOlder}}">
+      <text class="ntf-topline-text">加载更早…</text>
+    </view>
+    <view class="ntf-topline" wx:elif="{{chatItems.length && !chatHasOlder}}">
+      <text class="ntf-topline-text">没有更早的通知了</text>
+    </view>
+
+    <!-- 空态 -->
+    <s-empty wx:if="{{!chatLoading && !chatItems.length}}" title="暂无通知" />
+
+    <!-- 首屏 loading：页面级转圈 -->
+    <s-loading wx:if="{{chatLoading && !chatItems.length}}" />
+
+    <!-- 日历日分组：组头=发丝线夹「今天/昨天/M月D日/跨年」；
+         今日条目时间=刚刚/N分钟前/N小时前，往日条目=HH:mm；左侧来源头像：系统/真人头像/姓名首字 -->
+    <block wx:for="{{chatGroups}}" wx:for-item="grp" wx:for-index="gi" wx:key="key">
+      <!-- 手写 .ntf-group-divider 发丝线 → s-divider（组件双侧 ::before/::after 等值）；
+           标签走 slot + 页面 .ntf-group-label 保住原字号/色（组件自带 .s-divider-text 为 font-xs/text-secondary，
+           与本行 font-tiny/text-muted 差两档，故不走 text prop） -->
+      <s-divider class="ntf-group-divider" has-content="{{true}}"><text class="ntf-group-label">{{grp.label}}</text></s-divider>
+      <s-card
+        wx:for="{{grp.items}}"
+        wx:for-item="msg"
+        wx:for-index="ii"
+        wx:key="id"
+        id="ntf-msg-{{msg.id}}"
+        class="ntf-item {{msg.read_at ? '' : 'ntf-unread'}}"
+        data-id="{{msg.id}}"
+        data-page="{{msg.page}}"
+        hoverable
+        bindtap="onItemTap"
+      >
+        <view class="ntf-item-row">
+          <view class="ntf-ava">
+            <image
+              wx:if="{{msg.actor_avatar_url}}"
+              class="ntf-ava-img"
+              src="{{msg.avatarViewUrl}}" webp
+              mode="aspectFill"
+              data-gi="{{gi}}"
+              data-ii="{{ii}}"
+              bind:error="onAvatarError"
+            />
+            <text wx:else class="ntf-ava-txt">{{msg.avatarText}}</text>
+            <view class="ntf-dot" wx:if="{{!msg.read_at}}" />
+          </view>
+          <view class="ntf-main">
+            <view class="ntf-name">{{msg.title}}</view>
+            <view class="ntf-content">{{msg.content}}</view>
+            <view class="ntf-meta">
+              <text class="ntf-time">{{msg.time}}</text>
+            </view>
+          </view>
+          <text class="ntf-arrow">›</text>
+        </view>
+      </s-card>
+    </block>
+  </scroll-view>
+</view>
+<s-toast id="s-toast"/>

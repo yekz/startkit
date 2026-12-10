@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原业务产品 · 小程序毛玻璃效果对照 Demo（iOS 磨砂配方）</title>
+<style>
+:root {
+  --ink: #191819;
+  --text-secondary: #595A5C;
+  --paper: #F0EFED;
+  --line: #E7E5E3;
+  --brand: #EF3340;
+  --radius-lg: 24rpx;
+  --sp-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  background: #F3F1EE;
+  color: var(--ink);
+  padding: 24px;
+  line-height: 1.6;
+}
+h1 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+.note {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 14px; font-size: 12px; color: #444; margin-bottom: 18px;
+}
+.note b { color: var(--brand); }
+.cols { display: flex; gap: 18px; flex-wrap: wrap; }
+.stage {
+  flex: 1 1 320px; min-width: 320px;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px; margin-bottom: 18px;
+}
+.stage h2 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.bg-scene {
+  position: relative; border-radius: 14px; overflow: hidden;
+  height: 460px; background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 28%, #B06AB3 62%, #6B8DD6 100%);
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.bg-scene .blobs { position: absolute; inset: 0; }
+.bg-scene .blob {
+  position: absolute; border-radius: 50%; filter: blur(2px); opacity: .85;
+}
+.bg-scene .blob.b1 { width: 150px; height: 150px; left: 8%; top: 10%; background: radial-gradient(circle at 30% 30%, #FFD89B, #FF9A8B); }
+.bg-scene .blob.b2 { width: 110px; height: 110px; right: 10%; top: 22%; background: radial-gradient(circle at 30% 30%, #A9F1DF, #3EC6A8); }
+.bg-scene .blob.b3 { width: 130px; height: 130px; left: 20%; bottom: 12%; background: radial-gradient(circle at 30% 30%, #C4B5FD, #8B5CF6); }
+.bg-scene .blob.b4 { width: 90px; height: 90px; right: 16%; bottom: 20%; background: radial-gradient(circle at 30% 30%, #FDE68A, #F59E0B); }
+.bg-scene .title {
+  position: absolute; left: 16px; top: 14px; color: rgba(255,255,255,.92);
+  font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+
+/* ===== 玻璃配方（小程序 WXSS 对应写法） =====
+   iOS：-webkit-backdrop-filter 全程生效（WKWebView 原生）
+   Android：部分机型不生效 → 需叠半透明实色兜底（见 .fallback 注释） */
+.glass-bar {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.22);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.30);
+  box-shadow: 0 8px 24px rgba(31,38,135,0.18);
+  padding: 12px 14px;
+  color: #1D1D1F;
+  font-size: 13px; font-weight: 500;
+}
+.glass-bar .caps {
+  display: flex; gap: 8px; margin-bottom: 8px;
+}
+.glass-bar .cap {
+  background: rgba(255,255,255,0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.40);
+  border-radius: 999px; padding: 3px 10px; font-size: 10px; color: #1D1D1F; font-weight: 600;
+}
+.glass-bar small { display: block; margin-top: 4px; font-size: 9px; color: rgba(29,29,31,.55); font-weight: 400; }
+
+.glass-btn {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  border-radius: 18px; text-align: left;
+  background: rgba(255,255,255,0.28);
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
+  border: 1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 10px 30px rgba(31,38,135,0.22), inset 0 1px 0 rgba(255,255,255,0.5);
+  padding: 14px; color: #1D1D1F; font-size: 13px; font-weight: 600;
+}
+
+.glass-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: rgba(255,255,255,0.36);
+  -webkit-backdrop-filter: blur(40px) saturate(220%);
+  backdrop-filter: blur(40px) saturate(220%);
+  border-top: 1px solid rgba(255,255,255,0.45);
+  box-shadow: 0 -18px 40px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.55);
+  padding: 18px 16px 16px; color: #1D1D1F;
+}
+.glass-sheet .grip {
+  width: 36px; height: 4px; border-radius: 999px; background: rgba(29,29,31,.25);
+  margin: 0 auto 12px;
+}
+.glass-sheet .row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; font-size: 13px; font-weight: 500;
+  border-bottom: 0.5px solid rgba(29,29,31,0.12);
+}
+.glass-sheet .row:last-child { border-bottom: none; }
+.glass-sheet .row .val { font-weight: 600; color: #1D1D1F; }
+.glass-sheet .row .hint { font-size: 11px; color: rgba(29,29,31,.55); font-weight: 400; }
+
+.glass-dark {
+  border-radius: 18px;
+  background: rgba(28,28,30,0.42);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  padding: 12px 14px; color: #F5F5F7; font-size: 13px; font-weight: 500;
+}
+
+/* ===== Android 降级：backdrop-filter 不生效时的兜底（背景更不透明、保可读） ===== */
+.fallback {
+  background: rgba(255,255,255,0.86) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-color: rgba(0,0,0,0.06) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08) !important;
+  color: #1D1D1F !important;
+}
+.fallback-dark {
+  background: rgba(28,28,30,0.92) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  color: #F5F5F7 !important;
+}
+
+/* 对照组：无 blur（纯半透明） —— 展示 blur 到底带来什么差异 */
+.no-blur {
+  background: rgba(255,255,255,0.30);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 8px 24px rgba(31,38,135,0.18);
+}
+
+.contrast-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
+}
+.contrast-grid .cell {
+  border-radius: 12px; padding: 10px; font-size: 11px; color: #1D1D1F; font-weight: 500;
+  border: 1px solid rgba(255,255,255,0.30);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  background: rgba(255,255,255,0.20);
+}
+.contrast-grid .cell.dark {
+  background: rgba(28,28,30,0.30);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  color: #fff;
+}
+.contrast-grid .cell .tag { font-size: 9px; opacity: .6; font-weight: 400; display: block; margin-top: 2px; }
+
+/* 控件 */
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.controls label { font-size: 12px; color: #444; display: flex; align-items: center; gap: 6px; }
+.controls input[type=range] { width: 110px; }
+.controls .out { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: var(--brand); background: #FDF1F2; padding: 2px 8px; border-radius: 6px; }
+.controls button {
+  background: var(--brand); color: #fff; border: none; border-radius: 8px;
+  padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.foot { margin-top: 16px; font-size: 11px; color: #888; }
+</style>
+</head>
+<body>
+<h1>小程序毛玻璃配方 · 效果对照（可直接抄进 WXSS）</h1>
+<p class="sub">iOS：<code>-webkit-backdrop-filter</code> 全程原生生效 → 这就是「小程序里最好的效果」。Android 部分机型不生效 → 用 <code>@supports</code> / 背景层叠做降级兜底（见下方对照组）。</p>
+<div class="note">
+  <b>关键事实：</b>小程序不支持 SVG <code>url()</code> 折射滤镜、不支持 WebGL → 真折射 Liquid Glass 在小程序内无解（skyline WXSS 官方支持表）。
+  磨砂毛玻璃是上限，本 demo 就是用官方支持的能力把磨砂调到最接近 iOS 26 Liquid Glass 观感（深 blur + 高 saturate + 亮边高光）。
+</div>
+
+<div class="cols">
+  <!-- 真实场景 1：自定义 tabBar -->
+  <div class="stage">
+    <h2>① 自定义 tabBar（毛玻璃）</h2>
+    <div class="bg-scene" style="height:260px">
+      <div class="blobs"><div class="blob b1"></div><div class="blob b2"></div></div>
+      <div class="title">滚动内容（blob 背景）</div>
+      <div class="glass-bar" id="tabbarDemo">
+        <div class="caps"><span class="cap">工作台</span><span class="cap">待办</span><span class="cap">审批</span><span class="cap">售后</span><span class="cap">更多</span></div>
+        五个 tab · blur(20px) saturate(180%)
+        <small>iOS 真机预览：底部内容滚动时被磨砂，观感接近系统 tab bar</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 真实场景 2：弹层 sheet -->
+  <div class="stage">
+    <h2>② 底部弹层 s-sheet（毛玻璃）</h2>
+    <div class="bg-scene" style="height:260px">
+      <div class="blobs"><div class="blob b3"></div><div class="blob b4"></div></div>
+      <div class="glass-sheet" id="sheetDemo">
+        <div class="grip"></div>
+        <div class="row"><span>到期预警</span><span class="val">3 项</span></div>
+        <div class="row"><span>库存不足</span><span class="val">7 项</span></div>
+        <div class="row"><span>待审批售后</span><span class="val">2 项</span></div>
+        <div class="row"><span class="hint">blur(40px) saturate(220%) · 深磨砂</span><span class="val">→</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cols">
+  <!-- 对照组：有没有 blur 的差别 + 深色 + fallback -->
+  <div class="stage">
+    <h2>③ 对照组：blur 的作用 &amp; 降级</h2>
+    <div class="bg-scene" style="height:300px">
+      <div class="blobs"><div class="blob b1"></div><div class="blob b3"></div></div>
+      <div class="title">同一背景 · 三种处理</div>
+      <div class="glass-bar no-blur" style="top:56px; bottom:auto">无 blur · 仅 30% 半透明（会看见背后 blob 轮廓）</div>
+      <div class="glass-bar" style="top:120px; bottom:auto">有 blur · blur(20px) saturate(180%)（背后被磨掉）</div>
+      <div class="glass-dark" style="top:184px; bottom:auto">深色玻璃 · blur(24px) saturate(160%)（夜间/图片上白字可读）</div>
+      <div class="glass-bar fallback" style="bottom:12px">Android 降级 · 无 blur 时回退近不透明底色（保可读）</div>
+    </div>
+  </div>
+
+  <!-- 调参台：滑杆实时改 blur / saturate / alpha -->
+  <div class="stage">
+    <h2>④ 调参台（实时预览）</h2>
+    <div class="bg-scene" style="height:260px">
+      <div class="blobs"><div class="blob b2"></div><div class="blob b4"></div></div>
+      <div class="glass-bar" id="tuneBar" style="bottom:12px">
+        <span id="tuneLabel">blur(20px) saturate(180%) alpha(0.22)</span>
+      </div>
+    </div>
+    <div class="controls">
+      <label>模糊 <input type="range" id="rBlur" min="0" max="60" value="20"></label>
+      <label>饱和度 <input type="range" id="rSat" min="100" max="300" value="180"></label>
+      <label>底透 <input type="range" id="rAlpha" min="5" max="60" value="22"></label>
+    </div>
+    <div class="print" style="margin-top:10px; font-family:ui-monospace,monospace; font-size:12px; background:#0d0d0f; color:#6ee7b7; padding:10px 12px; border-radius:10px; white-space:pre-wrap" id="autoCss"></div>
+  </div>
+</div>
+
+<p class="foot">纯 CSS 实现（-webkit-backdrop-filter 原生）· 无第三方依赖 · 可平移进 WXSS 组件（s-sheet / custom-tab-bar）· 本 demo 仅用于视觉论证，落地改动需走 miniprogram 正常开发流程</p>
+
+<script>
+(function () {
+  const bar = document.getElementById('tuneBar');
+  const label = document.getElementById('tuneLabel');
+  const out = document.getElementById('autoCss');
+  const rBlur = document.getElementById('rBlur');
+  const rSat = document.getElementById('rSat');
+  const rAlpha = document.getElementById('rAlpha');
+
+  function css() {
+    const blur = rBlur.value, sat = rSat.value, a = (Number(rAlpha.value) / 100).toFixed(2);
+    const dec = '@supports (backdrop-filter: blur(1px)) { ' +
+      '.glass { background: rgba(255,255,255,' + a + '); ' +
+      '-webkit-backdrop-filter: blur(' + blur + 'px) saturate(' + sat + '%); ' +
+      'backdrop-filter: blur(' + blur + 'px) saturate(' + sat + '%); }\n}\n' +
+      '/* fallback: 不支持时给近不透明底 */\n' +
+      '.glass { background: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.3); }';
+    bar.style.background = 'rgba(255,255,255,' + a + ')';
+    bar.style.webkitBackdropFilter = 'blur(' + blur + 'px) saturate(' + sat + '%)';
+    bar.style.backdropFilter = 'blur(' + blur + 'px) saturate(' + sat + '%)';
+    label.textContent = 'blur(' + blur + 'px) saturate(' + sat + '%) alpha(' + a + ')';
+    out.textContent = dec;
+  }
+  [rBlur, rSat, rAlpha].forEach(function (el) { el.addEventListener('input', css); });
+  css();
+})();
+</script>
+</body>
+</html>

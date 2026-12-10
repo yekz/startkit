@@ -1,0 +1,106 @@
+- id: R-AUTH-1
+  title: 数据隔离：跨店写入/ID 直传 403
+  description: 当前用户可见 team 白名单由鉴权链注入；任何跨店写入 / ID 直传一律 403（api/registry.ts 的 checkActionAuth 按 auth:['store'] 强制 requireTeamAccess 判定 + requirePerm 判定）。
+  domain: AUTH
+  roles:
+  - team.view
+  scope: team_id 单轨；跨店写入/ID 直传 → 403
+  backend_loc:
+  - server/app/api/registry.ts:785
+  - server/app/auth/team-access.ts:72
+  - server/app/middleware/require_perm_middleware.ts:26
+  test_loc:
+  - server/tests/team_scope_batch2.spec.ts
+  decided_at: '2026-08-18'
+  status: implemented_with_test
+- id: R-AUTH-2
+  title: 权限点为唯一判定依据
+  description: 运行时判定只看权限点（requirePerm/hasPermission）；builtin_roles / member_fallback_perms 仅为「权限点集合预设模板」，双轨残留（admin.js:729、ai.js:495）已收敛。
+  domain: AUTH
+  roles:
+  - team.view
+  scope: 全部权限判定走 data.rbac.all_perms 单一轨道
+  backend_loc:
+  - server/app/auth/rbac.ts:141
+  - server/app/auth/rbac.ts:176
+  test_loc:
+  - tests/test_rbac_builtin_roles_sync.py
+  decided_at: '2026-08-19'
+  status: implemented_with_test
+- id: R-AUTH-5
+  title: 设备绑定（X-Device-Id）
+  description: HTTP 网关 X-Device-Id 头校验（请求携带时须与会话 device_id 一致）+ 登录限流（同 IP 每分钟 5 次，429）+ 邀请口令防暴力破解；设备绑定不强制（记录不拦截）。
+  domain: AUTH
+  roles:
+  - role_builtin_owner
+  - admin.login
+  scope: 请求级 X-Device-Id 一致性；登录/口令限流
+  backend_loc:
+  - server/app/middleware/rate_limit_middleware.ts:28
+  - server/app/controllers/AuthController.ts:69
+  test_loc:
+  - tests/miniprogram/coverage-auth.test.js
+  - tests/miniprogram/coverage-admin.test.js
+  decided_at: '2026-08-14'
+  status: implemented_with_test
+- id: R-AUDT-1
+  title: 全量审计日志
+  description: 所有写操作（除 audit_logs 自身）必须经 audit() 落库（只增不改；team_id 从 ctx 注入）；审计日志多维筛选 + 保留 12 个月。
+  domain: AUDT
+  roles: []
+  scope: 全量写操作 → audit_logs；team_id 单轨
+  backend_loc:
+  - server/app/services/audit.ts:39
+  - server/app/controllers/AuditLogsController.ts:9
+  test_loc:
+  - tests/test_audit_coverage_guard.py:139
+  decided_at: '2026-08-11'
+  note: 机制（audit() 落库 + 筛选/CSV/12 月保留）已实现。覆盖守卫＝tests/test_audit_coverage_guard.py 静态反查 registry ACTION_META 全集（现查 130 枚 action，其中写腿 23 枚、已落 audit( 18 枚）→ 写腿且无 audit 的 5 枚逐枚归因后冻结进 tests/audit_write_coverage_baseline.txt（等式棘轮：新增即红、修好不删条目也红），全为 exempt（登录握手二维码/AI 会话流水/客户端错误上报/个人偏好），gap 0 枚。判据为源码可见的直接写腿，转手多层服务腿或通用仓储写入不在本闸覆盖面（基线头注已写明该局限）。
+  status: implemented_with_test
+- id: R-AUDT-2
+  title: 订阅消息去重
+  description: 提醒按店铺 remind_log.date 当日去重（同店同类型同日只发一次）+ 任务实例 notified 时间戳已推送跳过。
+  domain: AUDT
+  roles: []
+  scope: remind_log.date 当日去重；task_instances.notified 幂等
+  backend_loc:
+  - server/app/tasks/task_remind.task.ts:71
+  test_loc:
+  - server/tests/remind_log_namespace.spec.ts:24
+  - server/tests/task_remind.spec.ts:166
+  decided_at: '2026-08-13'
+  note: 活证据＝remind_log 命名空间当日去重（server/tests/remind_log_namespace.spec.ts:24）＋task_remind 已 notified 实例二次运行不重发（server/tests/task_remind.spec.ts:166）。微信订阅消息真实下发链路无 E2E（外部依赖豁免），旧端 cron-remind.test.js 已除名。
+  status: implemented_with_test
+- id: R-UI-1
+  title: 颜色语义铁律（临期红/正常绿）
+  description: 异常=红标红框、正常=绿点、危险操作=红、成功/通过=绿、驳回/失败=红（非「涨红跌绿」）。
+  domain: UI
+  roles: []
+  scope: 全局展示语义；业务 status 枚举 → s-tag 语义档的单源＝canon.d/design.yaml statusColor
+  frontend_loc:
+  - miniprogram/app.wxss:52
+  - miniprogram/utils/canon-status-color.generated.ts
+  test_loc:
+  - tests/test_ui_status_color_single_source.py:308
+  - tests/test_ui_status_color_single_source.py:163
+  - tests/test_ui_status_color_single_source.py:201
+  decided_at: '2026-08-18'
+  source:
+  - canon.d/design.yaml
+  note: 纯 UI 规范，无后端 enforce 语义（G-R11 纯前端豁免依据）。展示语义单源已落地两层：色值本体＝canon.d/design.yaml
+    `coreTokens` 的 brand/signal/semantic/state 四组；「业务 status 枚举 → s-tag 语义档」映射＝同文件 `statusColor`（25 枚举 / 93 值：实心红＝待审、浅红＝进行中、绿＝正常完成、红＝异常驳回/逾期、黄＝提醒待办、灰＝终态归档）。端上取色一律 require miniprogram/utils/canon-status-color.generated.ts（tools/gen_status_color_js.py
+    生成），禁第二套手写字典与不同值裸兜底。端上取色实现落点＝miniprogram/utils/canon-status-color.generated.ts（生成物）。admin-web 侧另持 shadcn/oklch 色板，与本表档对齐不属本条断言面。
+  status: implemented_with_test
+- id: R-PLAT-1
+  title: 经营趋势不开发
+  description: 系统定位为内部管理工具（审批/任务/成员），不含经营分析/销售报表；admin-web 看板经营趋势占位已裁撤，不接报表接口、不展示经营分析。
+  domain: PLAT
+  roles: []
+  scope: 全系统；DashboardView 经营趋势占位裁撤
+  frontend_loc:
+  - admin-web/src/pages/DashboardView.vue:62
+  backend_loc: []
+  test_loc: []
+  decided_at: '2026-08-19'
+  note: 纯决策（Out of Scope），无实现/测试要求；frontend_loc 指向占位裁撤处。
+  status: decision_only

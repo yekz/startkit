@@ -1,0 +1,28 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-skeleton"/>
+<view class="s-skeleton {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view
+    wx:for="{{normalizedLines}}"
+    wx:key="index"
+    class="s-skeleton-line"
+  >
+    <!-- 左侧头像圆形占位 -->
+    <view
+      wx:if="{{item.avatar}}"
+      class="s-skeleton-avatar"
+      style="width: {{item.avatarSize || 64}}rpx; height: {{item.avatarSize || 64}}rpx;"
+    ></view>
+    <!-- 右侧文字区 -->
+    <view
+      class="s-skeleton-text {{item.avatar ? 's-skeleton-text--with-avatar' : ''}}"
+      style="{{item.avatar ? 'margin-left:' + (item.gap || 20) + 'rpx;' : ''}}"
+    >
+      <view
+        wx:for="{{item.rows}}"
+        wx:for-item="row"
+        wx:key="index"
+        class="s-skeleton-row"
+        style="width: {{row.width}}; height: {{row.height}}rpx; border-radius: {{row.radius}}rpx;"
+      ></view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,65 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-metric-card： 指标卡 */
+.s-metric-card {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高 */
+  position: relative;
+  min-height: 216rpx; /* 108px × 2 */
+  padding: var(--sp-lg); /* 16px × 2 */
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform var(--dur-fast, .16s ease);
+}
+
+/* 四色轮转（方案②：第 4 位 rose 红浅档） */
+.s-metric-card-color-0 { background: var(--blue, #fdf1f2); }
+.s-metric-card-color-1 { background: var(--lavender, #fbe7e9); }
+.s-metric-card-color-2 { background: var(--mint, #f6e0e2); }
+.s-metric-card-color-3 { background: var(--rose, #f3d6d9); }
+
+.s-metric-hover {
+  transform: scale(0.98);
+}
+
+.s-metric-label {
+  font-size: 22rpx; /* 11px × 2 */
+  font-weight: 550;
+  color: var(--text-secondary);
+}
+
+.s-metric-value {
+  font-size: 48rpx; /* 24px × 2 */
+  font-weight: 650;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ：value 语义态——成功绿（打卡 ✓；浅红底上用深绿 done-fg 保证对比，
+   原 #22c55e 对浅红底 2.02:1 不达，改 #15803D 4.45 AA ✓） */
+.s-metric-value-success {
+  color: var(--done-fg);
+}
+
+.s-metric-unit {
+  font-size: 22rpx; /* 11px × 2 */
+  color: var(--text-secondary);
+}
+
+.s-metric-arrow {
+  position: absolute;
+  top: 32rpx;
+  right: 32rpx;
+  font-size: 32rpx;
+  color: var(--text-secondary);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

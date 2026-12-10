@@ -1,0 +1,390 @@
+@import "styles/themes/index.wxss";
+@import "styles/sheet-content.wxss";
+
+/* 全局样式：基层 = _base.wxss（主题无关，全部 token；首帧无主题 class 时即基层值生效）
+   默认主题 = signal-ink（雾感点墨，DEFAULT_THEME，挂 .theme-signal-ink；其值即基层基准）
+   warm-aurora 已降级为普通主题（基层化重构，勿再定义 page 块）
+   语言：品牌红 #EF3340（PANTONE Red 032 C）+ 暖玫瑰灰环境 #F0EFED + 白色浮层 #FFFFFF
+   环境色：paper #F0EFED / ink #191819 / muted #595A5C / line #E7E5E3
+   分类色（暖调）：blue #E8EAEB / lavender #EDE9EC / mint #E7ECE7 / butter #F0EDE5 / rose #F1E1E0
+   规范权威来源：docs/design/小程序端/视觉规范.md（镜像 styles/themes/ 事实源）
+   品牌红体系继承方案 C 绯黑双主，danger 载体隔离 */
+page {
+  /* 透明底：page 元素在主题 class（.theme-<id> 挂页面根 view）作用域之外，
+     var(--bg-canvas) 在此恒解析为基层浅色 → 深色主题下 page 元素自绘浅底，
+     切 tab / 页面重绘首帧露出即白闪。改透明后兜底面落到窗口背景，
+     窗口背景由 theme-behavior 经 wx.setBackgroundColor 按主题 canvas 同步（全主题 swatches[0] ≡ --bg-canvas）。
+     主题底色由 .page-bg-gradient（根 view，在主题 class 作用域内）承担。 */
+  background: transparent;
+  color: var(--text);
+  font-size: var(--font-md);
+  line-height: 1.5;
+  /* 导航栏高度令牌：基础 98rpx + 安全区，自动适配带 Home 条机型。
+     定义在 page 而非 :root —— 微信小程序 :root 不是可靠全局作用域（基础库版本差异，
+     变量不注入 → var(--tabbar-safe-h) 解析为空 → 底部留白失效）。
+     全局变量统一挂 page 选择器（与 --bg-canvas 同载体）。 */
+  --tabbar-h: calc(98rpx + env(safe-area-inset-bottom, 0rpx));
+  /* .page--safe 自适应 ×2.5 的预乘令牌：245rpx(=98×2.5) + 安全区×2.5，
+     引用处只写 var() 不再做除法（CSS 禁止对 var() 整体四则运算），全平台稳定。 */
+  --tabbar-safe-h: calc(245rpx + env(safe-area-inset-bottom, 0rpx) * 2.5);
+}
+
+/* 页面主底（跟随当前主题 --bg-canvas） */
+.page-bg-gradient {
+  background: var(--bg-canvas);
+}
+
+/* —— 全屏遮罩原语（全局唯一；弹窗 / 底部抽屉 / 侧栏蒙层统一挂 .ov-mask，勿再各写 fixed+inset） ——
+   背景取 --mask 令牌；backdrop-filter 背景模糊为渐进增强，不支持的内核降级为纯半透明遮罩。
+   模糊半径取 --glass-blur 令牌（12px，与弹层面板同档）——遮罩强度与模糊半径都是跨主题变量，
+   写死会让深色 / 彩底主题下的观感无法统一调优。
+   半径用 px 不用 rpx：滤镜半径随屏宽缩放会在宽屏机型漂移。
+   wx:if 直显蒙层挂类即可；淡入蒙层自管 opacity/transition（如 workbench .ask-mask），.show 为显态兜底。
+   自定义组件样式隔离使 app.wxss 不注入组件内部——组件内遮罩（如 s-modal）须在组件 wxss 自带模糊规则。 */
+.ov-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--mask, rgba(0, 0, 0, 0.38));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.ov-mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ov-mask-dark {
+  background: var(--mask-dark, rgba(17, 20, 22, 0.72));
+}
+
+/* —— 页面布局原语（全局唯一，页面禁止重复定义 .page） —— */
+.page {
+  padding: 16rpx 24rpx 48rpx;
+  /* 背景并入 .page（原仅 workbench 叠加 .page-bg-gradient 才有背景，
+     其余 34 页根节点透明 → 露出原生白底 → 深色主题仅工作台生效）。
+     现在所有页面根节点跟随主题（var(--bg-canvas)，随 .theme-<id> 类生效） */
+  background: var(--bg-canvas);
+  /* 根节点必须显式声明文字色。
+     page{} 上的 color: var(--text) 在 page 元素（无 themeClass）上解析为 base 深色 #191819，
+     深色主题下 .page 根 view 未设 color → 文字继承深色 → 黑底深字不可见（店铺名/成员名/列表正文等）。 */
+  color: var(--text);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+/* 底部留白修饰类（页面禁重定义 .page；需要更多底部留白就挂修饰类，由 validate_design ⑨ 守卫收口）：
+   .page--safe —— tabBar 遮挡留白 = --tabbar-safe-h（245rpx + 安全区×2.5，见 page 选择器）。
+     4 个 tabBar 页必挂（workbench / task / approval / mine）；
+     非 tabBar 页挂它只多出底部呼吸空间，不影响正确性（当前共 17 页挂用）。
+   .page--ops  —— 固定底部操作栏留白 200rpx（详情/申请页的提交·审批底栏遮挡内容时挂）。
+     先前三张详情页各自重定义 .page 的
+     padding-bottom 达成同一目的（与全局原语同特异性、页面后加载 → 压掉全局规则），
+     task-detail 则定义了页面级 .page--ops —— 现统一收归为全局修饰类。 */
+.page--safe {
+  padding-bottom: var(--tabbar-safe-h);
+}
+.page--ops {
+  padding-bottom: 200rpx;
+}
+
+/* 沉浸页在弹层打开时对导航条的显隐：只隐藏绘制、保留文档流占位。
+   .s-navbar 是占位容器——文档流高度 = 状态栏 + 导航条，页面内容靠它自然下推；
+   用 wx:if 摘除节点会让下方内容整体上移（面板是半透明玻璃，位移一眼可见）。
+   隐藏绘制的目的：避免 navbar z-60 透过半透明遮罩露出（与 s-modal 隐 tabBar 的页面级配合同旨）。
+   挂法：<s-navbar class="{{createVisible ? 'nav-veil' : ''}}">。 */
+.nav-veil {
+  visibility: hidden;
+}
+
+/* 跨页统一原语（起收口）：段内每一枚行首单类选择器都受 ⑨ 守卫保护——页面 wxss 整体重定义
+   同名类即 FAIL（同特异性 + 页面后加载会压掉全局规则，是设计语言漂移的静默通道）。
+   状态叠加写法（.name.done / .row.between）不在拦截面内。锚点标记供守卫派生受保护集，禁手抄清单：
+   新增原语只要写进本段即自动纳管。 */
+/* PRIMITIVE-GROUP-BEGIN */
+/* 修复：跨页统一原语（页面不得重复定义 .name/.link） */
+.name {
+  font-size: var(--font-lg);
+  font-weight: 600;
+}
+.link {
+  color: var(--brand-ink);
+  font-size: var(--font-sm);
+}
+
+/* 全局 .card 已随 task-detail 末页迁 s-card 删除；卡片唯一入口 = s-card */
+
+/* 主操作按钮已统一迁 s-button，.btn-primary/.btn-brand/.btn-danger/.btn-ghost/.btn-mini 全局死类删除 */
+
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--success-ink); }
+.text-brand { color: var(--brand-ink); }
+.text-warn { color: var(--warn-ink); }
+.text-accent { color: var(--brand-ink); }
+
+/* 状态徽标：胶囊化，三态色（review/pending/done）+ 语义弱化底 */
+.badge {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: var(--font-tiny);
+}
+
+.badge-danger { background: var(--td-error-color-light); color: var(--danger); }
+.badge-success { background: var(--done-bg); color: var(--done-fg); }  /* 色阶收口：原 var(--success) on done-bg 不达 4.5，done-fg↔done-bg 是既有 AA 配对（各主题已覆盖） */
+.badge-warn { background: var(--signal-weak); color: var(--signal-ink); }
+.badge-accent { background: var(--signal-weak); color: var(--signal-ink); }
+.badge-muted { background: var(--brand-weak); color: var(--text-secondary); }
+
+/* 全局 .input 已于 控件壳唯一口径 = s-input（可编辑）/ s-select（选择触发器），
+   只读回显 = <s-input disabled>。原类与 s-input 各写一套 padding/字号/描边，是「input 与 select 不等高」根因。 */
+
+.row { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.grow { flex: 1; min-width: 0; } /* min-width:0 根修：flex 子项默认 min-width:auto 不收缩，长文本会把 .grow 撑出卡片，内层 ellipsis 永不触发（任务列表标题溢出根因） */
+.wrap { flex-wrap: wrap; }
+.mt8 { margin-top: var(--sp-xs); }
+.mt16 { margin-top: var(--sp-sm); }
+.mt24 { margin-top: var(--sp-md); }
+.mb16 { margin-bottom: var(--sp-sm); }
+/* PRIMITIVE-GROUP-END */
+
+/* .empty 全局空态类已随页面层空态收口 s-empty 删除 */
+
+/* 列表触底翻页状态行（分页下推收口：由 review 页局部类提升为全局） */
+.load-more { text-align: center; padding: var(--sp-md); }
+
+/* 列表底部统一提示：加载中... / 已显示全部 XX 条——全部列表页共用 */
+.load-more-hint { text-align: center; padding: var(--sp-md); font-size: var(--font-tiny); color: var(--text-secondary); }
+
+/* 列表筛选条（多个列表页的关键词＋营业日区间）：
+   五个宿主同形 ⇒ 一处定义、页面各自挂类（禁每页抄一份，抄五份必然分岔）。
+   .xf-pill 与 s-search 输入框同描边同圆角（--border-control/--bg-control/--radius-lg），
+   保证搜索行与日期行视觉上是一套控件；尺寸字号一律 token 档，禁逐 px。 */
+.xf-row { margin-top: var(--sp-xs); }
+.xf-dates { display: flex; align-items: center; gap: var(--sp-xs); }
+.xf-date { flex: 1; min-width: 0; }
+.xf-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2xs);
+  min-height: 72rpx;
+  box-sizing: border-box;
+  padding: 0 var(--sp-sm);
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--bg-control);
+}
+.xf-pill-k { flex: none; font-size: var(--font-tiny); color: var(--text-muted); }
+.xf-pill-v {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-sm);
+  color: var(--text);
+}
+/* 清除入口：文本按钮档（同页面局部 .retry 的口径：品牌色＋无底色） */
+.xf-clear { flex: none; padding: 0 var(--sp-2xs); font-size: var(--font-sm); color: var(--brand); line-height: 72rpx; }
+
+/* 通用 loading 动画（替代「加载中…」文字） */
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+.loading-wrap.small { padding: 32rpx 0; }
+.loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid var(--brand-weak);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: loading-rotate 0.8s linear infinite;
+}
+.loading-wrap.small .loading-spinner {
+  width: 36rpx;
+  height: 36rpx;
+  border-width: 3rpx;
+}
+@keyframes loading-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 页面/卡片标题（全局统一，页面禁止覆盖） */
+.section-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 32rpx;   /*  section-head margin-bottom 16px → 32rpx；上边距由卡片内边距提供 */
+}
+/* 页面级标题（非卡片内，如假勤页顶部"假勤"）：加大字号 */
+.section-title--page {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  margin-bottom: var(--sp-sm2);
+}
+
+/* ========== 补全（依据） ========== */
+
+/* --- /H1 全局按压反馈（小程序 WXSS 不支持 :active，用 hover-class 实现；hover-class 指向的类即按压态） --- */
+.hover-scale {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.hover-scale-soft {
+  transform: scale(0.985);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+/* --- /未读红点 + 数字圆点 + 涨跌色（/2.3） --- */
+.unread-badge {
+  display: grid;
+  place-items: center;
+  min-width: 38rpx;
+  height: 38rpx;
+  padding: 0 10rpx;
+  border: 4rpx solid var(--white);
+  border-radius: 999rpx;
+  background: var(--brand);   /* 方案 C：红点=品牌注意力（原 danger） */
+  color: var(--white);
+  font-size: var(--font-2xs);   /* 收敛：原 --font-10 → --font-2xs(20rpx)，消除幽灵 token 引用 */
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--shadow-badge);
+}
+.number-dot {
+  display: grid;
+  place-items: center;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: var(--bg-canvas);
+  color: var(--text);
+  font-size: var(--font-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.amount-gain { color: var(--amount-gain); font-variant-numeric: var(--font-num); }
+.amount-loss { color: var(--amount-loss); font-variant-numeric: var(--font-num); }
+.tabular-nums { font-variant-numeric: var(--font-num); }
+
+/* --- /统一 loading（splash 自建 spinner 删除后复用全局） --- */
+.loading-spinner.small { width: 36rpx; height: 36rpx; border-width: 3rpx; }
+
+/* --- /动效时长归一（页面不再散落 0.28/0.34s） --- */
+
+/* emoji 功能图标（全站 t-icon → 原生气形）。
+   iconfont 的 @font-face + .t-icon 基类 + 24 个 .t-icon-* 字形类
+   已于随 t.woff（272.7 KB 源文件）一并清理 —— 全仓零消费。 */
+.emoji-icon {
+  font-size: 30rpx;
+  line-height: 1;
+}
+
+
+/* 调试紫边机制：已下沉为组件自身能力——s-debug-ring 类 + 组件 wxss 描边，
+   不再依赖全局选择器（类选择器被 isolated 隔离挡在组件外、标签选择器对宿主节点不可靠）。 */
+
+/* ========== 任务卡通用子结构（从 pages/task/index 提升为全局） ==========
+   任务列表页与任务详情主卡共用同一套「优先级色点 + 负责人 chip + 会签进度」表达。
+   提升动因：两页各写一份导致设计语言漂移——列表页有 chip/进度，详情页退化为「标签：顿号拼人名」。
+   消费方：pages/task/index（列表条目）、pages/task-detail/index（详情主卡协作区）。 */
+
+/* 优先级圆点：高=品牌红（需关注）/ 中=警告黄 / 低=分割线灰（仅语义编码，不装饰） */
+.pri { width: 12rpx; height: 12rpx; border-radius: 50%; flex: 0 0 auto; }
+.pri-h { background: var(--brand); }
+.pri-m { background: var(--warn); }
+.pri-l { background: var(--border); }
+
+/* 优先级胶囊：圆点 + 文案，用于详情页标题旁（不再独占一行） */
+.pri-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  font-size: var(--font-2xs);
+  color: var(--text-secondary);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.pri-pill .pri { width: 10rpx; height: 10rpx; }
+
+/* ========== 今日时间轴（从 pages/task/index 提升为全局） ==========
+   任务列表页「今日」与首页「今日」看板共用同一套视觉：
+   左列大时刻 + 中列贯穿竖线（末项不画）+ 状态节点 + 右侧卡片。
+   条目骨架（item/rail/time/axis/node/line/卡片壳）收口
+   components/s-timeline-item（含 --tl-assignee-mt 变量桥收紧卡内负责人行）；
+   此处只留列表容器与卡片内容子件（slot 内容属页面作用域，样式隔离组件自带不了）。 */
+
+.timeline-view { padding: 8rpx 24rpx 24rpx; }
+.timeline-view s-card { width: 100%; box-sizing: border-box; }
+
+.timeline {
+  position: relative;
+}
+
+/* 卡片上行部：标题 + 右侧角标（优先级点/类型角标） */
+.tl-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  margin-bottom: var(--sp-xs);
+}
+.tl-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+/* 类型角标（首页时间轴：任务/审批区分；通用子结构，两页共用） */
+.tl-kicker {
+  font-size: var(--font-2xs);
+  font-weight: 500;
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-pill);
+  line-height: 1.6;
+  flex: 0 0 auto;
+}
+.tl-kicker.task { background: var(--brand-weak); color: var(--brand-strong); }
+/* 审批类角标（待我审批进时间轴，与任务类可区分）+ 「还有 X 条」汇总卡同款；
+   待批=强信号红（审批中心四态「待审批=实心红最强信号」同语义） */
+.tl-kicker.approval { background: var(--review-bg); color: var(--review-fg); }
+
+/* 状态胶囊行：逾期 / 驳回 / 完成 */
+.tl-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
+  margin-bottom: var(--sp-xs);
+}
+.tl-status {
+  font-size: var(--font-2xs);
+  font-weight: 500;
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-pill);
+  line-height: 1.6;
+}
+.tl-status.overdue { background: var(--rejected-bg); color: var(--rejected-fg); }
+.tl-status.rejected { background: var(--rejected-bg); color: var(--rejected-fg); }
+.tl-status.done { background: var(--done-bg); color: var(--done-fg); }
+/* 原「跟进时效」三件（.tl-meta / .tl-meta-left / .tl-countdown 及配套变量桥）
+   随旧域下线一并注销——唯一宿主（暗卡 meta 行）已删，配套倒计时组件同批删除。 */
+
+/* 标签经典多选已收口 components/s-tag-picker（entry / item-edit / master-edit 三页同构）： */
+
+
+/* 档案专属字段只读回显（entry/item-edit 共用：分类/单位挂档时随档案） */
+.readonly { color: var(--text-secondary); }
+.readonly-sub { font-size: var(--font-xs); margin-left: 8rpx; }

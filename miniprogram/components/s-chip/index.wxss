@@ -1,0 +1,72 @@
+/* 宿主即布局盒：标签型可点单元贴合内容宽度，多例并排折行交给父容器 flex-wrap */
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+/* s-chip：可点快捷标签（胶囊 + 控件面底 + 品牌墨字 + --shadow-inset 描边载体）
+   描边是必需而非装饰：底色 --bg-control 在纯白主题（neutral）与页面底同值，无载体即白压白不可辨
+   尺度与 s-filter-pill 同档（标签型可点单元）；承载长文案故给 min-height 与横向内边距
+   尺度两档（props size）：md 缺省 = 本规则现值（逐像素不变）；sm 见下方 .s-chip-sm（气泡内来源/引用小胶囊） */
+.s-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 72rpx;
+  padding: 0 28rpx;
+  border-radius: var(--radius-pill);
+  background: var(--bg-control);
+  box-shadow: var(--shadow-inset);
+  color: var(--brand-ink);
+  font-size: var(--font-sm);
+  line-height: 1.35;
+}
+
+/* 紧凑档 sm（size="sm"）：气泡内「来源/引用」类小胶囊。尺度全取既有 token 档——字号 --font-tiny（22rpx）、
+   内衬 --sp-xs/--sp-sm（8rpx 16rpx），不收 min-height（由行盒决定，比 md 的 72rpx 矮约 26rpx）。
+   色与 md 分档：md 的 --brand-ink 表达「点了就是一次品牌动作」，sm 承载的是元信息（文档标题引用），
+   故走 --text-secondary（同 s-tag 的标签字色口径）。active / disabled 定义在本规则之后，仍按组件统一口径覆盖。
+   缺省 md 档不挂本类，逐像素不变。 */
+.s-chip-sm {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--sp-xs) var(--sp-sm);
+  font-size: var(--font-tiny);
+  color: var(--text-secondary);
+}
+
+/* sm 档长文案截断：文档标题不定长，撑破气泡即破版，故 nowrap + 溢出省略。写法取同族已上线先例
+   components/s-box-tag（胶囊根 max-width:100% + 标签 <text> min-width:0 + ellipsis）。
+   与 s-box-tag 多的一道：宿主排布盒也限宽（宿主是 .kb-src 这个 flex 行的项，其自动最小尺寸默认取
+   内容 min-content = nowrap 全文宽，不限宽则内层 max-width:100% 无参考基准）——页面侧落点见
+   pages/qa/qa.wxss、pages/workbench/workbench.wxss 的 .kb-src-chip。md 档无本规则，文本照旧自然折行。 */
+.s-chip-sm .s-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 按压反馈：组件自带 hover 类（组件样式隔离下不依赖全局类）；全站统一为缩放档 */
+.s-chip-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+
+/* 选中态：底色/字色走 chrome 族（同 s-filter-pill 选中口径），描边载体保留维持层次 */
+.s-chip-active {
+  background: var(--chrome-weak);
+  color: var(--chrome);
+}
+
+/* 禁用态：整块降透明（不可点，onTap 已短路），定义在 active 后保证禁用优先于选中观感 */
+.s-chip-disabled {
+  opacity: var(--disabled-opacity);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

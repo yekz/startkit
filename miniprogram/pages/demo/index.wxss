@@ -1,0 +1,296 @@
+/* demo 页样式：只负责布局间距与陈列容器，组件视觉全在组件内（极光雾感 · 组件 Demo 结构按组件族重排） */
+.demo-page {
+  padding: var(--sp-lg);
+  background: var(--bg-canvas);
+  color: var(--text); /* 深色主题下文字可读（同 .page 根节点修复） */
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ---- 顶部视图 tab：组件 / 业务组件（双端同步） ---- */
+.demo-view-tabs {
+  display: flex;
+  gap: var(--sp-sm);
+  margin-top: var(--sp-lg);
+  padding: 6rpx;
+  background: var(--soft); /* 原 var(--page-bg, #F4F4F4) 主题无此 token 恒回退浅色 → 改 --soft 跟随主题 */
+  border-radius: var(--radius-pill);
+}
+.demo-view-tab {
+  flex: 1;
+  padding: 14rpx 0;
+  text-align: center;
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  border-radius: var(--radius-pill);
+  transition: all var(--dur-fast, 0.16s ease);
+}
+.demo-view-tab-active {
+  background: var(--white);
+  color: var(--brand-ink);
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(20, 28, 34, 0.10);
+}
+.demo-view-panel {
+  display: none;
+}
+.demo-view-panel-active {
+  display: block;
+}
+
+/* ---- 分类 banner（组件族口径：设计基础序章 / 基础 / 导航 / 输入 / 数据展示 / 反馈） ---- */
+.demo-category {
+  margin-top: calc(var(--sp-xl) * 1.5);
+  padding: var(--sp-md) var(--sp-lg);
+  background: var(--text);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+}
+.demo-category-title {
+  font-size: var(--font-lg);   /* 20px → 40rpx */
+  font-weight: 700;
+  color: var(--white);
+}
+.demo-category-note {
+  font-size: var(--font-tiny);
+  color: var(--warn);
+  text-align: right;
+}
+
+/* ---- section / subsection 标题（= html .section-title / .subsection-title） ---- */
+.demo-section {
+  margin-top: var(--sp-xl);
+}
+
+/* 标题行容器：大标题 + 组件名 capsule 同排（组件名标注） */
+.demo-section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-xs) var(--sp-sm);
+  margin-bottom: var(--sp-md);
+  padding-bottom: var(--sp-sm);
+  border-bottom: 4rpx solid var(--border); /* 2px 下划线 */
+}
+
+.demo-section-title {
+  font-size: var(--font-xl);   /* 24px → 48rpx */
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* 组件名 capsule：代码名标注，等宽字体 + 品牌红弱化底 */
+.demo-capsule {
+  font-family: monospace;
+  font-size: var(--font-tiny);   /* 11px → 22rpx */
+  font-weight: 500;
+  color: var(--brand-ink, #A7242D);
+  background: var(--danger-weak, rgba(229, 57, 53, 0.08));
+  border: 2rpx solid var(--brand, #EF3340);
+  border-radius: var(--radius-pill);
+  padding: 2rpx 14rpx;
+  line-height: 1.6;
+  align-self: center;
+}
+
+.demo-subsection {
+  margin-bottom: var(--sp-md);
+}
+
+.demo-subsection-title {
+  font-size: var(--font-lg);   /* 20px → 40rpx */
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-sm);
+  display: block;
+}
+
+/* ---- 陈列容器（= html .demo-card / .demo-label） ---- */
+.demo-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: var(--sp-lg) var(--sp-md); /* 20px 16px → 32/24rpx */
+  box-shadow: var(--shadow-2);
+  margin-bottom: var(--sp-md);
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-md);
+  align-items: center;
+  margin-bottom: var(--sp-md);
+}
+
+.demo-row:last-child {
+  margin-bottom: 0;
+}
+
+/* s-chip sm 档超长截断的宿主排布盒（截断链首环，同 pages/qa .kb-src-chip 口径） */
+.demo-chip-trunc {
+  max-width: 320rpx;
+  min-width: 0;
+}
+
+.demo-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-sm);
+  margin-bottom: var(--sp-md);
+}
+
+.demo-metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-card-gap); /*  9px×2 */
+}
+
+.demo-note {
+  display: block;
+  font-size: var(--font-tiny);
+  color: var(--text-muted);
+  margin-top: var(--sp-sm);
+}
+
+/* ---- 色彩系统 token 卡 ---- */
+.demo-token-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-sm);
+}
+
+.demo-token-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-sm);
+  box-shadow: var(--shadow-2);
+}
+
+.demo-swatch {
+  width: 100%;
+  height: 64rpx;
+  border-radius: var(--radius-xs);
+  border: 0.5px solid rgba(201, 43, 54, 0.10);
+}
+
+.demo-token-name {
+  display: block;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text);
+  margin-top: var(--sp-xs);
+}
+
+.demo-token-value {
+  display: block;
+  font-size: var(--font-tiny);
+  color: var(--text-muted);
+}
+
+/* ---- 字体排版 行 ---- */
+.demo-font-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-md);
+  padding: var(--sp-sm) 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.demo-font-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.demo-font-sample {
+  color: var(--text);
+  font-size: var(--font-sm);
+}
+
+.demo-font-meta {
+  font-size: var(--font-tiny);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ---- 间距栅格 行（块示意，宽度=值×3 便于目测） ---- */
+.demo-sp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-md);
+  padding: var(--sp-xs) 0;
+}
+
+.demo-sp-block {
+  background: var(--brand-weak);
+  border-radius: var(--radius-xs);
+  height: 40rpx;
+  flex-shrink: 0;
+}
+
+.demo-sp-meta {
+  font-size: var(--font-tiny);
+  color: var(--text-muted);
+}
+
+/* ---- 深色卡片内容 ---- */
+.demo-dark-note {
+  font-size: var(--font-xs);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---- Tab Bar 预览（对齐参考稿导航组件 TabBar） ---- */
+.demo-tabbar {
+  display: flex;
+  background: var(--bg-control); /* 随主题控件面：tabbar 预览文字（--text-muted/--brand-ink）跟随主题，白 0.94 底深色下浅字压浅底不可读 */
+  border-radius: var(--radius-lg);
+  padding: 16rpx 0;
+  box-shadow: 0 -8rpx 24rpx var(--brand-shadow);
+}
+
+.demo-tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+  position: relative;
+}
+
+.demo-tabbar-item.demo-tabbar-active {
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.demo-tabbar-icon {
+  font-size: 44rpx; /* 22px × 2，对齐参考稿 tabbar svg */
+  line-height: 1;
+}
+
+.demo-tabbar-item s-badge {
+  position: absolute;
+  top: -10rpx;
+  right: calc(50% - 44rpx);
+}
+
+.demo-tabbar-item.demo-tabbar-more s-badge {
+  right: calc(50% - 52rpx);
+}
+
+/* 新组件 demo 间距 */
+.demo-section s-tabs,
+.demo-section s-filter,
+.demo-section s-search {
+  margin-top: var(--sp-md);
+}
+
+.demo-section s-picker,
+.demo-section s-upload {
+  margin-top: var(--sp-md);
+}

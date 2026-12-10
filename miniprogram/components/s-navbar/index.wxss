@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+/* s-navbar：沉浸式导航栏（设计 token 驱动，无裸值） */
+/* 外层占位容器：文档流高度 = 状态栏+导航条，页面内容自然下推（无需手动 padding 补偿）；
+   同时用负边距抵消页面根 .page padding，贴顶全宽。
+   --nav-cap-h：由 JS 实测微信胶囊高度（capH px）下发；slot 内容（店铺选择器等）
+   及返回按钮统一消费该变量 → 与右上角原生胶囊「同高 + 上下居中」。 */
+.s-navbar {
+  --nav-cap-h: 32px; /* 默认 32（JS attached 实测后覆盖；导航条内所有胶囊元素统一此高） */
+  position: relative;
+  z-index: 60; /* 高于页面内容，低于原生胶囊（微信原生控件始终最上层） */
+  width: 100%;
+  box-sizing: border-box;
+  /* 抵消页面根 .page padding：沉浸导航贴顶全宽（top 16rpx / 左右 24rpx）
+     全屏铺开：所有页面根节点统一 .page padding，组件负边距顶格。
+     底部留 --sp-md（24rpx）：统一「页面内容距 navbar」间距，
+     所有页面一次生效，无需逐页叠加。 */
+  margin: -16rpx -24rpx var(--sp-md); /* 底部留 --sp-md：统一内容距 navbar 间距 */
+}
+
+/* 内层 fixed：钉在视口顶部，不随页面滚动（返回按钮/店铺选择器/标题与胶囊同排固定） */
+.s-navbar-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+}
+
+/* 非固定模式（fixed=false，qa 聊天页等页面本身不滚动的场景）：回退文档流占位 */
+.s-navbar-static {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+}
+
+/* 状态栏色带 */
+.s-navbar-status {
+  width: 100%;
+}
+
+/* 导航条：flex 三区，右侧 padding-right 由 JS 实测胶囊右侧空白动态避让。
+   页面不渲染标题，导航条仅保留左右两区（返回/左侧 slot/右侧 slot）。 */
+.s-navbar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  padding-left: 24rpx;
+  box-sizing: border-box;
+}
+
+.s-navbar-left {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* 返回按钮：正圆（返回按钮要圆的）+ 微信胶囊同款半透明底/描边；
+   直径=capH（内联 style 以 px 驱动，与微信胶囊同高上下居中） */
+.s-navbar-back {
+  display: grid;
+  place-items: center;
+  /* 宽=高=capH（内联 style 传入），正圆 */
+  border-radius: 50%;
+  margin-right: 8rpx;
+  /* 玻璃化：底取 --nav-cap-bg（半透明白）+ 淡黑描边定界，blur 走全局玻璃标尺。
+     导航区起不给整条背景（沉浸口径），本钮是元素级玻璃的唯一载体；
+     实际观感以半透明白底为主，blur 作保留能力——iOS 下祖先的 backdrop-filter 会建新 backdrop root
+     使本层模糊失效（本钮当前无此类祖先，若将来给导航区加回整条玻璃须重新评估）；与店铺选择器胶囊同况。 */
+  background: var(--nav-cap-bg, rgba(255, 255, 255, 0.85));
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate));
+  border: 0.5px solid var(--nav-cap-border, rgba(0, 0, 0, 0.12));
+  box-sizing: border-box;
+}
+
+/* 页面不渲染标题（所有页面不要标题）——标题样式随组件移除能力一并删除 */
+
+.s-navbar-right {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* 导航条下方附属区：模拟登录提示条等；随导航条 fixed。
+   高度由 extraHeight rpx 撑起；块级通栏，slot 内容（banner 条）自然铺满宽度。 */
+.s-navbar-extra {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 导航区恒无底：状态栏色带与导航条一律透明，页面内容直接穿过导航区（全屏沉浸口径，
+   全仓页面统一）——整条色带 / 玻璃的形态已下架，元素级胶囊样式由返回按钮、店铺选择器各自承担。 */
+.s-navbar-status,
+.s-navbar-bar {
+  background: transparent;
+}
+
+/* 非贴边（edge=false）：顺从页面根节点 padding（demo-page/qa-page 等非标准根） */
+.s-navbar-inline {
+  margin: 0;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

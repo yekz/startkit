@@ -1,0 +1,204 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-button： 按钮规范（size 维度 + success/accent/muted 语义色）
+   本体几何走 --btn-* 变量口子（缺省 = 竖屏 375 稿值），供横屏页在门面宿主节点注入 px 覆写
+   （「横屏 px 例外」，口径同 s-dialog / s-toast；mini 档另有自己的尺寸，不读本口子）。 */
+.s-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  min-height: var(--btn-min-h, 76rpx); /* 38px × 2 */
+  padding: 0 var(--btn-pad-x, 32rpx); /* 16px × 2 */
+  border-radius: var(--radius-pill);
+  font-size: var(--btn-font-size, var(--font-sm));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap; /* 按钮文字禁止折行 */
+  border: none;
+  outline: none;
+  position: relative;
+  transition: transform var(--dur-fast, .16s ease), box-shadow var(--dur-fast, .16s ease);
+}
+
+/* 清除微信原生 button 默认 ::after 边框（iOS 真机浅色底按钮会出现深色细线） */
+.s-button::after {
+  border: none;
+}
+
+/* 主按钮（black-btn）*/
+.s-button-primary {
+  background: var(--brand-strong);
+  color: var(--white);
+  box-shadow: var(--shadow-3);
+}
+
+/* 情绪按钮（方案 C 绯黑双主，归属清单）*/
+.s-button-brand {
+  background: radial-gradient(circle at 72% 22%, rgba(255, 190, 190, 0.25), transparent 42%), var(--brand-strong);
+  color: var(--white);
+  box-shadow: var(--shadow-3); /* 原 --shadow-3-hover 旧名已删（7-token 迁移）→ L3 交互档 */
+}
+
+/* 幽灵按钮（line-btn）*/
+.s-button-ghost {
+  background: transparent; /*  对齐 component-demo .btn-ghost */
+  color: var(--text);
+  border: 0.5px solid var(--border);
+}
+
+/* 危险按钮（btn-danger，后台管理态）*/
+.s-button-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 0.5px solid var(--danger);
+}
+
+/* 成功按钮（btn-success，正向操作：通过/完成/封箱/启用）*/
+.s-button-success {
+  background: transparent;
+  color: var(--success-ink);  /* 加深文字档：透明底描边钮文字走 ink（基色 --success on 卡 2.9 不达），边框/图形保留基色 */
+  border: 0.5px solid var(--success);
+}
+
+/* 强调按钮（btn-accent，详情/次级操作）*/
+.s-button-accent {
+  background: transparent;
+  color: var(--signal-ink);
+  border: 0.5px solid var(--signal-ink);
+}
+
+/* 弱化按钮（btn-muted，导出/低频操作）*/
+.s-button-muted {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 0.5px solid var(--border);
+}
+
+/* ===== 迷你尺寸 =====
+   mini  = 34px 常规迷你（标签式/次级操作）
+   mini-s = 32px 芯片级紧凑（按钮组 / 卡片内短文案） */
+
+.s-button-mini {
+  min-height: 68rpx; /* 34px × 2 */
+  padding: 0 24rpx; /* 12px × 2 */
+  font-size: var(--font-tiny);
+  min-width: 88rpx; /* 最小宽度：避免按钮窄于两字+内边距，防止比例失衡 */
+  flex-shrink: 0; /* 在 flex 容器（如 s-action-group）中禁止被压缩 */
+}
+
+.s-button-mini-s {
+  min-height: 64rpx; /* 32px — 紧凑但文字可读 */
+  padding: 0 22rpx; /* 11px × 2 */
+  font-size: var(--font-tiny);
+  letter-spacing: 0; /* 紧凑字距取消，保证二字/三字文案可读 */
+  min-width: 88rpx;
+  flex-shrink: 0; /* 在 flex 容器（如 s-action-group）中禁止被压缩 */
+}
+
+/* --- mini 默认弱底语义色（variant 非 solid 时生效；solid 变体配色由下方 .s-button-mini-solid-xxx 规则覆盖） ---
+   WXSS 不支持 :not()，所以用纯类选择器组合，
+   让 solid 规则的特异性（0,3,0）高于此处（0,2,0）来自然覆盖。 */
+.s-button-mini.s-button-primary { background: var(--brand-weak); color: var(--brand-ink); border: none; box-shadow: none; }
+.s-button-mini.s-button-brand   { background: var(--brand-weak); color: var(--brand-ink); border: none; box-shadow: none; }
+.s-button-mini.s-button-ghost   { background: var(--warn-weak);  color: var(--brand-strong); border: none; }
+.s-button-mini.s-button-danger  { background: var(--td-error-color-light); color: var(--danger); border: none; }
+.s-button-mini.s-button-success { background: var(--done-bg);   color: var(--done-fg); border: none; /* 色阶收口：done-bg+done-fg 既有 AA 配对，同 solid-success 先例 */ }
+.s-button-mini.s-button-accent  { background: var(--signal-weak); color: var(--signal-ink); border: none; }
+.s-button-mini.s-button-muted   { background: var(--brand-weak); color: var(--text-secondary); border: none; }
+
+.s-button-mini-s.s-button-primary { background: var(--brand-weak); color: var(--brand-ink); border: none; box-shadow: none; }
+.s-button-mini-s.s-button-brand   { background: var(--brand-weak); color: var(--brand-ink); border: none; box-shadow: none; }
+.s-button-mini-s.s-button-ghost   { background: var(--warn-weak);  color: var(--brand-strong); border: none; }
+.s-button-mini-s.s-button-danger  { background: var(--td-error-color-light); color: var(--danger); border: none; }
+.s-button-mini-s.s-button-success { background: var(--done-bg);   color: var(--done-fg); border: none; }
+.s-button-mini-s.s-button-accent  { background: var(--signal-weak); color: var(--signal-ink); border: none; }
+.s-button-mini-s.s-button-muted   { background: var(--brand-weak); color: var(--text-secondary); border: none; }
+
+/* ===== 迷你实心变体（size="mini"|"mini-s" + variant="solid"）=====
+   双层立体阴影：上层硬边（紧贴按钮底部）+ 下层柔光（扩散）
+   营造「悬浮芯片」的立体层次感，区别于大按钮的单层弱阴影。 */
+.s-button-mini-solid {
+  color: var(--white);
+  border: none;
+  /* 双层立体阴影（雾感档位收减强度防「暗圈」边缘）：
+     层1: 0 3rpx 6rpx 紧贴底部（硬边接触阴影，营造「浮起」感）
+     层2: 0 6rpx 14rpx 稍远（柔光环境阴影，营造「悬浮」深度） */
+  box-shadow:
+    0 3rpx 6rpx rgba(20, 25, 28, 0.12),
+    0 6rpx 14rpx rgba(20, 25, 28, 0.08);
+  /* 顶部高光线：增强立体感（模拟 top edge highlight） */
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 40%);
+}
+
+/* 按压态：阴影收缩 + 微缩放 → 触觉反馈 */
+.s-button-mini-solid.s-button-hover {
+  transform: scale(0.96);
+  box-shadow: 0 2rpx 4rpx rgba(20, 25, 28, 0.10);
+}
+
+/* solid 变体：特异性 0,3,0 确保覆盖 mini 弱底规则（0,2,0）的 color */
+.s-button-mini-solid.s-button-mini-solid-primary,
+.s-button-mini-solid.s-button-mini-solid-brand {
+  background: var(--brand-strong);
+  color: var(--white);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%);
+}
+.s-button-mini-solid.s-button-mini-solid-danger {
+  background: var(--danger-strong, var(--danger)); /* 原 --danger 白字 3.84 WARN → danger-strong #C62828 白字 5.62 PASS */
+  color: var(--white);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%);
+}
+.s-button-mini-solid.s-button-mini-solid-success {
+  background: var(--done-bg); /* 亮绿白字 2.28 / 深色主题 done-fg 提亮白字 1.71 均 FAIL → 弱底绿 done-bg+done-fg（浅色 4.4 / 深色 7.79 达标） */
+  color: var(--done-fg);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%);
+}
+.s-button-mini-solid.s-button-mini-solid-accent {
+  background: var(--brand-strong); /* 原 signal-ink（文字色）做实心底，深色主题提亮后白字 1.52:1 失效 → 品牌深红底（全主题 5.41） */
+  color: var(--white);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 50%);
+}
+.s-button-mini-solid.s-button-mini-solid-ghost {
+  background: var(--soft);
+  color: var(--text);
+  box-shadow: 0 2rpx 4rpx rgba(20, 25, 28, 0.08);
+  background-image: none;
+}
+.s-button-mini-solid.s-button-mini-solid-muted {
+  background: var(--border);
+  color: var(--text-secondary);
+  box-shadow: 0 2rpx 4rpx rgba(20, 25, 28, 0.06);
+  background-image: none;
+}
+
+/* 块级按钮 */
+.s-button-block {
+  display: flex;
+  width: 100%;
+}
+
+/* 禁用态： opacity .34 */
+.s-button-disabled {
+  opacity: var(--disabled-opacity, 0.34);
+  cursor: not-allowed;
+}
+
+/* 按压态： scale(.98) */
+.s-button-hover {
+  transform: scale(0.98);
+}
+
+/* loading 态保持尺寸 */
+.s-button-loading {
+  pointer-events: none;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

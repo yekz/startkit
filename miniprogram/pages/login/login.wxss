@@ -1,0 +1,20 @@
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 40rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero { text-align: center; padding: 60rpx 0 40rpx; }
+.logo-img { width: 132rpx; height: 132rpx; margin-bottom: var(--sp-sm); }
+.logo { font-size: var(--font-3xl); font-weight: 700; color: var(--brand); letter-spacing: 8rpx; }
+.slogan { font-size: var(--font-xs); letter-spacing: 4rpx; margin-top: var(--sp-xs); }
+
+/* 无权限提示卡（.card → s-card 收口）：宿主承载文本居中（子文本继承）；
+   内距与纵向间距覆写组件内层 —— s-card 声明 styleIsolation: apply-shared，页面样式可达。
+   登录失败卡与之同构，故并组选择器而非再抄一份（副本越多漂移越多）。 */
+.deny-card, .fail-card { text-align: center; }
+.deny-card .s-card, .fail-card .s-card { padding: 48rpx 32rpx; }
+.deny-card .s-card-body, .fail-card .s-card-body { display: flex; flex-direction: column; gap: 24rpx; }
+.deny-title, .fail-title { font-size: var(--font-xl); font-weight: 600; color: var(--text); margin-bottom: var(--sp-sm); }

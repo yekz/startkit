@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>📚 文档中心 · 样例启动项目</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23EF3340'/><text x='8' y='12' font-size='9' text-anchor='middle' fill='white' font-family='sans-serif'>S</text></svg>">
+  <!-- Docsify v5：core 核心 + Core Dark 深色附加组件（media 控制，跟随系统深色模式自动切换）+ 项目定制 -->
+  <link rel="stylesheet" href="./_docsify/core.css">
+  <link rel="stylesheet" href="./_docsify/core-dark.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="./_docsify/custom.css">
+</head>
+<!-- sidebar-chevron-left: 侧边栏折叠箭头在左侧；sidebar-group-underline: 分组下划线；
+     sidebar-link-clamp: 链接单行截断省略号（v5 core 主题 CSS 类） -->
+<body class="sidebar-chevron-left sidebar-group-underline sidebar-link-clamp">
+  <div id="app">📖 文档加载中…</div>
+  <script>
+    // 代码块复制按钮（docsify v5 核心无内置，官网为自研；手写实现，零外部依赖）
+    window.CopyCodePlugin = function (hook) {
+      hook.doneEach(function () {
+        document.querySelectorAll('.markdown-section pre').forEach(function (pre) {
+          if (pre.querySelector('.copy-btn')) return;
+          var btn = document.createElement('button');
+          btn.className = 'copy-btn';
+          btn.textContent = 'Copy to Clipboard';
+          btn.addEventListener('click', function () {
+            var code = pre.querySelector('code');
+            var txt = code ? code.innerText : '';
+            function ok() {
+              btn.textContent = '✓ Copied';
+              btn.classList.add('copied');
+              setTimeout(function () {
+                btn.textContent = 'Copy to Clipboard';
+                btn.classList.remove('copied');
+              }, 1500);
+            }
+            function fallback(t, cb) {
+              var ta = document.createElement('textarea');
+              ta.value = t;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); cb(); } catch (e) {}
+              document.body.removeChild(ta);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(ok).catch(function () { fallback(txt, ok); });
+            } else { fallback(txt, ok); }
+          });
+          pre.appendChild(btn);
+        });
+      });
+    };
+  </script>
+  <script>
+    // 自动页内目录（PageTOC）：渲染时扫描正文 h2/h3，自动生成「本页目录」插在标题下方。
+    // 单一信息源 = 标题本身，无需手动维护目录列表（避免标题改动后目录漂移）。
+    // 阈值：标题数 < 3 不渲染，短文档不受影响。点击用 scrollIntoView，规避 docsify hash 路由冲突。
+    window.PageTocPlugin = function (hook) {
+      var MIN = 3;
+      hook.doneEach(function () {
+        var section = document.querySelector('.markdown-section');
+        if (!section || section.querySelector('.page-toc')) return;
+        var heads = section.querySelectorAll('h2, h3');
+        if (heads.length < MIN) return;
+        var toc = document.createElement('nav');
+        toc.className = 'page-toc';
+        var title = document.createElement('div');
+        title.className = 'page-toc__title';
+        title.textContent = '本页目录';
+        toc.appendChild(title);
+        var ul = document.createElement('ul');
+        Array.prototype.forEach.call(heads, function (h, i) {
+          if (!h.id) h.id = 'ptoc-' + i;
+          var li = document.createElement('li');
+          li.className = 'page-toc__item ' + h.tagName.toLowerCase();
+          var a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent;
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            var t = document.getElementById(h.id);
+            if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+        toc.appendChild(ul);
+        var ref = section.querySelector('h1') || section.firstElementChild;
+        section.insertBefore(toc, ref.nextSibling);
+      });
+    };
+  </script>
+  <script>
+    // CanonBlockPlugin：保护 canon-block div 标签，让 GEN:BLOCK 内部 markdown 正常渲染。
+    //
+    // 关键修复（2026-09-01 实测）：build_docs 把 GEN:BLOCK 内容包进
+    // <div class="canon-block">，marked 见行首 <div> 进入 raw HTML 块模式，
+    // div 内全部 markdown（标题/表格）都退化成字面文本——
+    // beforeEach 把 div 开/闭标签替换为占位 token，让 marked 正常渲染
+    // 内部 markdown，afterEach 再还原 div。
+    //
+    // 2026-11-10 老板裁定彻底移除图渲染功能（P3⑧ 功能退化处理）：原插件兼渲染
+    // 文档里的图代码块与图 div，相关 token 分支、doneEach 的图渲染调用、图引擎
+    // 脚本与 initialize 已全部摘除；关系图改由正文文字表描述。
+    // canon-block 保护保留，故插件改名为 CanonBlockPlugin。
+    window.CanonBlockPlugin = function (hook) {
+      hook.beforeEach(function (md) {
+        return md
+          .replace(/<div class="canon-block[^"]*" data-gen="([^"]*)">[^\S\n]*\n?<span class="canon-block__flag">([\s\S]*?)<\/span>/g,
+            function (m, gen, flag) { return '@@CB:' + gen + '::' + flag + '@@'; })
+          .replace(/<\/div>/g, '@@CB_END@@');
+      });
+      hook.afterEach(function (html) {
+        // ① 还原 canon-block div（marked 会把独占行的占位 token 包成 <p>…</p>，
+        //    替换时连同 <p> 一起吃掉，避免 <div> 嵌 <p> 的非法结构）
+        html = html.replace(/<p>@@CB_END@@<\/p>/g, '</div>');
+        html = html.replace(/@@CB_END@@/g, '</div>');
+        html = html.replace(/<p>@@CB:([^:]+)::([\s\S]*?)@@<\/p>/g, function (m, gen, flag) {
+          return '<div class="canon-block" data-gen="' + gen + '"><span class="canon-block__flag">' + flag + '</span>';
+        });
+        html = html.replace(/@@CB:([^:]+)::([\s\S]*?)@@/g, function (m, gen, flag) {
+          return '<div class="canon-block" data-gen="' + gen + '"><span class="canon-block__flag">' + flag + '</span>';
+        });
+        return html;
+      });
+    };
+    function decodeEntities(s) {
+      var t = document.createElement('textarea');
+      t.innerHTML = s;
+      return t.value;
+    }
+  </script>
+  <script>
+    // 侧栏一级组折叠的本地记忆：docsify v5.1 的 collapsibleSidebarGroups 只在内存里保留
+    // （源码用 Map，无 localStorage），刷新即复位。此处以「组标题文本」为键存本地，
+    // 并对当前页所在组强制展开，避免"记住了折叠却看不到自己在哪"。
+    window.SidebarFoldPlugin = function (hook) {
+      var KEY = 'app.docs.sidebar.collapsed';
+      function load() {
+        try {
+          var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+      }
+      function save(a) {
+        try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+      }
+      function nameOf(t) { return (t.textContent || '').trim(); }
+
+      function apply() {
+        var collapsed = load();
+        var toggles = document.querySelectorAll('.sidebar-nav li.group > .group-toggle');
+        Array.prototype.forEach.call(toggles, function (t) {
+          var li = t.closest('li');
+          if (!li) return;
+          // 当前页所在组强制展开（v5 把 active 加在 li 上，不是 a）
+          if (li.classList.contains('active') || li.querySelector('li.active')) li.classList.remove('collapse');
+          else li.classList.toggle('collapse', collapsed.indexOf(nameOf(t)) !== -1);
+          t.setAttribute('aria-expanded', li.classList.contains('collapse') ? 'false' : 'true');
+        });
+      }
+
+      function commit(t) {
+        var li = t.closest('li');
+        if (!li) return;
+        var arr = load();
+        var name = nameOf(t);
+        var i = arr.indexOf(name);
+        var isCollapsed = li.classList.contains('collapse');
+        if (isCollapsed && i < 0) arr.push(name);
+        if (!isCollapsed && i >= 0) arr.splice(i, 1);
+        save(arr);
+      }
+
+      function observe() {
+        var nav = document.querySelector('.sidebar-nav');
+        if (!nav || nav.getAttribute('data-fold-bound')) return;
+        nav.setAttribute('data-fold-bound', '1');
+        new MutationObserver(function () { setTimeout(apply, 0); })
+          .observe(nav, { childList: true, subtree: true });
+      }
+
+      hook.doneEach(function () {
+        observe();
+        apply();
+        setTimeout(apply, 0);
+      });
+
+      // 点击与键盘都由 docsify 自己切换，这里延迟一拍读取结果再落库
+      document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('.group-toggle') : null;
+        if (t) setTimeout(function () { commit(t); }, 0);
+      }, true);
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var t = e.target && e.target.closest ? e.target.closest('.group-toggle') : null;
+        if (t) setTimeout(function () { commit(t); }, 0);
+      }, true);
+    };
+  </script>
+  <script>
+    window.$docsify = {
+      name: '📚 文档中心',
+      basePath: '/',                 // 站点根 = docs_dist/（serve_docs.py 服务，/docs/ 旧前缀自动剥除兼容）
+      loadSidebar: true,
+      collapsibleSidebarGroups: true,   // 一级组点击标题折叠（v5.1 原生，支持 Enter/Space）
+      collapseSidebarGroups: false,     // 初始不全折叠；持久化态由 SidebarFoldPlugin 接管
+      relativePath: true,           // 链接按当前文档目录解析（子目录文档用相对链接，防断链）
+      subMaxLevel: 3,
+      maxLevel: 4,
+      auto2top: true,               // 侧边栏切换页面自动回到顶部
+      autoHeader: true,             // 文章顶部自动生成标题（v5）
+      search: {
+        placeholder: '🔍 搜索文档',
+        noData: '无匹配结果',
+        depth: 4
+      },
+      // 白名单路由（serve_docs.py 将 /project-state.md 映射到待办.md，零副本零漂移）：
+      // - '/project-state' → 待办与已知问题
+      // - '/out'、'/out/' → 输出文档索引（docs_dist/out/README.md，源文件挂载总入口）
+      // - '/audit'、'/audit/' → 兼容旧链接，重定向到输出文档索引 docs_dist/out/README.md
+      alias: {
+        '/project-state': location.origin + '/project-state.md',
+        '/audit': location.origin + '/out/README.md',
+        '/audit/': location.origin + '/out/README.md',
+        '/out': location.origin + '/out/README.md',
+        '/out/': location.origin + '/out/README.md'
+      },
+      plugins: [CopyCodePlugin, PageTocPlugin, CanonBlockPlugin, SidebarFoldPlugin]
+    }
+  </script>
+  <script src="./_docsify/docsify.min.js"></script>
+  <script src="./_docsify/search.min.js"></script>
+</body>
+</html>

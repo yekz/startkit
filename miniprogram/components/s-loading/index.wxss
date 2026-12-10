@@ -1,0 +1,44 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-loading：页面级加载转圈（视觉原型 = 原 app.wxss 全局 .loading-wrap / .loading-spinner） */
+.s-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+.s-loading--small { padding: var(--sp-lg) 0; }
+
+.s-loading-spinner {
+  width: var(--sp-xl);
+  height: var(--sp-xl);
+  border: var(--sp-2xs) solid var(--brand-weak);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: s-loading-rotate 0.8s linear infinite;
+}
+.s-loading--small .s-loading-spinner {
+  width: 36rpx;
+  height: 36rpx;
+  border-width: 3rpx;
+}
+
+.s-loading-text {
+  margin-left: var(--sp-xs);
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+}
+
+@keyframes s-loading-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

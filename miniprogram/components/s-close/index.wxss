@@ -1,0 +1,76 @@
+/* s-close：弹层内唯一关闭单元（同日收口）
+   视觉规范 §3.11「关闭按钮」条目的唯一事实源。
+
+   几何：壳 = 36rpx 正圆，与弹层标题（34rpx 字号裸文本）视觉等重——
+   标题没有 64rpx 的盒，关闭钮也不该有。64rpx 热区不占布局：透明 ::after
+   四周外扩 14rpx（36 + 14×2 = 64），即守卫 的 hit-slop 口径。
+   ✕ 外接 14rpx；杆长按「外接边长 × √2」推 ≈20rpx（杆端距圆心 10rpx，对壳半径
+   18rpx 留 8rpx 呼吸），笔画 2.5rpx——28rpx 杆时 ✕ 尖角几乎顶到圆框收小。
+   动画：起删除 360° 旋转（关闭即退场，转圈是噪音）。 */
+:host {
+  position: relative;
+  display: inline-block;
+  /* 固定尺寸单元不参与 flex 收缩：宿主多嵌在弹层标题栏（s-sheet-head / punch-modal-bar / ask-head）
+     这类「左标题 + 右关闭」的 flex 行里，默认 flex-shrink:1 会在窄屏被挤扁（原 workbench .ask-close 即显式声明此值）。 */
+  flex-shrink: 0;
+}
+
+.s-close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36rpx; /* 18px × 2 —— 视觉盒；可点范围见 ::after 热区扩展 */
+  height: 36rpx;
+  border-radius: 50%;
+  box-sizing: border-box;
+  /* 玻璃族：描边取 --nav-cap-border（淡黑）；底取 --nav-cap-bg（半透明白 0.85，高于导航条玻璃一档）；
+     前景取 --nav-cap-fg——底色与字色同一 token 组配对，全部 26 个主题（口径 tests/test_themes.py::EXPECTED_THEMES，
+     含 black-red / red-obsidian 两深色）已全覆盖，无需逐主题补。 */
+  border: 0.5px solid var(--nav-cap-border, rgba(0, 0, 0, 0.12));
+  background: var(--nav-cap-bg, rgba(255, 255, 255, 0.85));
+  color: var(--nav-cap-fg, #191819);
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate, 180%));
+  backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate, 180%));
+}
+
+/* 透明热区扩展（hit slop）：视觉盒 36rpx 四周各扩 14rpx = 64rpx 可点范围。
+   无背景、无布局足迹；伪元素属 .s-close 渲染盒的一部分， taps 照常落到本体 catchtap。 */
+.s-close::after {
+  content: '';
+  position: absolute;
+  inset: -14rpx;
+}
+
+/* ✕ 外接盒（14rpx）：两条斜杆的定位基准 */
+.s-close-x {
+  position: relative;
+  width: 14rpx;
+  height: 14rpx;
+}
+
+/* 斜杆：居中对齐到外接盒中心（left/top 50% + 半个自身尺寸的负外边距），色随壳的前景色 */
+.s-close-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20rpx;
+  height: 2.5rpx; /* 1.25px 笔画 */
+  margin-left: -10rpx;
+  margin-top: -1.25rpx;
+  border-radius: 1.25rpx;
+  background: currentColor;
+}
+
+.s-close-bar-a {
+  transform: rotate(45deg);
+}
+
+.s-close-bar-b {
+  transform: rotate(-45deg);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

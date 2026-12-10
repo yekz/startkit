@@ -1,0 +1,13 @@
+rbac: !include data.rbac.yaml
+error_codes: !include data.error_codes.yaml
+notify_types: !include data.notify_types.yaml
+wx_employee_templates: !include data.wx_employee_templates.yaml
+collections: !include_merge data.collections.yaml
+enums: !include data.enums.yaml
+capabilities: !include data.capabilities.yaml
+holidays: !include data.holidays.yaml
+business: !include data.business.yaml
+rules: !include data.rules.yaml
+coverage: !include data.coverage.yaml
+us: !include data.us.yaml
+relations: !include data.relations.yaml

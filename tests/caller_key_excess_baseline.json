@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "note": "两端调用壳「越键位点」防增量基线（现查重钉，禁手填）。判据单源 = tools/survey_contract_in_blast.js 的 legalKeysOf() 三路并集；站点身份 = 文件|action|越键键名升序（行号不入身份），n = 该身份的调用点重数。",
+  "asOf": "2026-10-18",
+  "tool": "node tools/survey_contract_in_blast.js --gate --write",
+  "sites": []
+}

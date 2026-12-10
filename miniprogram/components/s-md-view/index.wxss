@@ -1,0 +1,150 @@
+/* s-md-view — Markdown 正文渲染（30 主题 token 适配；禁 tag/id/attr 选择器，check_design 口径） */
+:host {
+  display: block;
+}
+
+.mdv {
+  color: var(--text);
+  font-size: 28rpx;
+  line-height: 1.75;
+}
+
+/* ── 标题 ── */
+.mdv-h {
+  font-weight: 700;
+  color: var(--text);
+}
+.mdv-h1 {
+  font-size: 40rpx;
+  margin: 40rpx 0 20rpx;
+}
+.mdv-h1:first-child {
+  margin-top: 0;
+}
+.mdv-h2 {
+  font-size: 33rpx;
+  margin: 32rpx 0 16rpx;
+}
+
+/* ── 段落 / 列表 ── */
+.mdv-p {
+  margin: 12rpx 0;
+  word-break: break-word;
+}
+.mdv-li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  margin: 10rpx 0;
+}
+.mdv-li .mdv-p {
+  flex: 1;
+  margin: 0;
+}
+.mdv-li-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: var(--text-muted);
+  margin-top: 18rpx;
+  flex-shrink: 0;
+}
+.mdv-li-dot-sub {
+  background: var(--border);
+}
+
+/* ── 行内样式 runs ── */
+.mdv-run-text {
+  color: var(--text);
+}
+.mdv-run-b {
+  font-weight: 700;
+  color: var(--text);
+}
+.mdv-run-i {
+  font-style: italic;
+}
+.mdv-run-code {
+  font-size: 26rpx;
+  background: var(--bg-control);
+  border: 0.5px solid var(--border);
+  border-radius: 6rpx;
+  padding: 2rpx 10rpx;
+  color: var(--text);
+}
+.mdv-link {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* 业务实体 ref（AI 回答）：与 msg-link 同语义——可点进实体的锚点文本。
+   字色取 --brand-ink（--brand 在浅底主题下对 14px 正文实测不足 4.5:1）。 */
+.mdv-ref {
+  color: var(--brand-ink);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ── 图片 ── */
+.mdv-img {
+  width: 100%;
+  border-radius: 12rpx;
+  margin: 16rpx 0;
+  background: var(--bg-control);
+}
+.mdv-inline-img {
+  width: 100%;
+  border-radius: 8rpx;
+  margin: 8rpx 0;
+}
+
+/* ── 代码块 ── */
+.mdv-code {
+  background: var(--bg-control);
+  border: 0.5px solid var(--border);
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 16rpx 0;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ── 引用 ── */
+.mdv-quote {
+  border-left: 6rpx solid var(--border);
+  background: var(--bg-control);
+  border-radius: 0 12rpx 12rpx 0;
+  padding: 16rpx 20rpx;
+  margin: 16rpx 0;
+  color: var(--text-secondary);
+  font-size: 27rpx;
+}
+
+/* ── 表格（行内拍平：head 单条 runs + rows 每行一条 runs） ── */
+.mdv-table {
+  border: 0.5px solid var(--border);
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin: 16rpx 0;
+}
+.mdv-tr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx 32rpx;
+  padding: 14rpx 20rpx;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 26rpx;
+  color: var(--text);
+}
+.mdv-tr:last-child {
+  border-bottom: none;
+}
+.mdv-tr-head {
+  background: var(--bg-control);
+  font-weight: 700;
+}

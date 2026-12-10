@@ -1,0 +1,21 @@
+# 架构守卫（ratchet）运行依赖 —— 仅 pytest。
+# 本仓库业务测试走 node --test / vitest，pytest 只承载「规则机器守卫」
+# （tests/test_architecture.py + tests/test_components.py，见 tests/README.md）。
+# 本项目不接 CI。commit 门禁已停用（2026-11-04 裁定）。本地按改动域自觉回归依赖本文件安装 pytest。
+pytest>=9.2.0
+# pytest-xdist：并行。注意——本仓库 pytest 套件含大量「篡改全局 canon 文件 + finally 还原」
+# 用例，其断言依赖「整个 docs_dist/整个 canon 现状」，**直接全量并行会竞争 bug（已实证 4 failed）**。
+# 自觉回归需要加速时按两阶段配方（见 AGENTS.md §1.2）：全局快照守卫
+# tests/test_design_canon.py 与 tests/test_guard_liveness.py 串行，其余 xdist 并行：
+#   python -m pytest -q -n auto --dist loadfile tests/ --ignore=<两串行文件>
+# 默认仍是单进程 python -m pytest tests/ -q。
+# 旧串行组名册 scripts/git-hooks/pytest_serial_files.txt 保留供历史参考。
+
+# canon 事实源校验（tools/canon_schema.py 的 Pydantic 模型；本地跑 validate_canon.py / gen_docs.py 需要）
+pydantic>=2.14.3
+pyyaml>=6.0.3
+
+# MySQL 直连驱动（server 已于 2026-09 迁移 MySQL 8.0）：
+# tests/test_seeder_quality.py 直连测试库校验 seeder 产出质量，缺此依赖时
+# pytest 收集阶段即 ModuleNotFoundError → 全量门禁失败（2026-09-09 实证）。
+pymysql>=1.2.4

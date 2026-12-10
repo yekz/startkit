@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# 2026-09-03 PATH 隔离：与 pre-commit 同构——强制 Git Bash 优先（避免 WSL 跨文件系统 IO 慢）
+_PREPEND=""
+for _p in \
+  "/d/Program Files/Git/bin" \
+  "/c/Program Files/Git/bin" \
+  "/mingw64/bin"; do
+  if [ -d "$_p" ] && [ -x "$_p/bash.exe" ]; then
+    _PREPEND="$_p:/mingw64/bin:/usr/bin:/bin"; break
+  fi
+done
+if [ -n "$_PREPEND" ]; then
+  case ":$PATH:" in *":$_PREPEND:"*) ;; *) export PATH="$_PREPEND:$PATH" ;; esac
+fi
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*|Git*) ;; *)
+  echo "[commit-msg] ⚠️ 非 Git Bash 环境（uname=$(uname -s)），可能走 WSL" >&2 ;; esac
+# ——— PATH 隔离结束 ———
+
+# commit-msg: 提交消息门禁（commit message 写入后、commit 对象创建前强制）。
+#  - 稳定性分层守卫（commitmsg 模式）：staged 命中冻结层须 [FROZEN-APPROVED:<理由>]，
+#    命中受控层须 [STABLE-CORE]——标记强制，缺则阻止提交（fail-closed）。
+# 设计：docs/architecture/稳定性分层治理.md（已拍板 2026-08-26，U3 引入两段强制）。
+# 与 pre-commit 的关系：pre-commit 阶段无法预知 commit message（消息尚未写入），
+# 只能判层 + 提示（冻结 fail / 受控 warn）；标记强制只能在本钩子（消息已定型）完成。
+# 安装：bash scripts/install-git-hooks.sh（与 pre-commit 一并部署）。
+set -euo pipefail
+
+# ========== 钩子自刷新（2026-08-26）：安装态落后源码则自动重装并 re-exec ==========
+# 与 pre-commit 同机制（详见 self-refresh.sh）。commit-msg 不随首次克隆安装，
+#   曾长期缺装导致稳定性分层「标记强制」完全缺位。re-exec 须保留 $@（消息文件路径）。
+# 鲁棒求仓库根：优先 git rev-parse（钩子被 git 以任意 $0 形态调用时均可靠），
+#   回退到 $0 推导（独立调试场景）。git 实际调用 commit-msg 时 $0 形态会使 $(dirname)/../..
+#   算出 Windows 路径（D:\d\...）致 python 找不到脚本，故统一用 rev-parse。
+#   2026-08-26 修复：cd+pwd 括入子 shell，避免 `(rev-parse || cd) && pwd` 拼接两行路径。
+_REPO_ROOT_SR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/../.." && pwd))"
+if [ -f "$_REPO_ROOT_SR/scripts/git-hooks/self-refresh.sh" ]; then
+  # shellcheck disable=SC1091
+  source "$_REPO_ROOT_SR/scripts/git-hooks/self-refresh.sh"
+  _hook_self_refresh || true
+  if [ "${_HOOK_JUST_REFRESHED:-0}" = "1" ]; then
+    echo "[commit-msg] 钩子已刷新至源码版本，re-exec 本次提交以应用新门禁…" >&2
+    exec "$0" "$@"
+  fi
+fi
+
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+
+# ========== 优先用项目托管的 venv 解释器（与 pre-commit 同策略） ==========
+CANDIDATES=(
+  "$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
+  "$HOME/.workbuddy/binaries/python/envs/default/bin/python3"
+  "$HOME/.workbuddy/binaries/python/versions/3.13.12/bin/python3"
+  "python3"
+  "python"
+)
+PY=""
+for c in "${CANDIDATES[@]}"; do
+  if { [ -x "$c" ] || command -v "$c" >/dev/null 2>&1; } && "$c" -m pytest --version >/dev/null 2>&1; then
+    PY="$c"; break
+  fi
+done
+if [ -z "$PY" ]; then
+  # fail-closed：守门员找不到执行环境时必须**拦住**，而不是放行。
+  echo "[commit-msg] 错误：未找到可运行 pytest 的 python 解释器，无法执行稳定性守卫，提交已阻止。" >&2
+  echo "[commit-msg] 处理方式：修复解释器路径后重试；确需绕过请显式 git commit --no-verify。" >&2
+  exit 1
+fi
+
+MSG_FILE="${1:-}"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+  echo "[commit-msg] ❌ 未找到 commit message 文件: ${MSG_FILE:-<空>}（commit-msg 钩子须传 \$1）" >&2
+  exit 1
+fi
+
+echo "[commit-msg] 运行稳定性分层守卫（commitmsg 模式，标记强制）…"
+# python 脚本用相对路径（cwd=仓库根，规避 $0 形态导致的绝对路径 Windows 化问题，与 pre-commit 一致）
+if ! "$PY" scripts/check_stability_change.py --mode=commitmsg "$MSG_FILE"; then
+  echo "[commit-msg] ❌ 稳定性分层守卫 FAIL：commit message 缺必要标记，提交已阻止。" >&2
+  echo "[commit-msg] 处理：冻结层改动补 [FROZEN-APPROVED:<理由>]；受控层改动补 [STABLE-CORE]；" >&2
+  echo "[commit-msg] 两者可同时出现。修改 message 后重新 git commit。" >&2
+  exit 1
+fi
+echo "[commit-msg] ✅ 稳定性分层守卫通过"
+exit 0

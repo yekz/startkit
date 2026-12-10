@@ -1,0 +1,5 @@
+<view
+  class="s-fab {{_sDebugOn ? 's-debug-ring' : ''}}"
+  style="width:{{size}}rpx;height:{{size}}rpx;bottom:calc({{bottom}}rpx + env(safe-area-inset-bottom));font-size:{{fontSize}}rpx;"
+  catchtap="onTap"
+><s-debug-badge wx:if="{{_sDebugOn}}" name="s-fab"/>{{text}}</view>

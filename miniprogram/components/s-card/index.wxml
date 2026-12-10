@@ -1,0 +1,42 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-card"/>
+<view class="s-card {{dark ? 's-card-dark' : ''}} {{brand ? 's-card-brand' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" hover-class="{{hoverable ? 'hover-scale' : 'none'}}">
+  <!-- 头部：标题 + 副标题 + 右链接（三要素，与 s-section 同构）。
+       副标题两档互斥：subtitle 纯文本档 / 结构化档（_metaSubtitle = 人名走 s-user + 可选尾随文案）。
+       结构化档的 s-user 正文字号直传 24（＝本档字号单源 --font-xs 24rpx，同 s-assignee-line 先例）——
+       s-user 的 xs 档是 20rpx，与副标题正文不齐档。档内不挂 s-time（理由见 index.ts 注释）。 -->
+  <view class="s-card-head s-card-head--link" wx:if="{{linkText && (title || subtitle || _metaSubtitle)}}">
+    <view class="s-card-titles">
+      <text class="s-card-title {{titleLevel === 'md' ? 's-card-title--md' : ''}}">{{title}}</text>
+      <text class="s-card-subtitle" wx:if="{{subtitle}}">{{subtitle}}</text>
+      <view class="s-card-subtitle s-card-subtitle--meta" wx:elif="{{_metaSubtitle}}">
+        <s-user wx:if="{{subtitleUserId || subtitleUserName}}" user-id="{{subtitleUserId}}" name="{{subtitleUserName}}" size="24" />
+        <text wx:if="{{subtitleTail}}">{{subtitleTail}}</text>
+      </view>
+    </view>
+    <view class="s-card-link" bindtap="onLinkTap" hover-class="s-card-link--hover">{{linkText}}</view>
+  </view>
+  <view class="s-card-head" wx:elif="{{title || subtitle || _metaSubtitle}}">
+    <text class="s-card-title {{titleLevel === 'md' ? 's-card-title--md' : ''}}" wx:if="{{title}}">{{title}}</text>
+    <text class="s-card-subtitle" wx:if="{{subtitle}}">{{subtitle}}</text>
+    <view class="s-card-subtitle s-card-subtitle--meta" wx:elif="{{_metaSubtitle}}">
+      <s-user wx:if="{{subtitleUserId || subtitleUserName}}" user-id="{{subtitleUserId}}" name="{{subtitleUserName}}" size="24" />
+      <text wx:if="{{subtitleTail}}">{{subtitleTail}}</text>
+    </view>
+    <!-- 头部右位槽：状态徽标等右位内容挂此处，垂直居中于标题行。
+         slot 内容组件侧无法自动探测（微信限制），页面须显式传 hasRightSlot；
+         不传＝本节点不渲染，既有消费方逐像素不变。 -->
+    <view class="s-card-head-right" wx:if="{{hasRightSlot}}">
+      <slot name="right"></slot>
+    </view>
+  </view>
+  <view class="s-card-head" wx:elif="{{hasHeaderSlot}}">
+    <slot name="header"></slot>
+  </view>
+  <!-- 内容区：loading 为真渲染骨架，否则渲染插槽内容 -->
+  <view wx:if="{{loading}}" class="s-card-body-loading">
+    <s-skeleton lines="{{skeleton}}" />
+  </view>
+  <view wx:else class="s-card-body">
+    <slot></slot>
+  </view>
+</view>

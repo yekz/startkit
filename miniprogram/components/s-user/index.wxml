@@ -1,0 +1,6 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-user"/>
+<view class="s-user {{_sDebugOn ? 's-debug-ring' : ''}}" style="height: {{avatarSize}}{{sizeUnit}}; line-height: {{avatarSize}}{{sizeUnit}}; gap: {{gapCss}};">
+  <image wx:if="{{avatarUrl}}" class="s-user-avatar" src="{{avatarUrl}}" webp style="width: {{avatarSize}}{{sizeUnit}}; height: {{avatarSize}}{{sizeUnit}};" mode="aspectFill" bind:error="onAvatarError" />
+  <view wx:else class="s-user-avatar-fallback s-avatar-color-{{colorIndex}}" style="width: {{avatarSize}}{{sizeUnit}}; height: {{avatarSize}}{{sizeUnit}}; font-size: {{charSize}}{{sizeUnit}};">{{char}}</view>
+  <text class="s-user-name" style="font-size: {{nameSize}}{{sizeUnit}};">{{displayName}}</text>
+</view>

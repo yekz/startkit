@@ -1,0 +1,28 @@
+# ===== 测试基座事实 · 单一事实源=====
+#
+# 为什么单独有这份文件：孤儿库回收「扫哪些库」只在本档登记
+# `SHOW DATABASES LIKE 'test\_%'` —— 该模式会卷入同一台 MySQL 上**任意** `test_` 开头的库，
+# 包括别的项目的 `test_foo`。跨机器共享实例时，被判成孤儿就是一次 DROP。
+# 前缀集合是本仓自己的事实（哪条测试轨用哪个前缀建库），按铁律 2.6 收进 canon，
+# 代码只读不抄。
+#
+# 消费方（禁再写第二份前缀字面量）：
+#   · server/tests/helpers.ts::readTestDbPrefixes —— **唯一解析实现**
+#     （isOwnTestDbName 据它判定候选库是否本仓自有，两个载体共用）
+#   · server/tests/bootstrap.ts（Japa 轨）· scripts/run-miniprogram-tests.sh（小程序轨）
+#     —— 两载体的回收窗口都用 isOwnTestDbName 过闸，并在 DROP 前再断言一次
+#   · tests/test_shared_upstream_contention.py §OD-07 —— 静态判据 ＋ canon↔建库方双射对账
+#     （canon 里写了却没人用的前缀、或代码里新建了前缀却没登记，两侧都判红）
+#
+# 改这里之后：跑 `python -m pytest tests/test_shared_upstream_contention.py -q`。
+version: 1
+note: 测试基座事实（库名前缀白名单等）。孤儿回收只认本表列出的前缀，其余一律不碰。
+
+# 本仓自有测试库名前缀。新增一条＝新增一条会自建库的测试轨，须同时保证该轨自己写注册表行
+# （proc_sig / host_id / worktree 三件套），否则它只能靠 `ORPHAN_GC_CROSS_DB` 显式开关才被回收。
+# 右侧「建库方」＝现查 `grep -l CREATE DATABASE`（排除 node_modules 与 scripts/tmp）命中的文件，
+# 由 tests/test_shared_upstream_contention.py §OD-07 做双向对账：canon 写了却没人建＝判红，
+# 有人建了却没登记＝同样判红。
+test_db_prefixes:
+  - test_japa_    # server/tests/helpers.ts::generateTestDbName ＋ server/tests/bootstrap.ts ＋ scripts/run-miniprogram-tests.sh
+  - test_wxml_   # tools/check_wxml_handlers.py（WXML 守卫轨；tests/test_wxml_testdb_guard.py 是对它的守卫）

@@ -1,0 +1,40 @@
+/* ===== 主题：signal-ink（N1 · 雾感点墨）=====
+   来源：docs/design/品牌色方案--红管信息.md -N1（推荐主案）
+   说明：红管信息基准——暖玫瑰灰环境（继承 warm-aurora 默认）；红=待审批实心胶囊/待办红点；
+        黑=导航/筛选/选中/操作；待审批状态 tag 用实心红（--signal-strong）。 */
+
+.theme-signal-ink {
+  --paper: #F0EFED;
+  --bg-canvas: #F0EFED;
+  --bg-surface: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F5F4F2;
+  --row-bg: #F8F6F4;
+  --ink: #191819;
+  --text: #191819;
+  --muted: #595A5C;
+  --text-secondary: #595A5C;
+  --text-muted: #646B78;
+  --line: #E7E5E3;
+  --border: #E7E5E3;
+  --border-control: #9F9D9C;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #A7242D;
+  --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 0rpx;
+  --chrome: #1A1919;
+  --chrome-weak: rgba(26, 25, 25, 0.06);
+  --nav-bg: #FFFFFF;
+  --nav-fg: #191819;
+  --nav-sub: rgba(25, 24, 25, 0.6);
+  --nav-line: #191819;
+  --unread: #EF3340;
+  --dot-active: #1A1919;
+  --td-brand-color: #EF3340;
+}

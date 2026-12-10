@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-time": "/components/s-time/index",
+    "s-user": "/components/s-user/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

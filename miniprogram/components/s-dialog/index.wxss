@@ -1,0 +1,101 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* 键盘避让包裹层：常态零视觉（纯 block，未抬升时无内联样式 = 完全透明）。
+   抬升量由 index.ts 注入内联 padding-bottom——居中态下外层盒高 = 面板高 + padding，整体上移 padding/2；
+   不用 transform（变换祖先会建 backdrop root → iOS 面板玻璃采样失效，见 s-modal 注释）。 */
+.s-dialog-kbwrap {
+  display: block;
+}
+
+/* s-dialog： 对话框（液态玻璃：与 s-sheet 同款面板材质——半透明白 + 强模糊 + 边缘折射）
+   几何尺寸走 --dialog-* 变量口子（缺省 = 竖屏 375 稿值）。横屏页（pageOrientation: landscape）rpx
+   基准随屏宽放大（~844px ≈ ×2.25），须在宿主节点内联注入 px 档覆写——「横屏 px 例外」，
+   与 s-toast / 页面自造 .ls-sheet 同口径（守卫 validate_dialog_style.py 规则⑤）。 */
+.s-dialog {
+  width: var(--dialog-w, 600rpx);
+  max-width: calc(100vw - 120rpx); /* 居中/非居中均受约束，避免 s-modal 居中态 width:auto 导致过窄或撑满 */
+  margin: 0 auto;
+  padding: var(--dialog-pad-y, var(--sp-xl)) var(--dialog-pad-x, var(--sp-card-pad-y)); /* 48 × 40（弹层规范：对话框 48×40，见组件库设计-§七 7） */
+  border-radius: var(--radius-lg);
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow);
+  box-sizing: border-box;
+  /* 同 s-sheet：玻璃面板内的控件底玻璃化（对话框内的输入/文本域底 = --bg-control / --row-bg）。
+     变量在面板层下发，随继承链覆盖 slot 内子组件，页面无需挂类。 */
+  --bg-control: var(--glass-control);
+  --row-bg: var(--glass-control);
+}
+
+.s-dialog-title {
+  display: block;
+  font-size: var(--dialog-title-font, var(--font-lg)); /* 20px × 2，对齐参考稿 dialog-title */
+  font-weight: 650;
+  color: var(--text);
+  margin-bottom: var(--sp-sm); /* 8px × 2 */
+  text-align: center;
+}
+
+.s-dialog-content {
+  font-size: var(--dialog-body-font, var(--font-sm)); /* 14px × 2 */
+  color: var(--text-secondary);
+  line-height: 1.75;
+  text-align: center;
+  margin-bottom: var(--sp-md); /* 12px × 2 */
+}
+
+/* 输入区包裹层：自绘占位节点的定位基准（占位为何自绘见 index.wxml 注释）；
+   与底部操作区的下间距也由本层承接。 */
+.s-dialog-field {
+  position: relative;
+  margin-bottom: var(--sp-lg);
+}
+
+.s-dialog-input {
+  display: block;
+  width: 100%;
+  min-height: 160rpx; /* 80px × 2 */
+  padding: 20rpx 16rpx;
+  font-size: var(--font-sm);
+  color: var(--text);
+  line-height: 1.6;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--row-bg);
+  box-sizing: border-box;
+}
+
+/* 自绘占位文本：对齐 textarea 文本起点（边框 1rpx + 内边距 20rpx / 16rpx），
+   字号与行高同输入文本，聚焦态保留显示以保证必填提示可见。
+   pointer-events:none 保证点击穿透到 textarea（与 s-watermark 同款用法）。 */
+.s-dialog-ph {
+  position: absolute;
+  left: 17rpx;
+  right: 17rpx;
+  top: 21rpx;
+  font-size: var(--font-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.s-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 对齐参考稿 dialog-actions 等宽 */
+  gap: var(--sp-card-gap); /* 9px × 2， */
+}
+
+/* 仅显示确认按钮时占满对话框宽度，避免单按钮仍停留在半宽列。 */
+.s-dialog-actions--full {
+  grid-template-columns: 1fr;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

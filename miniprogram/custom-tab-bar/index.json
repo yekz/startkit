@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-badge": "../components/s-badge/index"
+  }
+}

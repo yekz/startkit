@@ -1,0 +1,126 @@
+<s-watermark />
+<view class="page {{themeClass}} detail">
+  <s-navbar show-back="true" />
+  <s-loading wx:if="{{loading}}" />
+  <s-empty wx:elif="{{error}}" icon="📡" title="{{error}}" desc="请稍后重试" />
+
+  <block wx:elif="{{header}}">
+    <!-- ① 统一头部审批卡：尾部 actions 槽挂关注订阅条（不与评论同卡）。
+         .s-approval-actions 本身就带一条上分割线，故此处不再传 divider，否则叠成双线。
+         关注只是通知订阅、不给看单权，故只在这张看得见单子的详情页里出现。 -->
+    <s-approval-card
+      class="block-m"
+      typeName="{{header.title}}"
+      applicantId="{{header.applicantId}}"
+      owner="{{header.applicantName}}"
+      status="{{header.status}}"
+      statusText="{{header.statusText}}"
+      time="{{header.createdAt}}"
+      fields="{{header.fields}}"
+      showActions="{{false}}">
+    </s-approval-card>
+
+    <!-- ② 审批附加表单（动态表单 FormSubmission 回查）：全字段渲染（文本/图片/数组/对象），
+         经 form-submission-view content 注入模式消费后端已返回的 formContent，不再限定 remark 单字段。
+         mountSlot 传挂载点键（slot 是框架保留属性名起禁作属性名） -->
+    <s-cell-group wx:if="{{formContent}}" title="审批附加表单">
+      <form-submission-view content="{{formContent}}" mountSlot="{{kind}}" labels="{{formLabels}}" />
+    </s-cell-group>
+
+    <!-- ③ 域专属详情卡（按 kind 条件渲染，header.fields 已涵盖的基本信息不再重复） -->
+
+    <!-- leave：余额卡（所有假期类型：总额 / 已使用 / 剩余） -->
+    <s-cell-group wx:if="{{kind === 'leave' && extra && extra.balance && extra.balance.length}}" title="请假余额">
+      <view wx:for="{{extra.balance}}" wx:key="leave_type" class="balance-type-row">
+        <text class="balance-type-name">{{item.type_name}}</text>
+        <view class="balance-row">
+          <view class="balance-item">
+            <text class="balance-label">总额</text>
+            <text class="balance-value">{{item._grantText}}</text>
+          </view>
+          <view class="balance-item">
+            <text class="balance-label">已使用</text>
+            <text class="balance-value">{{item.used_amount || 0}} 天</text>
+          </view>
+          <view class="balance-item balance-remain">
+            <text class="balance-label">剩余</text>
+            <text class="balance-value">{{item._remainText}}</text>
+          </view>
+        </view>
+      </view>
+    </s-cell-group>
+
+    <!-- expense：费用明细 + 总额 + 附件 -->
+    <s-cell-group wx:if="{{kind === 'expense' && extra}}" title="费用明细">
+      <view wx:if="{{extra.lines && extra.lines.length}}" wx:for="{{extra.lines}}" wx:key="index" class="expense-line">
+        <text class="expense-line-label">{{item.date || ''}} {{item.content || ''}}</text>
+        <s-amount class="expense-line-amount" value="{{item.amount}}" tone="gain" size="sm" />
+      </view>
+      <view class="expense-total">
+        <text class="expense-total-label">报销总额</text>
+        <text class="expense-total-value">¥{{extra.totalAmount || 0}}</text>
+      </view>
+      <view wx:if="{{extra.attachments && extra.attachments.length}}" class="expense-attachments">
+        <text class="attachments-label">附件（{{extra.attachments.length}}）</text>
+        <view wx:if="{{extra.attachmentUnusable}}" class="attachments-warn">{{extra.attachmentUnusable}} 张凭证没有上传成功（图片还留在这台手机上），请退回让员工重新提交</view>
+        <!-- 报销凭证：点击看大图、多张左右滑动（raw 直传，解析/缩略图/预览收归组件） -->
+        <s-photo-grid images="{{extra.attachments}}" style="margin-top: var(--sp-xs2);" />
+      </view>
+    </s-cell-group>
+
+    <!-- ④ 审批进度（与评论卡交换位置，进度在上、评论在下，对齐后台 ApprovalView） -->
+    <s-cell-group title="审批进度">
+      <s-empty wx:if="{{tasks.length === 0}}" title="暂无审批记录" />
+      <view wx:else class="steps-wrap">
+        <s-steps steps="{{tasks}}" current="{{currentStep}}" direction="vertical" />
+      </view>
+
+      <!-- 审批人操作位：通过 / 驳回 / 退回（同一容器，退回占满整行） -->
+      <view wx:if="{{actions && (actions.canApprove || actions.canRollback)}}" class="task-actions approver-actions">
+        <s-button wx:if="{{actions.canApprove}}" type="primary" block text="{{_submitBusy.approve ? '处理中…' : '通过'}}" loading="{{_submitBusy.approve}}" disabled="{{_submitBusy.approve}}" bind:tap="approve" />
+        <s-button wx:if="{{actions.canApprove}}" type="danger" block text="{{_submitBusy.reject ? '处理中…' : '驳回'}}" loading="{{_submitBusy.reject}}" disabled="{{_submitBusy.reject}}" bind:tap="reject" />
+        <s-button wx:if="{{actions.canRollback}}" type="ghost" block class="btn-full" text="{{_submitBusy.rollback ? '处理中…' : '退回'}}" loading="{{_submitBusy.rollback}}" disabled="{{_submitBusy.rollback}}" bind:tap="rollback" />
+      </view>
+
+      <!-- 申请人操作位（仅本人可见） -->
+      <view wx:if="{{actions && (actions.canCancel || actions.canRemind || actions.canWithdraw || actions.canResubmit)}}" class="task-actions applicant-actions">
+        <s-button wx:if="{{actions.canCancel}}" type="ghost" block text="{{_submitBusy.cancel ? '处理中…' : '撤回'}}" loading="{{_submitBusy.cancel}}" disabled="{{_submitBusy.cancel}}" bind:tap="cancelApply" />
+        <s-button wx:if="{{actions.canRemind}}" type="ghost" block text="{{_submitBusy.remind ? '处理中…' : '催办'}}" loading="{{_submitBusy.remind}}" disabled="{{_submitBusy.remind}}" bind:tap="remindApply" />
+        <s-button wx:if="{{actions.canWithdraw}}" type="ghost" block text="{{_submitBusy.withdraw ? '处理中…' : '撤销'}}" loading="{{_submitBusy.withdraw}}" disabled="{{_submitBusy.withdraw}}" bind:tap="withdrawApply" />
+        <s-button wx:if="{{actions.canResubmit}}" type="ghost" block text="{{_submitBusy.resubmit ? '处理中…' : '重新提交'}}" loading="{{_submitBusy.resubmit}}" disabled="{{_submitBusy.resubmit}}" bind:tap="resubmit" />
+      </view>
+    </s-cell-group>
+
+    <!-- ⑤ 评论流：与订阅条分卡，关注不再挤在这里 -->
+    <s-card title="评论">
+      <s-comment-list
+        id="commentList"
+        comments="{{comments}}"
+        placeholder="写评论…"
+        bind:submit="addComment"
+      />
+    </s-card>
+
+    <!-- ⑥ 时间线（swap 暂无 timeline → 空；leave/expense 有 timeline 数据） -->
+    <s-cell-group wx:if="{{timeline.length > 0}}" title="时间线">
+      <view wx:for="{{timeline}}" wx:key="index" class="timeline-row">
+        <s-user userId="{{item.user_id}}" size="sm" name="{{item.user_name || item.userName}}" />
+        <text class="timeline-action">{{item._typeText}}</text>
+        <text class="timeline-at">{{item.at}}</text>
+        <text wx:if="{{item.comment}}" class="timeline-comment">· {{item.comment}}</text>
+      </view>
+    </s-cell-group>
+  </block>
+
+  <!-- 确认弹窗（驳回/撤回等通用） -->
+  <s-dialog
+    visible="{{_cf.visible}}" showCancel="{{_cf.showCancel}}" showInput="{{_cf.showInput}}" inputPlaceholder="{{_cf.inputPlaceholder}}" inputValue="{{_cf.inputValue}}" bind:input="_cfInput"
+    title="{{_cf.title}}"
+    content="{{_cf.content}}"
+    confirmText="{{_cf.confirmText}}"
+    cancelText="{{_cf.cancelText}}"
+    bind:confirm="_cfOk"
+    bind:cancel="_cfCancel"
+  />
+</view>
+<s-toast id="s-toast"/>

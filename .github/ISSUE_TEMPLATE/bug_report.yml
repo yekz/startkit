@@ -1,0 +1,47 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 报告前
+        - 请先搜索已有 issue，避免重复。
+        - 安全漏洞不要写在公开 issue。披露渠道见 `SECURITY.md`。
+        - 请先拉取最新 default 分支，确认问题仍存在。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 简明描述问题，以及你期望发生什么。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 按步骤写出最小复现路径。
+      placeholder: |
+        1. 运行 `...`
+        2. 打开 `...`
+        3. 看到 `...`
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: 写出操作系统、Node 版本、Python 版本、浏览器或小程序版本。
+    validations:
+      required: true
+  - type: textarea
+    id: regression
+    attributes:
+      label: 回归读数
+      description: 写出你跑过的命令与 passed/failed 读数。
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 如有相关日志、堆栈或截图，请贴在下方。不要包含密钥或真实用户数据。

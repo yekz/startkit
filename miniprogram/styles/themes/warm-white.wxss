@@ -1,0 +1,49 @@
+/* ===== 主题：warm-white（③ 暖白衬红）=====
+   来源：品牌红方案-v2-对比.html · ③
+   说明：米白衬底让红「长在皮肤上」，暖金橘 accent，晨光气质。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-warm-white {
+  --ink: #3A241C;
+  --text: #3A241C;
+  --muted: #595A5C;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --paper: #FDF9F4;
+  --bg-canvas: #FDF9F4;
+  --soft: #FFFFFF;
+  --line: #F0E3D8;
+  --border: #F0E3D8;
+  --border-control: #B0A096;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --row-bg: #FFFFFF;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;  /* 主按钮白字 2.37:1 FAIL → 还原品牌深红（暖金橘保留 --accent 点缀） */
+  --butter: #F3D6D9;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F3D6D9;
+  --intro-glow: rgba(232, 150, 60, 0.12);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #B16671;
+  --dot-active: #EF3340;
+  --unread: #EF3340;
+  --top-round: #F0E3D8;
+  --nav-bg: #FDF9F4;
+  --nav-fg: #C92B36;
+  --nav-sub: #8A6A4F;
+  --nav-line: #EF3340;
+  --td-brand-color: #EF3340;
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --shadow-2: 0 16rpx 48rpx rgba(120, 80, 50, 0.10), 0 0 0 0.5px rgba(240, 227, 216, 0.6);
+  --shadow-3: 0 8rpx 30rpx rgba(120, 80, 50, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(120, 80, 50, 0.12), 0 0 0 0.5px rgba(240, 227, 216, 0.6);
+  --shadow-up: 0 -18rpx 50rpx rgba(120, 80, 50, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(120, 80, 50, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(120, 80, 50, 0.10);
+}

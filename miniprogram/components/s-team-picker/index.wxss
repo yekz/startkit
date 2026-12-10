@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+/* s-team-picker：顶部店铺切换条（设计 token 驱动，无裸值飞书风胶囊 →复刻微信胶囊）
+   胶囊外观与高度统一消费 s-navbar 下发的 --nav-cap-*（半透明底+描边+实测胶囊高），
+   与右上角微信原生胶囊完全一致；standalone（非导航条内）场景回落默认值。 */
+.s-team-picker {
+  display: block;
+  margin-bottom: 0; /* 导航条内无下边距；页面级使用由外层容器控制 */
+}
+
+.s-team-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+}
+
+/* 微信胶囊同款：半透明白底 + 极淡深色描边 + 无投影；高=--nav-cap-h（与胶囊同高居中对齐） */
+.s-team-picker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  max-width: 62vw;
+  padding: 0 22rpx;
+  height: var(--nav-cap-h, 36px); /* 导航条内=微信胶囊实测高；独立使用回落 36px */
+  border-radius: var(--nav-cap-radius, 999rpx);
+  /* 玻璃化：底取 --nav-cap-bg（半透明白，高于导航条玻璃一档）+ 淡黑描边定界；
+     模糊走导航档 --glass-nav-blur（5px 轻磨砂，与返回钮/tabBar/FAB 同档）。
+     在导航条内时为嵌套玻璃——iOS 下祖先的 backdrop-filter 会建新 backdrop root 使本层模糊失效，
+     退化为半透明白底（视觉由导航条玻璃兜底）；standalone 使用时背后是页面内容，模糊正常生效。 */
+  background: var(--nav-cap-bg, rgba(255, 255, 255, 0.85));
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate));
+  border: 0.5px solid var(--nav-cap-border, rgba(0, 0, 0, 0.12));
+  box-sizing: border-box;
+  color: var(--nav-cap-fg, #191819);
+  font-size: var(--nav-cap-fs, var(--font-md));
+  font-weight: 500; /* 微信胶囊常规字重 */
+  line-height: 1;
+  /* 无 box-shadow：对齐微信胶囊（浅描边代替阴影） */
+}
+
+.s-team-picker-ico {
+  display: inline-flex;
+  flex: 0 0 auto;
+  /* 图标颜色由 s-icon 内部按主题 muted 灰解析（data URI 不继承 CSS currentColor） */
+}
+
+.s-team-picker-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.s-team-picker-caret {
+  flex: 0 0 auto;
+  font-size: var(--font-tiny);
+  color: var(--nav-cap-fg, #191819);
+  opacity: 0.55; /* 微信胶囊次要元素同量级弱化 */
+}
+
+.s-team-picker-right {
+  flex: 0 0 auto;
+}
+
+/* 弹层「全部店铺」副文案（文案：提示可见性收敛，避免误认为平台全店） */
+.s-team-picker-sublabel {
+  padding: 4rpx 32rpx 20rpx;
+  font-size: var(--font-2xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+}

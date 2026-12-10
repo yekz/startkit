@@ -1,0 +1,12 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-qr-box"/>
+<view class="s-qr-box {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 生产态（推荐）：传入 value（文本/URL），客户端 Canvas 2D 渲染真实二维码，不依赖后端出图 -->
+  <canvas wx:if="{{value}}" type="2d" id="qrCanvas" class="s-qr-image" style="width:{{qrSize}}px;height:{{qrSize}}px;"></canvas>
+  <!-- 可选：已持有二维码图片 URL 时直接展示（优先级低于 value） -->
+  <image wx:elif="{{src}}" class="s-qr-image" src="{{src}}" webp mode="aspectFit" />
+  <!-- 占位态：无 value 且无 src -->
+  <view wx:else class="s-qr-placeholder">
+    <view wx:for="{{dots}}" wx:key="index" class="s-qr-dot {{item ? 's-qr-dot-filled' : ''}}"></view>
+  </view>
+  <slot></slot>
+</view>

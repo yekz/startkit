@@ -1,0 +1,32 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-tag-picker"/>
+<!-- 字段区：胶囊回显（× catchtap 直删），点开多选弹层；pool 为空时占位直接提示管理后台入口 -->
+<view class="tag-field" bindtap="openTagPicker" hover-class="tag-field-hover" hover-stay-time="80">
+  <view wx:for="{{value}}" wx:key="*this" class="tag-pill">
+    <text>{{item}}</text>
+    <text class="tag-pill-x" catchtap="removeTag" data-name="{{item}}">×</text>
+  </view>
+  <text wx:if="{{!value.length}}" class="tag-placeholder">{{pool.length ? placeholder : emptyHint}}</text>
+</view>
+
+<!-- 多选弹层（s-sheet 底座）：行尾 s-check-mark 勾选态，底部通栏确定；取消/遮罩关闭 = 丢弃草稿 -->
+<s-sheet visible="{{showPicker}}" title="{{title}}" bind:close="onSheetClose">
+  <view class="sheet-content tag-picker-body">
+    <s-empty wx:if="{{!pool.length}}" title="暂无标签" desc="可在管理后台添加" />
+    <block wx:else>
+      <scroll-view scroll-y class="tag-list">
+        <view
+          wx:for="{{tagOptions}}"
+          wx:key="name"
+          class="tag-row"
+          data-name="{{item.name}}"
+          bindtap="toggleDraftTag"
+          hover-class="tag-row-hover"
+        >
+          <text class="tag-row-name">{{item.name}}</text>
+          <s-check-mark wx:if="{{item.checked}}"></s-check-mark>
+        </view>
+      </scroll-view>
+      <s-button type="primary" block class="mt24" text="确定" bindtap="confirmTagPicker"></s-button>
+    </block>
+  </view>
+</s-sheet>

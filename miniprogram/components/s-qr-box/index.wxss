@@ -1,0 +1,45 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-qr-box： 二维码容器 */
+.s-qr-box {
+  display: inline-block;
+  padding: var(--sp-lg); /* 16px × 2 */
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 0.5px var(--border), var(--shadow-2);
+  background: var(--white);
+}
+
+/* 真实二维码（canvas / image）统一尺寸 */
+.s-qr-image {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+/* 占位态网格（仅无 value 且无 src 时出现） */
+.s-qr-placeholder {
+  display: grid;
+  grid-template-columns: repeat(5, 20rpx); /* 10px × 2 */
+  gap: 8rpx; /* 4px × 2 */
+}
+
+.s-qr-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 2rpx;
+  background: var(--text);
+}
+
+.s-qr-dot:not(.s-qr-dot-filled) {
+  background: transparent;
+  box-shadow: inset 0 0 0 0.5px var(--border);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

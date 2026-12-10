@@ -1,0 +1,62 @@
+/* ===== 主题：warm-aurora（D · 暖霞雾感）· 普通主题 =====
+   来源：品牌色融入-Red032C-方案对比.html · D
+   环境：暖玫瑰灰 #F0EFED + 品牌红 #EF3340 体系（方案 C 绯黑双主继承）
+   说明：基层化重构——page 块已并入 _base（基层），本文件仅保留
+   .theme-warm-aurora 差异覆盖块；全部值已迁移，行为不变。 */
+
+
+.theme-warm-aurora {
+  --ink: #191819;
+  --text: #191819;
+  --muted: #595A5C;
+  --text-secondary: #595A5C;
+  --text-muted: #646B78;
+  --paper: #F0EFED;
+  --bg-canvas: #F0EFED;
+  --soft: #F5F4F2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --row-bg: #F8F6F4;
+  --white: #FFFFFF;
+  --line: #E7E5E3;
+  --border: #E7E5E3;
+  --border-control: #9F9D9C;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --blue: #E8EAEB;
+  --lavender: #EDE9EC;
+  --mint: #E7ECE7;
+  --butter: #F0EDE5;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F1E1E0;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --brand-ink: #A7242D;
+  --brand-glow: rgba(239, 51, 64, 0.16);
+  --brand-on-dark: #FFC2C6;
+  --brand-light: #FDF1F2;
+  --brand-night: #8E1225;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  --warn-weak: rgba(240, 192, 90, 0.18);
+  --danger-weak: rgba(227, 77, 89, 0.08);
+  --shadow-2: 0 16rpx 48rpx rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(104, 94, 88, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(72, 88, 99, 0.12), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(26, 41, 52, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(44, 55, 62, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(20, 28, 34, 0.10);
+  --td-brand-color: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);  /* 页面 intro 高光角（HTML1 D） */
+  --dark-glow: rgba(239, 51, 64, 0.14);  /* 暗卡「霞光」高光（HTML1 D） */
+  --progress-end: #B16671;  /* 进度条渐变终点（HTML1 D/C） */
+  --dot-active: #EF3340;  /* 轮播 active 圆点（HTML1 D） */
+  --top-round: #F2EFEC;  /* 顶栏圆角按钮底（HTML1 D） */
+  --unread: #EF3340;  /* 未读红点（HTML1 D） */
+  --nav-bg: #FFFFFF;  /* 导航栏底（红管信息：chrome 去红） */
+  --nav-fg: #191819;  /* 导航栏文字 */
+  --nav-sub: rgba(25, 24, 25, 0.6);  /* 导航栏次要文字 */
+  --nav-line: #191819;  /* 导航栏下划线 */
+}

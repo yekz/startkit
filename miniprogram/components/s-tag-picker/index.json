@@ -1,0 +1,10 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-debug-badge": "/components/s-debug-badge/index",
+    "s-sheet": "/components/s-sheet/index",
+    "s-empty": "/components/s-empty/index",
+    "s-check-mark": "/components/s-check-mark/index",
+    "s-button": "/components/s-button/index"
+  }
+}

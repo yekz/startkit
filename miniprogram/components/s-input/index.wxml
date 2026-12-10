@@ -1,0 +1,56 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-input"/>
+<view class="s-input {{full ? 's-input-full' : ''}} {{error ? 's-input-error' : ''}} {{disabled ? 's-input-disabled' : ''}} {{focused ? 's-input-focused' : ''}} {{clearable && !isTextarea && !disabled && value ? 's-input-clearable' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <text class="s-input-label" wx:if="{{label}}">{{label}}</text>
+  <!-- 框内清空 X 的说明（节点在本文件末尾）：注释刻意置此，不插在下方 input/textarea 之间——
+       那两者靠 wx:if/wx:else 紧邻配对，中间插节点会改绑条件（textarea 变体渲染错乱）。
+       
+       s-input 侧走 opt-in（默认关），契约与「只派 input、不派 confirm」的理由见 index.ts 文件头注释块。
+       几何与 s-search 同款：显式 88rpx 命中盒 + 自绘双斜杆 + --text-secondary 前景；
+       类名一律 -clear 结尾、禁含 close（守卫 唯一化硬零：控件内清空 affordance ≠ 弹层关闭单元）。
+       垂直锚点取单行控件行盒（--ctl-line-h）的几何中心，故有/无 label 都贴正。 -->
+  <input
+    wx:if="{{!isTextarea}}"
+    class="s-input-control"
+    type="{{inputType}}"
+    value="{{value}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="s-input-placeholder"
+    disabled="{{disabled}}"
+    maxlength="{{maxlength}}"
+    confirm-type="{{confirmType}}"
+    focus="{{focus}}"
+    adjust-position="{{adjustPosition}}"
+    bindinput="onInput"
+    bindfocus="onFocus"
+    bindblur="onBlur"
+    bindconfirm="onConfirm"
+  />
+  <textarea
+    wx:else
+    class="s-input-control s-input-textarea"
+    value="{{value}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="s-input-placeholder"
+    disabled="{{disabled}}"
+    auto-height="{{autoHeight}}"
+    maxlength="{{maxlength}}"
+    focus="{{focus}}"
+    adjust-position="{{adjustPosition}}"
+    bindinput="onInput"
+    bindfocus="onFocus"
+    bindblur="onBlur"
+  />
+  <view
+    wx:if="{{clearable && !isTextarea && !disabled && value}}"
+    class="s-input-clear"
+    catchtap="onClear"
+    hover-class="hover-scale"
+    aria-role="button"
+    aria-label="清空"
+  >
+    <view class="s-input-clear-x">
+      <view class="s-input-clear-bar s-input-clear-bar-a"></view>
+      <view class="s-input-clear-bar s-input-clear-bar-b"></view>
+    </view>
+  </view>
+</view>

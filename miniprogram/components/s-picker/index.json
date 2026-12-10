@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-sheet": "../s-sheet/index",
+    "s-icon": "../s-icon/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

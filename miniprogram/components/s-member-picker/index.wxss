@@ -1,0 +1,80 @@
+@import "../../styles/sheet-content.wxss";
+
+:host {
+  display: block;
+}
+
+/* s-member-picker：成员多选底部弹层（内容层水平边距归 .sheet-content 唯一源，与标题同线 32） */
+/* 已选区排布：容器 gap 与上下内衬取同值 token（12rpx=--sp-xs2 / 16rpx=--sp-sm），零视觉变更 */
+.smp-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs2);
+  padding: var(--sp-sm) 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+/* .smp-chip **不入胶囊单源（s-chip）的边界判据**：
+   ① 交互语义相反——s-chip 的契约核心是「整块可点」（根节点 catch:tap → triggerEvent('tap')），
+      本容器整块**不可点**，唯一交互单元是内嵌的 × 移除钮；套 s-chip 即凭空给出可点暗示与按压反馈。
+   ② 内容形态不同——本容器是「s-user 头像＋姓名＋×」的聚合展示盒，左右内衬刻意不对称（头像贴边、× 留指幅），
+      s-chip 的对称内衬与 --bg-control/--shadow-inset 描边口径换过去即改观感。
+   ③ 底色档位不同——这里取 --bg-canvas（弹层面板 --bg-surface 之上的凹陷档），s-chip 取 --bg-control（与面板同值，靠描边定界）。
+   ⇒ 判据口径：员工在真机上看不出「两套胶囊」的前提是语义同族；此处同族的是**圆角形状**而非**交互**，
+   故只把自持几何收进 token 单源（值逐字相等：4rpx=--sp-2xs / 8rpx=--sp-xs / 12rpx=--sp-xs2 / 999rpx=--radius-pill）。 */
+.smp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2xs);
+  background: var(--bg-canvas);
+  border-radius: var(--radius-pill);
+  padding: var(--sp-2xs) var(--sp-xs2) var(--sp-2xs) var(--sp-xs);
+}
+
+.smp-chip-x {
+  color: var(--text-muted);
+  font-size: var(--font-lg);
+  line-height: 1;
+  padding: 0 2rpx;
+}
+
+.smp-list {
+  box-sizing: border-box;
+  max-height: 520rpx;
+  overflow-y: auto;
+  /* 防滚动透传：滚到底后继续拖不再把滚动链透传给外层弹层/页面 */
+  overscroll-behavior: contain;
+  padding: 8rpx 0;
+}
+
+.smp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+/* 选中态圆底：--brand-strong（白字 ≥4.5:1 档由 --brand 改——浅品牌色主题
+   如金棕上白勾发糊）；勾形为 s-icon 绘制白 SVG，不再需要字体 color */
+.smp-item-active .smp-check {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+}
+
+.smp-check {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* 空态已收口 s-empty */
+
+.smp-actions {
+  padding: var(--sp-md) 0 32rpx;
+}

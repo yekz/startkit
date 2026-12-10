@@ -1,0 +1,58 @@
+/* ===== 主题：kuromi（库洛米 · 暗黑甜心）=====
+   来源：三丽鸥 · 黑粉古灵精怪（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-kuromi {
+  --ink: #2A2230;
+  --text: #2A2230;
+  --muted: #635467;
+  --text-secondary: #635467;
+  --text-muted: #6F607A;
+  --paper: #F5EDF2;
+  --bg-canvas: #F5EDF2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F1E6EE;
+  --row-bg: #F1E6EE;
+  --line: #E6D3E0;
+  --border: #E6D3E0;
+  --border-control: #A495A2;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #2A2230;
+  --brand-strong: #1A1520;
+  --brand-ink: #0F0C12;
+  --brand-weak: rgba(42,34,48, 0.08);
+  --brand-glow: rgba(232,74,138, 0.14);
+  --brand-light: #F1E6EE;
+  --brand-night: #0F0C12;
+  --brand-on-dark: #E84A8A;
+  --blue: #EFE3EC;
+  --lavender: #EAE0F0;
+  --mint: #E7F1EB;
+  --butter: #F5EBD8;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F6D6E6;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #2A2230;
+  --nav-sub: #635467;
+  --nav-line: #E84A8A;
+  --dot-active: #2A2230;
+  --top-round: #F1E6EE;
+  --unread: #EF3340;
+  --intro-glow: rgba(232,74,138, 0.10);
+  --dark-glow: rgba(232,74,138, 0.16);
+  --progress-end: #E84A8A;
+  --td-brand-color: #2A2230;
+  --shadow-2: 0 16rpx 48rpx rgba(74,42,64, 0.10), 0 0 0 0.5px rgba(230,211,224, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(74,42,64, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(74,42,64, 0.12), 0 0 0 0.5px rgba(230,211,224, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(74,42,64, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(74,42,64, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(42,34,48, 0.10);
+}

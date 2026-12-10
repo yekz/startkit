@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// AdonisJS ace 启动器（兼容 Trae/VSCode AdonisJS 扩展）
+// 注册 tsx 使 Node.js 能直接加载 ace.ts (TypeScript)
+import 'tsx/esm'
+import './ace.ts'

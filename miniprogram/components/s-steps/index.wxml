@@ -1,0 +1,27 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-steps"/>
+<view class="s-steps {{direction === 'horizontal' ? 's-steps-horizontal' : 's-steps-vertical'}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view 
+    wx:for="{{steps}}" 
+    wx:key="index"
+    class="s-step {{item.status || 'pending'}} {{index === current ? 'current' : ''}}">
+    
+    <!-- 步骤指示器 -->
+    <view class="s-step-indicator">
+      <view class="s-step-icon">
+        <text wx:if="{{item.status === 'done'}}" class="s-step-icon-done">✓</text>
+        <text wx:elif="{{item.status === 'error'}}" class="s-step-icon-error">✕</text>
+        <text wx:else class="s-step-icon-num">{{index + 1}}</text>
+      </view>
+      <view wx:if="{{index < steps.length - 1}}" class="s-step-line"></view>
+    </view>
+    
+    <!-- 步骤内容 -->
+    <view class="s-step-content">
+      <view class="s-step-title">
+        <text class="s-step-title-text">{{item.title}}</text>
+        <text wx:if="{{item.statusText}}" class="s-step-status-text">{{item.statusText}}</text>
+      </view>
+      <text wx:if="{{item.description}}" class="s-step-desc">{{item.description}}</text>
+    </view>
+  </view>
+</view>

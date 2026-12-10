@@ -1,0 +1,76 @@
+:host {
+  position: relative;
+  display: inline;
+}
+
+/* s-tag： +  标签规范 */
+.s-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 10rpx 16rpx; /* 5px 8px × 2 */
+  border-radius: var(--radius-pill);
+  font-size: var(--font-tiny); /* 11px × 2 = 22rpx */
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-surface); /* 原白 80% 半透明底深色主题下中灰+提亮字 1.18:1 失效 → 跟随主题卡片底 */
+  box-shadow: var(--shadow-inset);
+  line-height: 1;
+  /* 置于 .row.between 等 flex 行内时被长标题压缩至 ~34px，
+     text 内部折行成两行（如「已逾/期」）。标签是原子单元，禁止被压缩/换行。 */
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 三态： 浅底深字 + 同色系描边（inset shadow，不占布局）*/
+.s-tag-review {
+  color: var(--review-fg);
+  background: var(--review-bg);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.s-tag-pending {
+  color: var(--pending-fg);
+  background: var(--pending-bg);
+  box-shadow: inset 0 0 0 0.5px var(--pending-line);
+}
+
+.s-tag-approved {
+  color: var(--done-fg);
+  background: var(--done-bg);
+  box-shadow: inset 0 0 0 0.5px var(--done-line);
+}
+
+/* rejected（四态）：fg=brand-ink 正文红，bg=danger 浅底 */
+.s-tag-rejected {
+  color: var(--rejected-fg);
+  background: var(--rejected-bg);
+  box-shadow: inset 0 0 0 0.5px var(--rejected-line);
+}
+
+/* overdue（五态）：与 rejected 同族 danger 语义（已逾期=已驳回同色系） */
+.s-tag-overdue {
+  color: var(--rejected-fg);
+  background: var(--rejected-bg);
+  box-shadow: inset 0 0 0 0.5px var(--rejected-line);
+}
+
+/* warn（对齐 .badge-warn）：待办/进行中弱信号 */
+.s-tag-warn {
+  color: var(--signal-ink);
+  background: var(--signal-weak);
+  box-shadow: none;
+}
+
+/* muted（对齐 .badge-muted）：停用/已归档弱化态 */
+.s-tag-muted {
+  color: var(--text-secondary);
+  background: var(--brand-weak);
+  box-shadow: none;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

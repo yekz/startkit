@@ -1,0 +1,38 @@
+<!-- s-member-picker：成员多选底部弹层（s-sheet 底座 + checkbox 列表 + 顶部已选 chips） -->
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-member-picker" />
+<s-sheet visible="{{visible}}" title="{{title}}" bind:close="onCancel" class="{{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 默认槽首插无条件 wrapper（先例＝s-picker 的 .sheet-content）：slot 内容根恒为编译期节点，
+       规避「默认槽前有条件兄弟 + 投影根是结构性节点」的首插 NotFoundError（见 G-SLOT-PROJ）。 -->
+  <view class="smp-sheet-body sheet-content">
+  <!-- 顶部已选区（点 × 移除） -->
+  <view wx:if="{{selectedMembers.length > 0}}" class="smp-selected sheet-content">
+    <view wx:for="{{selectedMembers}}" wx:key="user_id" class="smp-chip">
+      <s-user userId="{{item.user_id}}" size="sm" name="{{item.name}}" />
+      <text class="smp-chip-x" data-uid="{{item.user_id}}" catchtap="onRemoveChip">×</text>
+    </view>
+  </view>
+
+  <!-- 候选列表：checkbox 多选（rows = options×selected 预计算投影，勾选态 item.checked 数据侧算好） -->
+  <view class="smp-list sheet-content">
+    <view
+      wx:for="{{rows}}"
+      wx:key="user_id"
+      class="smp-item {{item.checked ? 'smp-item-active' : ''}}"
+      hover-class="hover-scale"
+      data-uid="{{item.user_id}}"
+      bindtap="onToggle"
+    >
+      <s-user userId="{{item.user_id}}" size="md" name="{{item.name}}" />
+      <view class="smp-check {{item.checked ? 'smp-check-on' : ''}}">
+        <s-icon wx:if="{{item.checked}}" name="check" size="{{11}}" color="#ffffff" />
+      </view>
+    </view>
+    <s-empty wx:if="{{rows.length === 0}}" title="暂无可选成员" />
+  </view>
+
+  <!-- 底部操作区 -->
+  <view class="smp-actions sheet-content">
+    <s-button block type="primary" text="确定" bind:tap="onConfirm" />
+  </view>
+  </view>
+</s-sheet>

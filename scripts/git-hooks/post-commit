@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# post-commit: 标记闸「跳账」登记（非闸——任何情形一律 exit 0，绝不改变提交结果）。
+#
+# 为什么挂在 post-commit：`git commit --no-verify` 一次性跳过 pre-commit / pre-merge-commit /
+#   commit-msg（git 2.54 实测），commit-msg 的冻结层 [FROZEN-APPROVED:<理由>] 与受控层
+#   [STABLE-CORE] 强制随之静默失效；而 post-commit 不受 --no-verify 影响，是唯一能观测到
+#   「这笔已落地、进内容命中冻结/受控层、标记却缺席」的钩子位。本件把跳过变成**可见的欠账**
+#   （追加进 gitignored 账本 + 终端提示），不新建拦截位。
+#
+# 判据单源：分层清单 = canon.d/stability.yaml；匹配与标记判定 = scripts/lib/stability_common.py
+#   （经 scripts/git-hooks/no_verify_ledger.py 复用）。本件不写第二份路径清单。
+# 账本：scripts/tmp/no-verify-ledger.log（JSON Lines，按 sha 去重，幂等；目录 gitignored）。
+#
+# 安装：bash scripts/install-git-hooks.sh（与 pre-commit / commit-msg 一并部署）。
+set -u
+
+_REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/../.." && pwd))"
+[ -d "$_REPO_ROOT" ] || exit 0
+
+# 解释器探测：与 pre-commit / commit-msg 同款候选（找得到能跑 pytest 的优先）。
+# 找不到 → 只报一行提示就退出（登记缺席由提示可见，不得反过来拦住提交）。
+CANDIDATES=(
+  "/mnt/c/Users/Administrator/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
+  "$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
+  "$HOME/.workbuddy/binaries/python/envs/default/bin/python3"
+  "$HOME/.workbuddy/binaries/python/versions/3.13.12/bin/python3"
+  "python3"
+  "python"
+)
+PY=""
+for c in "${CANDIDATES[@]}"; do
+  if [ -x "$c" ] || command -v "$c" >/dev/null 2>&1; then
+    PY="$c"; break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "[post-commit] ⚠️ 未找到 python 解释器，本次「跳过标记闸」登记未执行（欠账不可见）" >&2
+  exit 0
+fi
+
+export PYTHONIOENCODING=utf-8
+export PYTHONUTF8=1
+
+# 登记本体：文案与判据都在 no_verify_ledger.py（单点），本件只负责把它的输出路由到 stderr。
+# 退出码语义：0 无欠账 / 3 已入账 / 2 登记不可用——三者都不得影响提交结果，故最后一律 exit 0。
+cd "$_REPO_ROOT" || exit 0
+_LEDGER_OUT="$("$PY" scripts/git-hooks/no_verify_ledger.py 2>&1)" || _rc=$?
+_rc="${_rc:-0}"
+if [ "$_rc" != "0" ] && [ -n "$_LEDGER_OUT" ]; then
+  printf '%s\n' "$_LEDGER_OUT" >&2
+fi
+exit 0

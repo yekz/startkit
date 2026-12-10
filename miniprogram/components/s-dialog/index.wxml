@@ -1,0 +1,50 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-dialog"/>
+<s-modal visible="{{visible}}" maskClosable="{{maskClosable}}" center bind:close="onClose" class="{{_sDebugOn ? 's-debug-ring' : ''}}">
+  <!-- 键盘避让包裹层：index.ts 注入内联 padding-bottom（最小抬升，几何推导见 _kbPad），
+       把居中面板顶到键盘上沿之上。抬升不用 transform——变换祖先会建 backdrop root，iOS 上面板玻璃失效
+       （s-modal 注释实证）；也不并入面板行——面板无内联样式，玻璃材质规则纯类承载。kbStyle 恒空 = 零变化。 -->
+  <view class="s-dialog-kbwrap" style="{{kbStyle}}">
+  <view class="s-dialog">
+    <text class="s-dialog-title" wx:if="{{title}}">{{title}}</text>
+    <view class="s-dialog-content">
+      <text wx:if="{{content}}">{{content}}</text>
+      <slot></slot>
+    </view>
+    <view wx:if="{{showInput}}" class="s-dialog-field">
+      <!-- adjust-position="{{false}}"：键盘顶起由本组件抬升统一承担（包裹层 padding 抬面板），
+           系统再顶一次会双重位移（弹层是 position:fixed，微信自动顶起在其上不可靠） -->
+      <textarea
+        class="s-dialog-input"
+        value="{{inputValue}}"
+        maxlength="200"
+        auto-focus
+        adjust-position="{{false}}"
+        bindinput="onInput" />
+      <!-- 占位文本自绘：不用原生 placeholder 属性——原生输入层不参与 webview 的
+           裁剪与层叠，在 fixed + transform 入场动画的弹层面板内会漏画到面板之外且不随容器动画。
+           显隐判据取「值为空即显示」，未取 s-search 的 focused 隐藏口径：本组件 textarea 恒
+           auto-focus，聚焦即隐藏会让「驳回原因（必填）」这类提示在弹窗打开时就不可见。
+           pointer-events:none 保证点击穿透到 textarea（与 s-search 同款用法）。 -->
+      <view class="s-dialog-ph" wx:if="{{!inputValue}}">{{inputPlaceholder}}</view>
+    </view>
+    <!-- 按钮序：取消左 / 确定右，对齐设计稿（component-demo S_DIALOG）与平台惯例。
+         确定恒实心 brand（原 danger 参数已退休）——品牌色为红，实心/空心再承载危险语义会与主题色混淆，
+         危险语义交给文案（「报废」这类字样本身即警示）。 -->
+    <view class="s-dialog-actions {{showCancel ? '' : 's-dialog-actions--full'}}">
+      <s-button
+        wx:if="{{showCancel}}"
+        block
+        type="ghost"
+        text="{{cancelText}}"
+        bind:tap="onCancel" />
+      <s-button
+        block
+        type="primary"
+        text="{{confirmText}}"
+        loading="{{confirmLoading}}"
+        disabled="{{confirmLoading}}"
+        bind:tap="onConfirm" />
+    </view>
+  </view>
+  </view>
+</s-modal>

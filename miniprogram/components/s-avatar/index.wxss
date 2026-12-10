@@ -1,0 +1,38 @@
+:host {
+  position: relative;
+  display: inline;
+}
+
+/* s-avatar： 头像 */
+.s-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* 四色轮转底（方案②红白对开：红浅档四阶起走 --avatar-bg-* 专用通道，
+   缺省回落分类色——深色主题由通道给中性灰阶梯防圆底隐形） */
+.s-avatar-color-0 { background: var(--avatar-bg-0, var(--blue, #fdf1f2)); }
+.s-avatar-color-1 { background: var(--avatar-bg-1, var(--lavender, #fbe7e9)); }
+.s-avatar-color-2 { background: var(--avatar-bg-2, var(--mint, #f6e0e2)); }
+.s-avatar-color-3 { background: var(--avatar-bg-3, var(--butter, #f3d6d9)); }
+
+.s-avatar-text {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* 图片头像 */
+.s-avatar-illustrated {
+  background-size: cover;
+  box-shadow: var(--shadow-inset);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

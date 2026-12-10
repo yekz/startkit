@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+
+/* s-watermark：身份水印
+   固定全屏、脱离文档流（引入页面无需改 wxss）、pointer-events:none 不吃点击。
+   文字色取 --text、透明度落在容器上 → 浅色主题深字 / 深色主题浅字。
+   主题变量作用域：水印在页面根 view（挂 .theme-<id>）之外，继承不到页面根的主题变量，
+   故组件根节点自挂 themeClass（index.ts 混 theme-behavior），并由 styleIsolation:
+   apply-shared 放行 app.wxss 的变量块 —— 二者缺一，--text 都会落回 _base page{} 的
+   基层深色，深色主题下黑底深字不可见。 */
+.s-watermark {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0.08;
+}
+
+/* 旋转转子：以视口中心为原点斜排铺开（尺寸由行列内容撑开） */
+.s-watermark-rotor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  transform-origin: center center;
+}
+
+/* 行高 = index.ts 的 GAP_Y */
+.s-watermark-row {
+  display: flex;
+  flex-direction: row;
+  height: 260rpx;
+}
+
+/* 奇偶行错开半格（= GAP_X / 2）：避免斜排后竖列成线 */
+.s-watermark-row:nth-child(even) {
+  margin-left: -220rpx;
+}
+
+/* 单元格宽 = index.ts 的 GAP_X；字号 24rpx */
+.s-watermark-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 440rpx;
+  font-size: 24rpx;
+  line-height: 1;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}
+
+/* px 档（unit="px"，横屏 px-only 页）：rpx 在横屏按屏宽换算放大约 2.25 倍，
+   此处把行高 / 奇偶偏移 / 单元宽 / 字号覆写为竖屏物理 px（= rpx ÷ 2），
+   与 index.ts 的 GAP_X_PX/GAP_Y_PX 同源。
+   禁 var(--x, 260rpx) 写法——WXSS 自定义属性回退值里的 rpx 换算不可靠，会波及全部引入页。 */
+.s-watermark--px .s-watermark-row {
+  height: 130px;
+}
+
+.s-watermark--px .s-watermark-row:nth-child(even) {
+  margin-left: -110px;
+}
+
+.s-watermark--px .s-watermark-cell {
+  width: 220px;
+  font-size: 12px;
+}

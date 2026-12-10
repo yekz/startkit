@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-modal": "../s-modal/index",
+    "s-close": "../s-close/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

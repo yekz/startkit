@@ -1,0 +1,10 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-action-group"/>
+<view class="s-action-group {{card ? 's-action-group-card' : ''}} {{layout === 'vertical' ? 's-action-group-vertical' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-action-group-head" wx:if="{{title || subtitle}}">
+    <text class="s-action-group-title" wx:if="{{title}}">{{title}}</text>
+    <text class="s-action-group-subtitle" wx:if="{{subtitle}}">{{subtitle}}</text>
+  </view>
+  <view class="s-action-group-body {{_alignLeft ? 's-action-group-align-left' : ''}} {{_alignCenter ? 's-action-group-align-center' : ''}} {{_alignRight ? 's-action-group-align-right' : ''}}">
+    <slot></slot>
+  </view>
+</view>

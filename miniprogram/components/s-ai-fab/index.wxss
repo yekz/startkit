@@ -1,0 +1,82 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-ai-fab：液态发光球 AI 入口（Siri 质感 · 品牌色系往亮色延伸，随主题）
+   结构：
+     .ai-fab        → 固定定位 + 右侧浮动，接收点击与触摸
+     .ai-fab-inner  → 整体轻微悬浮（translateY 呼吸感）
+     .ai-scale      → 点击缩放 / 展开坍缩（morph）承载层，内含 canvas 液态球
+     .ai-canvas     → 2d canvas 绘制液态变形球
+     .ai-glyph      → AI 入口字「问」
+   液态球由 canvas 逐帧绘制（见 index.ts），不再依赖 CSS 圆球。 */
+
+.ai-fab {
+  position: fixed;
+  right: 48rpx;
+  z-index: 72;                 /* 高于提问卡片，morph 时球浮在卡片之上融解 */
+  pointer-events: auto;        /* ask-wrap 容器 pointer-events:none，宿主需自开点击 */
+  box-sizing: border-box;
+}
+/* 展开态：球坍缩淡出并让出点击，提问卡片接管 */
+.ai-fab.active {
+  pointer-events: none;
+}
+
+.ai-fab-inner {
+  position: absolute;
+  inset: 0;
+  animation: ai-float 5.2s ease-in-out infinite;
+}
+
+.ai-scale {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  transform-origin: center;
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 0.46s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.34s ease;
+}
+/* 点击反馈：轻压 */
+.ai-hover .ai-scale {
+  transform: scale(0.92);
+}
+/* 展开：球坍缩融入卡片（与卡片 scale(.25)→1 同步，形成 morph） */
+.ai-fab.active .ai-scale {
+  transform: scale(0.1);
+  opacity: 0;
+}
+
+.ai-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ai-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1rpx 10rpx var(--brand-strong, #C92B36), 0 0 22rpx var(--brand-ink, #A7242D);
+  pointer-events: none;
+}
+
+@keyframes ai-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7rpx); }
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

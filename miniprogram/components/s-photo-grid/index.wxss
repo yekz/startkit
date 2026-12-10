@@ -1,0 +1,35 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-photo-grid：只读图片缩略网格（视觉原型 = 各详情页原 .imgs/.img 同参实现） */
+.s-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs2);
+}
+.s-photo-grid-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: var(--radius-xs);
+  background: var(--bg-control); /* 加载占位底（lending 凭证位既有口径，统一到全件） */
+}
+.s-photo-grid--compact { gap: var(--sp-xs); }
+.s-photo-grid--compact .s-photo-grid-img {
+  width: 120rpx;
+  height: 120rpx;
+}
+/* xs 档（缩略图列表首用）：一屏挨个排下更多枚缩略图，
+   与后台列表的 36px 格同视觉意图；格小故间隙收到微距档，避免整条显得散。 */
+.s-photo-grid--xs { gap: var(--sp-2xs); }
+.s-photo-grid--xs .s-photo-grid-img {
+  width: 72rpx;
+  height: 72rpx;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

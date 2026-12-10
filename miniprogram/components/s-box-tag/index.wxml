@@ -1,0 +1,5 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-box-tag"/>
+<!-- catch:tap 阻止原生 tap 冒泡出胶囊（嵌在可点行内时不抢宿主行点击），外部只收到 triggerEvent 抛出的这一次 tap -->
+<view class="s-box-tag {{boxId ? '' : 's-box-tag--plain'}} {{_sDebugOn ? 's-debug-ring' : ''}}" hover-class="{{boxId ? 's-box-tag-hover' : 'none'}}" hover-stay-time="80" catch:tap="onTap">
+  <text class="s-box-tag-icon">📦</text><text class="s-box-tag-name">{{name}}</text>
+</view>

@@ -1,0 +1,43 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-item-card"/>
+<!-- catch:tap 收敛整卡点击（宿主行内动作钮须自带 catchtap，防冒泡抢整卡 tap）；
+     动作槽 slot 直挂 flex 行不套壳——空 slot 不产生节点，无多余间隙 -->
+<view class="s-item-card {{size === 'compact' ? 's-item-card--compact' : ''}} {{boxInline ? 's-item-card--box-inline' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" hover-class="s-item-card-hover" hover-stay-time="80" catch:tap="onTap">
+  <!-- 缩略图＝贴左/上/下的整高条带（图与卡边框零边距）；无图同样铺满该条带、保留「无图」文案。
+       photoPreview 档（有图时生效）：条带挂 catch:tap 拦原生冒泡——点图只抛 phototap（宿主接 previewImages
+       看大图，图地址经宿主节点 data-url/data-urls 自取），整卡 tap 不被触发（点图不跳页）；
+       缺省 false 时走下方原条带，图区点击仍归整卡。两形态只在 tap 拦截上不同，条带样式单源 .s-item-thumb。 -->
+  <view wx:if="{{photoPreview && displaySrc}}" class="s-item-thumb" catch:tap="onPhotoTap">
+    <image src="{{displaySrc}}" webp mode="aspectFill" class="s-item-img" bind:error="onPhotoError" />
+  </view>
+  <view wx:else class="s-item-thumb">
+    <image wx:if="{{displaySrc}}" src="{{displaySrc}}" webp mode="aspectFill" class="s-item-img" bind:error="onPhotoError" />
+    <text wx:else class="s-item-thumb-empty">无图</text>
+  </view>
+  <view class="s-item-info">
+    <!-- 名称行：缺省档＝纯名单行截断（数量段留在元信息行）；
+         qtyInline 档 = 名称（伸缩截断）+ 尾随个数（flex:none 恒可见——长名截断先吃名称、个数不被吃掉；
+         间距与个数样式对齐首页 .tile-t1/.tile-qty） -->
+    <view class="s-item-name {{qtyInline ? 's-item-name--inline-qty' : ''}}">
+      <block wx:if="{{qtyInline}}">
+        <text class="s-item-name-text">{{name}}</text>
+        <text wx:if="{{qtyText}}" class="s-item-name-qty">{{qtyText}}</text>
+      </block>
+      <block wx:else>{{name}}</block>
+    </view>
+    <view wx:if="{{metaLine}}" class="s-item-meta">{{metaLine}}</view>
+    <view wx:if="{{desc}}" class="s-item-desc">{{desc}}</view>
+    <!-- 📦 箱名胶囊：与位置文本**并列**的一排（禁顶替位置）。两形态都出——
+         boxPills 一排（derivePlaceDisplay 的 pills，档案聚合行可多颗）→ 无 pills 时退回单颗（boxName/boxId）；
+         一排横向流式换行，胶囊不挤成一行溢出。
+         行序由 flex order 定（见 wxss）：缺省落在信息列末行，boxInline 档提到名称行之后（第 2 行）。
+         catch:tap 吞掉胶囊的 tap（组件 triggerEvent 出来的事件沿节点树向上冒，会撞整卡 tap），
+         点胶囊只出 boxtap、不连带跳物品详情；box id 落宿主节点 data-box 自取。 -->
+    <view wx:if="{{boxPills.length}}" class="s-item-boxline">
+      <s-box-tag wx:for="{{boxPills}}" wx:for-item="pill" wx:key="id" name="{{pill.name}}" boxId="{{pill.id}}" data-box="{{pill.id}}" catch:tap="onBoxTap"></s-box-tag>
+    </view>
+    <view wx:elif="{{boxName}}" class="s-item-boxline">
+      <s-box-tag name="{{boxName}}" boxId="{{boxId}}" data-box="{{boxId}}" catch:tap="onBoxTap"></s-box-tag>
+    </view>
+  </view>
+  <slot name="action" />
+</view>

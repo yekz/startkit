@@ -1,0 +1,11 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-empty"/>
+<view class="s-empty {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-empty-icon">
+    <slot name="icon"></slot>
+    <text wx:if="{{icon}}">{{icon}}</text>
+    <text wx:else>🗂️</text>
+  </view>
+  <text class="s-empty-title">{{title}}</text>
+  <text class="s-empty-desc" wx:if="{{desc}}">{{desc}}</text>
+  <slot></slot>
+</view>

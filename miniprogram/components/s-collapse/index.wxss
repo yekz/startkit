@@ -1,0 +1,49 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-collapse： 折叠面板 */
+.s-collapse {
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.s-collapse-trigger {
+  box-sizing: border-box; /* content-box 下 min-height+padding 虚高（76px vs 设计 44px） */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-lg);
+  min-height: 88rpx; /* 44px × 2 触达区 */
+}
+
+.s-collapse-title {
+  font-size: 28rpx; /* 14px × 2 */
+  font-weight: 650;
+  color: var(--text);
+}
+
+.s-collapse-arrow {
+  font-size: 32rpx;
+  color: var(--text-secondary);
+  transition: transform var(--dur-fast, .16s ease);
+}
+
+.s-collapse-expanded .s-collapse-arrow {
+  transform: rotate(180deg);
+}
+
+.s-collapse-content {
+  padding: 0 32rpx 32rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

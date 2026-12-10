@@ -1,0 +1,30 @@
+/* 宿主即块级盒：横幅占满一行，页面用宿主类加外部 margin（宿主 inline 时垂直 margin 会静默失效） */
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-banner：整行提示条。tone 语义色走 token，去描边（danger-weak 底色族已足够表意） */
+.s-banner {
+  box-sizing: border-box;
+  padding: var(--sp-sm) var(--sp-sm2);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-xs);
+  line-height: 1.4;
+}
+.s-banner--danger {
+  background: var(--danger-weak);
+  color: var(--danger);
+}
+
+/* 按压反馈：全站统一缩放档 */
+.s-banner-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

@@ -1,0 +1,134 @@
+/* custom-tab-bar：自绘卡片式 tabBar，对齐参考稿 Tab Bar 底部导航 section
+   主题系统：组件不在 page 层级内（历史实测 page 变量不可用），
+   改为 @import 主题变量文件 + 根节点挂 themeClass（index.ts 注入），
+   .theme-<id> 类在组件样式隔离内同样生效。 */
+
+/* 仅引入主题差异块（.theme-<id> class 选择器，无标签选择器，组件级安全）。
+   _base.wxss 已由 app.wxss 全局注入，组件不重复 import（page {} 标签选择器在组件 wxss 中违规）。 */
+@import "../styles/themes/signal-ink.wxss";
+@import "../styles/themes/red-obsidian.wxss";
+@import "../styles/themes/olive.wxss";
+@import "../styles/themes/black-red.wxss";
+@import "../styles/themes/red-maple.wxss";
+@import "../styles/themes/neutral.wxss";
+@import "../styles/themes/hello-kitty.wxss";
+@import "../styles/themes/my-melody.wxss";
+@import "../styles/themes/kuromi.wxss";
+@import "../styles/themes/linabell.wxss";
+@import "../styles/themes/little-prince.wxss";
+@import "../styles/themes/doraemon.wxss";
+@import "../styles/themes/labubu.wxss";
+@import "../styles/themes/snoopy.wxss";
+@import "../styles/themes/zhang-linghe.wxss";
+@import "../styles/themes/liu-yuning.wxss";
+@import "../styles/themes/red-reef.wxss";
+@import "../styles/themes/gold-velvet.wxss";
+@import "../styles/themes/signal-glow.wxss";
+@import "../styles/themes/warm-seal.wxss";
+@import "../styles/themes/warm-aurora.wxss";
+@import "../styles/themes/aurora.wxss";
+@import "../styles/themes/seal-red.wxss";
+@import "../styles/themes/rose-mist.wxss";
+@import "../styles/themes/duotone.wxss";
+@import "../styles/themes/warm-white.wxss";
+
+.tabbar-card {
+  /* 玻璃化：底与模糊统一走导航玻璃标尺（--glass-nav / --glass-nav-blur / --glass-saturate），
+     与导航条同族（常驻玻璃条同配方）。blur+saturate 走 iOS WKWebView 原生合成（app.json 未启用 skyline，
+     默认 WebView 渲染）。底色为半透明白玻璃：浅色主题观感接近 iOS 系统 tabBar；深色主题由下方连写分支覆盖为暗玻璃。
+     无 backdrop-filter 的内核自动降级为近不透明琉璃底（半透明本身可读，同 s-modal 遮罩策略）。 */
+  display: flex;
+  align-items: stretch;
+  background: var(--glass-nav, rgba(255, 255, 255, 0.82));
+  /* 兜底值与 _base.wxss 的 --glass-nav-blur / --glass-saturate 同源：tabBar 由框架原生容器承载，
+     不参与 page 的变量作用域（本组件靠 @import 主题文件取变量，而 glass 组定义在 _base.wxss 的 page 块）——
+     缺兜底时 var() 解析失败会让整条 backdrop-filter 失效，tabBar 只剩半透明底、没有磨砂。 */
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate, 180%));
+  backdrop-filter: blur(var(--glass-nav-blur, 5px)) saturate(var(--glass-saturate, 180%));
+  /* 顶部发丝线：玻璃态下唯一的分隔载体（浅色玻璃必须用暗线——白线压在 0.82 白底上不可辨）。 */
+  border-top: 0.5px solid var(--glass-nav-line, rgba(0, 0, 0, 0.08));
+  /* 底部导航不要圆角（直角贴底） */
+  box-shadow: var(--shadow-up, 0 -7rpx 24rpx rgba(72, 98, 116, 0.08));
+  padding: 12rpx 8rpx 0;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 8rpx);
+  /* tabBar 由框架原生容器承载，页面内 fixed+z-index 无法覆盖；全屏弹层时由页面调用 setHidden 隐藏（见 index.ts）。 */
+  position: relative;
+  z-index: 60;
+}
+
+/* 深色玻璃分支：themeClass 挂本节点（index.ts 注入），连写选择器在组件样式隔离内可匹配。
+   暗底玻璃：黑色半透明 + 收敛高光边，保证浅色文字（--text 纯白）可读。
+   RGB 三元组复用 --mask-dark（17,20,22），值在组件颜色白名单内。 */
+.tabbar-card.theme-black-red,
+.tabbar-card.theme-red-obsidian {
+  background: var(--mask-dark);
+  border-top-color: var(--glass-top-edge);
+}
+
+/* black-red 的 --shadow-up 是 0.5px 顶缘实线（详情页 .ops 固定条靠它做上边界），
+   压的正是本条 border-top 同一道顶缘 → 两条 0.5px 线叠成双线。
+   此主题下顶缘只由 border-top 承载（该 token 的「无上浮模糊」意图不变）。 */
+.tabbar-card.theme-black-red {
+  box-shadow: none;
+}
+
+/* 全屏弹层期间隐藏 tabBar（display:none 比 hidden 属性在组件根节点更可靠） */
+.tabbar-hidden {
+  display: none;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0 12rpx;
+  position: relative;
+}
+
+.tab-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  height: 56rpx;
+  margin-bottom: var(--sp-capsule-y);
+}
+.tab-icon {
+  width: 48rpx;
+  height: 48rpx;
+  /* 未选中：去色 + 半透明；选中：原色（联名 IP 图标在未选中态弱化，选中高亮） */
+  opacity: 0.5;
+  filter: grayscale(100%);
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+.tab-item.active .tab-icon {
+  opacity: 1;
+  filter: none;
+}
+
+
+.tab-badge-wrap {
+  position: absolute;
+  top: -6rpx;
+  right: -16rpx; /* 向右微调，让数字角标更靠图标右缘、少压图标 */
+  z-index: 2;
+}
+
+.tab-badge-wrap .s-badge {
+  display: block;
+}
+
+.tab-text {
+  font-size: var(--font-tiny);
+  line-height: 1;
+  color: var(--text-secondary, #595A5C);
+  font-weight: 400;
+}
+
+.tab-item.active .tab-text {
+  color: var(--text, #191819);
+  font-weight: 600;
+}

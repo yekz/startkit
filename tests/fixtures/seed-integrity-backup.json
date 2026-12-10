@@ -1,0 +1,57 @@
+{
+  "_comment": "原 tests/test_seed_integrity.py 专用 fixture（该僵尸守卫已于 2026-09-20 A 级清理批删除，本文件保留为 I/J 质量线移植起点，当前无代码消费）。迁移后形态：users._id=u_xxx + openid 保留原凭据；team_members.user_id=u_xxx。自包含，不依赖 outputs/ 真备份。测试租户C 的店员2（u_zijing1）team_members 为 removed 用于验证动态排除。【K10b】门店名已中性化为测试租户A..D（主键 st_t1..st_t4）；用户昵称已中性化为示例老板／示例店长／示例店员，与门店名同口径；第四角色 role_builtin_supervisor 已随 canon 退役，其角色行与 urg/urs 行一并摘除。",
+  "teams": [
+    { "_id": "st_t1_1786618362769", "name": "测试租户A" },
+    { "_id": "st_t2_1786618362769", "name": "测试租户B" },
+    { "_id": "st_t3_1786618362769", "name": "测试租户C" },
+    { "_id": "st_t4_1786618362769", "name": "测试租户D" },
+    { "_id": "st_mt8h74ec_635b3f1d", "name": "其他商户店（不在种子店集）" }
+  ],
+  "users": [
+    { "_id": "u_boss_01", "openid": "o_fake_boss_001", "nickname": "示例老板1", "primary_team_id": "st_t1_1786618362769" },
+    { "_id": "u_ll_02", "openid": "o_fake_boss_002", "nickname": "示例老板2", "primary_team_id": "" },
+    { "_id": "u_guoguo", "openid": "dev_openid_guoguo", "nickname": "示例店长1", "primary_team_id": "st_t1_1786618362769" },
+    { "_id": "u_tangwei", "openid": "dev_openid_tangwei", "nickname": "示例店长2", "primary_team_id": "st_t2_1786618362769" },
+    { "_id": "u_zijing", "openid": "dev_openid_zijing", "nickname": "示例店长3", "primary_team_id": "st_t3_1786618362769" },
+    { "_id": "u_liumin", "openid": "dev_openid_liumin", "nickname": "示例店员1", "primary_team_id": "st_t2_1786618362769" },
+    { "_id": "u_zijing1", "openid": "dev_openid_zijing1", "nickname": "示例店员2", "primary_team_id": "st_t3_1786618362769" },
+    { "_id": "u_p_outsider", "nickname": "其他商户店员", "primary_team_id": "st_mt8h74ec_635b3f1d" }
+  ],
+  "team_members": [
+    { "_id": "sm_ll_s1", "team_id": "st_t1_1786618362769", "user_id": "u_ll_02", "role": "owner", "status": "active" },
+    { "_id": "sm_ll_s2", "team_id": "st_t2_1786618362769", "user_id": "u_ll_02", "role": "owner", "status": "active" },
+    { "_id": "sm_ll_s3", "team_id": "st_t3_1786618362769", "user_id": "u_ll_02", "role": "owner", "status": "active" },
+    { "_id": "sm_ll_s5", "team_id": "st_t4_1786618362769", "user_id": "u_ll_02", "role": "owner", "status": "active" },
+    { "_id": "sm_boss_s1", "team_id": "st_t1_1786618362769", "user_id": "u_boss_01", "role": "owner", "status": "active" },
+    { "_id": "sm_boss_s2", "team_id": "st_t2_1786618362769", "user_id": "u_boss_01", "role": "owner", "status": "active" },
+    { "_id": "sm_boss_s3", "team_id": "st_t3_1786618362769", "user_id": "u_boss_01", "role": "owner", "status": "active" },
+    { "_id": "sm_boss_s5", "team_id": "st_t4_1786618362769", "user_id": "u_boss_01", "role": "owner", "status": "active" },
+    { "_id": "sm_guoguo_s1", "team_id": "st_t1_1786618362769", "user_id": "u_guoguo", "role": "manager", "status": "active" },
+    { "_id": "sm_guoguo_s5", "team_id": "st_t4_1786618362769", "user_id": "u_guoguo", "role": "manager", "status": "active" },
+    { "_id": "sm_tangwei_s2", "team_id": "st_t2_1786618362769", "user_id": "u_tangwei", "role": "manager", "status": "active" },
+    { "_id": "sm_tangwei_s5", "team_id": "st_t4_1786618362769", "user_id": "u_tangwei", "role": "staff", "status": "active" },
+    { "_id": "sm_zijing_s3", "team_id": "st_t3_1786618362769", "user_id": "u_zijing", "role": "manager", "status": "active" },
+    { "_id": "sm_liumin_s2", "team_id": "st_t2_1786618362769", "user_id": "u_liumin", "role": "staff", "status": "active" },
+    { "_id": "sm_zijing1_s3", "team_id": "st_t3_1786618362769", "user_id": "u_zijing1", "role": "staff", "status": "removed" },
+    { "_id": "sm_p_s1", "team_id": "st_mt8h74ec_635b3f1d", "user_id": "u_p_outsider", "role": "staff", "status": "active" }
+  ],
+  "roles": [
+    { "_id": "role_builtin_owner", "name": "老板", "permissions": [] },
+    { "_id": "role_builtin_manager", "name": "店长", "permissions": ["team.view", "item.manage", "transfer.apply", "transfer.review", "request.review", "schedule.manage"] },
+    { "_id": "role_builtin_staff", "name": "店员", "permissions": ["team.view", "item.manage", "transfer.apply"] }
+  ],
+  "user_region_roles": [],
+  "user_role_teams": [
+    { "_id": "urs_2", "user_id": "u_tangwei", "role_id": "role_builtin_manager", "team_ids": ["st_t2_1786618362769"] },
+    { "_id": "urs_3", "user_id": "u_tangwei", "role_id": "role_builtin_staff", "team_ids": ["st_t4_1786618362769"] }
+  ],
+  "regions": [
+    { "_id": "rg_warehouse", "name": "仓库" }
+  ],
+  "global_config": [],
+  "platform_settings": [],
+  "admin_sessions": [],
+  "admin_login_qrs": [],
+  "backup_logs": [],
+  "error_log": []
+}

@@ -1,0 +1,5 @@
+# 千问/DashScope 模型配置（公开，进 git）；超时与重试默认值只在本档，禁在代码内联 || 兜底。
+vlModel: "qwen-vl-plus"
+turboModel: "qwen-turbo"
+host: "dashscope.aliyuncs.com"
+

@@ -1,0 +1,50 @@
+/* 弹层内容层唯一类（守卫 validate_dialog_style「内容层唯一定义」规则）：样式隔离组件须自身 @import */
+@import "../../styles/sheet-content.wxss";
+
+/* 宿主即布局盒：表单字段区占满一行 */
+:host {
+  display: block;
+}
+
+/* 字段区胶囊回显（自 app.wxss 半组件化族收口，视觉逐字等值；样式隔离下全局类不生效故全部自带） */
+.tag-field {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx;
+  min-height: 88rpx; box-sizing: border-box;
+  background: var(--bg-control);
+  border: 0.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  padding: 12rpx 20rpx;
+  font-size: var(--font-md); color: var(--text);
+}
+/* 按压反馈：组件自带 hover 类（样式隔离下不依赖全局 .hover-scale） */
+.tag-field-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+.tag-pill {
+  display: flex; align-items: center; gap: 8rpx;
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background: var(--brand-weak); color: var(--brand-ink);
+  font-size: var(--font-sm);
+}
+.tag-pill-x { font-size: var(--font-md); line-height: 1; padding: 0 4rpx; }
+.tag-placeholder { color: var(--text-muted); font-size: var(--font-md); }
+
+/* 弹层：内容层垂直节奏（水平边距归 .sheet-content 32 线收口，内容层禁第二份） */
+.tag-picker-body { padding-bottom: var(--sp-lg); }
+.tag-list { max-height: 560rpx; }
+.tag-row {
+  display: flex; align-items: center; gap: 16rpx;
+  min-height: 88rpx; padding: 0 8rpx;
+  border-bottom: 0.5px solid var(--border);
+  font-size: var(--font-md); color: var(--text);
+}
+.tag-row-hover {
+  transform: scale(0.98);
+  transition: transform var(--dur-fast);
+}
+/* 替代全局 .grow（min-width:0 根修语义同源：长标签名不撑出行） */
+.tag-row-name { flex: 1; min-width: 0; }
+/* 确定按钮外距（替代全局 .mt24） */
+.mt24 { margin-top: var(--sp-md); }

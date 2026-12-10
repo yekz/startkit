@@ -1,0 +1,24 @@
+<!-- s-team-picker：顶部店铺切换条（飞书风胶囊：图标+店名+箭头；弹层首行=全部店铺+各店） -->
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-team-picker"/>
+<view class="s-team-picker {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-team-picker-row">
+    <view class="s-team-picker-pill" bindtap="openSheet" hover-class="hover-scale">
+      <view class="s-team-picker-ico"><s-icon name="store" size="16" /></view>
+      <text class="s-team-picker-text">{{displayName ? displayName : '选择店铺'}}</text>
+      <text class="s-team-picker-caret">▾</text>
+    </view>
+    <view class="s-team-picker-right"><slot /></view>
+  </view>
+
+  <!-- 底部弹层选店（s-picker 复用；首行「全部店铺」（showAll）+ 各可见店；副文案提示可见性收敛） -->
+  <s-picker
+    visible="{{sheetOpen}}"
+    title="选择店铺"
+    value="{{[showAll ? (value < 0 ? 0 : value + 1) : (value < 0 ? 0 : value)]}}"
+    options="{{teamOptions}}"
+    bind:change="onSheetChange"
+    bind:cancel="closeSheet"
+  >
+    <view slot="content" wx:if="{{showAll}}" class="s-team-picker-sublabel">{{subLabel}}</view>
+  </s-picker>
+</view>

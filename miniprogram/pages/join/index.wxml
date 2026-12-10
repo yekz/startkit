@@ -1,0 +1,23 @@
+<s-watermark />
+<view class="page {{themeClass}}">
+  <s-navbar show-back="true" />
+
+  <s-card title="加入店铺">
+    <text class="jn-lead">输入店主给你的 6 位数字口令，加入后即可进入该店工作台。</text>
+
+    <view class="jn-field">
+      <s-input
+        value="{{code}}"
+        inputType="number"
+        maxlength="{{6}}"
+        placeholder="请输入 6 位数字口令"
+        bind:input="onCodeInput"
+        bind:confirm="onSubmit"
+      />
+    </view>
+
+    <s-button type="primary" block text="加入店铺" loading="{{submitting}}" bind:tap="onSubmit" />
+    <text class="jn-note">口令一次性使用，加入成功后自动切换到该店。</text>
+  </s-card>
+</view>
+<s-toast id="s-toast" />

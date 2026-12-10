@@ -1,0 +1,55 @@
+/* ===== 主题：gold-velvet（E3 · 绯绒鎏金）=====
+   来源：docs/design/品牌色方案-v3-红黑双质.md -E3
+   说明：暖白 × 黑 × 金；红负责注意力，黑负责操作高级感，哑金只做仪式点缀。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-gold-velvet {
+  --ink: #3A241C;
+  --text: #3A241C;
+  --muted: #595A5C;
+  --text-secondary: #595A5C;
+  --text-muted: #6B7280;
+  --paper: #FDF9F3;
+  --bg-canvas: #FDF9F3;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #FBF2ED;
+  --row-bg: #FFFFFF;
+  --line: #F0E3D8;
+  --border: #F0E3D8;
+  --border-control: #B0A096;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #1A1919;
+  --brand-strong: #0E0E0E;
+  --brand-ink: #3A241C;
+  --brand-weak: rgba(26, 25, 25, 0.08);
+  --brand-glow: rgba(239, 51, 64, 0.10);
+  --blue: #FDF1F2;
+  --lavender: #FBE7E9;
+  --mint: #F6E0E2;
+  --butter: #F0E3D8;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F3D6D9;
+  --nav-bg: #FDF9F3;
+  --nav-fg: #3A241C;
+  --nav-sub: #595A5C;
+  --nav-line: #EF3340;
+  --dot-active: #1A1919;
+  --top-round: #FBF2ED;
+  --unread: #EF3340;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.50);
+  --progress-end: #C92B36;
+  --td-brand-color: #1A1919;
+  --shadow-2: 0 16rpx 48rpx rgba(191, 140, 60, 0.10), 0 0 0 0.5px rgba(240, 227, 216, 0.6);
+  --shadow-3: 0 8rpx 30rpx rgba(191, 140, 60, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(191, 140, 60, 0.12), 0 0 0 0.5px rgba(240, 227, 216, 0.6);
+  --shadow-up: 0 -18rpx 50rpx rgba(191, 140, 60, 0.16);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(26, 25, 25, 0.10);
+  --shadow-inset: inset 0 0 0 0.5px rgba(239, 51, 64, 0.10);
+}

@@ -1,0 +1,77 @@
+<!-- form-mount-panel：表单挂载容器
+
+  职责：
+    1. 调 form_submission.resolveForRef 拉指定 slots 的生效挂载 + 已有提交
+    2. 挂载全渲染（丙）：一个 slot 回几条挂载就渲染几条 schema-form，
+       formData 从已有 submission.content 回填或初始化
+    3. 收集所有 slot 的 formData，暴露 validate() / getPayload() 给父页面
+    4. 任何字段变更 → emit('change', {slot, field, value}) + emit('valid', allValid)
+
+  内部状态（data）：
+    loading       → resolve 未跑完（含切店重拉）恒 true → 只出骨架
+    resolved      → 是否已跑完一次 resolve：空态必须在 resolve 之后才允许出现
+    slotForms[]   → 每个元素 { slot, title, rules, formData, errorMap, mountIndex }
+                    （mountIndex = 同一 slot 内的挂载序号，多挂载时 >0）
+    skeletonLines → 骨架行（label + 输入位），按表单规模占位
+
+  三态收敛：弹层打开到表单就位之间不再暴露中间态。骨架先占位，
+  消除「未挂载任何表单 → 加载表单中… → 表单」内容连换、弹层高度连跳的闪烁观感。
+
+  骨架闸：面板实例跨关闭存活（上一轮 slotForms 残留），重开首帧曾先渲染旧表单再塌回
+  骨架 →「闪一下」；父页面用 gateLoading 在打开那次 setData 同步声明加载期，首帧即骨架（见 properties）。
+
+  ⚠️ WXML 表达式限制：||/&& 左值用三元替代，同 schema-form/index.wxml 注释一致 -->
+
+<!-- card 模式：无内容且非加载中时整卡不渲染（避免空卡片）；非 card 模式恒渲染容器 -->
+<view
+  wx:if="{{card ? (loading || gateLoading || slotForms.length > 0) : true}}"
+  class="form-mount-panel {{card ? 'form-mount-panel--card' : ''}}"
+>
+
+  <view wx:if="{{card && cardTitle}}" class="form-mount-panel-card-head">
+    <text class="form-mount-panel-card-title">{{cardTitle}}</text>
+    <text wx:if="{{cardSubtitle}}" class="form-mount-panel-card-subtitle">{{cardSubtitle}}</text>
+  </view>
+
+  <!-- 骨架闸 gateLoading：父页面在打开弹层那次 setData 里同步置真 →
+       重开首帧即骨架，不先渲染上一轮残留表单（闪一下根因，见 index.ts properties 注释）。
+       闸开时下方 elif 链整段跳过：空态/表单都不会抢在骨架前面出现 -->
+  <s-skeleton wx:if="{{loading || gateLoading}}" lines="{{skeletonLines}}" />
+
+  <block wx:elif="{{slotForms.length > 0}}">
+    <view
+      wx:for="{{slotForms}}"
+      wx:key="index"
+      class="form-mount-panel-slot"
+    >
+      <!-- 只读回显：标题=提交人头像姓名（无提交人＝系统）+ 提交时间；编辑态：标题=slot 配置名，
+           同一 slot 多挂载（丙：挂载全渲染）时标题带变体名，第二条起加分隔线，防两张清单读成一张 -->
+      <view
+        wx:if="{{readonly || item.title}}"
+        class="form-mount-panel-slot-title {{item.mountIndex > 0 ? 'form-mount-panel--mount-divided' : ''}}"
+      >
+        <block wx:if="{{readonly}}">
+          <s-user wx:if="{{item.submitterId}}" user-id="{{item.submitterId}}" name="{{item.submitterName}}" size="sm" />
+          <text wx:else>系统</text>
+        </block>
+        <block wx:else>{{item.title}}</block>
+        <s-time wx:if="{{readonly && item.submittedAt}}" value="{{item.submittedAt}}" prefix=" · " />
+      </view>
+      <schema-form
+        rules="{{item.rules}}"
+        formData="{{item.formData}}"
+        errorMap="{{item.errorMap}}"
+        readonly="{{readonly}}"
+        personOptions="{{personOptions}}"
+        context="{{contexts[item.slot]}}"
+        data-slot="{{item.slot}}"
+        data-idx="{{index}}"
+        bind:change="onSlotFormChange"
+      />
+    </view>
+  </block>
+
+  <!-- 空态仅非 card 非只读模式提示，且必须等 resolve 跑完（resolve 前恒骨架）；card 模式整卡隐藏、只读态由父页面控制 -->
+  <view wx:elif="{{resolved && !readonly && !card}}" class="form-mount-panel-empty">未挂载任何表单</view>
+
+</view>

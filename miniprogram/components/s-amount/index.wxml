@@ -1,0 +1,2 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-amount"/>
+<text class="s-amount s-amount--{{_tone}} s-amount--{{_size}} {{_sDebugOn ? 's-debug-ring' : ''}}">{{_text}}</text>

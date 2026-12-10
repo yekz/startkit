@@ -1,0 +1,40 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-search"/>
+<view class="s-search {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-search-field">
+    <input
+      class="s-search-input"
+      value="{{value}}"
+      bindinput="onInput"
+      bindconfirm="onSearch"
+      confirm-type="{{confirmType}}"
+      focus="{{focus}}"
+      adjust-position="{{adjustPosition}}"
+      bindfocus="onFocus"
+      bindblur="onBlur"
+    />
+    <!-- 占位文本自绘：不用原生 placeholder 属性——原生输入层不参与 webview
+         的裁剪与层叠，页面滚动经过固定底栏（.ops）时 placeholder 会漏画在底栏之上且停滚不回位
+         （瑕疵/售后详情评论输入框 placeholder 悬浮、不随滚动；iOS 与安卓真机均复现）。
+         pointer-events:none 保证点击穿透到 input（与 s-watermark 同款用法）。 -->
+    <view class="s-search-ph" wx:if="{{!value && !focused && !focus}}">{{placeholder}}</view>
+    <!-- 框内清空 X（契约见 index.ts 文件头）：有值才渲染；catchtap 断冒泡。
+         几何走「显式 88rpx 命中盒 + 自绘双斜杆」，与 s-close 同款口径（禁字体 ✕ 字形——随端字体笔画不一；
+         禁 s-icon——base64 data URI 是独立文档，var() 不解析、色值无法随 26 个主题切换）。
+         类名一律 -clear 结尾、禁含 close：守卫 唯一化硬零把「选择器/class 含 close」判为自造关闭按钮，
+         本节点是控件内清空 affordance，不是弹层关闭单元。 -->
+    <view
+      wx:if="{{clearable && value}}"
+      class="s-search-clear"
+      catchtap="onClear"
+      hover-class="hover-scale"
+      aria-role="button"
+      aria-label="清空搜索"
+    >
+      <view class="s-search-clear-x">
+        <view class="s-search-clear-bar s-search-clear-bar-a"></view>
+        <view class="s-search-clear-bar s-search-clear-bar-b"></view>
+      </view>
+    </view>
+  </view>
+  <s-button type="primary" text="{{buttonText}}" bind:tap="onSearch"></s-button>
+</view>

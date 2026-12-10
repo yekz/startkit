@@ -1,0 +1,402 @@
+admin_login_qr_status:
+  desc: "登录二维码状态"
+  values:
+    - value: "pending"
+      desc: ""
+    - value: "confirmed"
+      desc: ""
+    - value: "rejected"
+      desc: ""
+    - value: "expired"
+      desc: ""
+ai_message_role:
+  desc: "AI 消息角色"
+  values:
+    - value: "user"
+      desc: ""
+    - value: "assistant"
+      desc: ""
+backup_type:
+  desc: "备份类型（对齐实际值域：L2 每日自动 / L2-files 图片备份 / L3 手动导出 / L3-pre 导入前快照；L1、manual 无消费方）"
+  values:
+    - value: "L2"
+      desc: "每日自动"
+    - value: "L2-files"
+      desc: "图片备份"
+    - value: "L3"
+      desc: "手动导出"
+    - value: "L3-pre"
+      desc: "导入前快照"
+backup_status:
+  desc: "备份执行结果（memory=导入前快照内存暂存；missing/expected_missing=cron 集合缺失/预期缺失）"
+  values:
+    - value: "success"
+      desc: "成功"
+    - value: "failed"
+      desc: "失败"
+    - value: "memory"
+      desc: "内存暂存"
+    - value: "missing"
+      desc: "缺失"
+    - value: "expected_missing"
+      desc: "预期缺失"
+
+role_builtin:
+  desc: "预置固定角色 ID（自定义角色用 genId('role')）"
+  values:
+    - value: "role_builtin_owner"
+      desc: "老板"
+    - value: "role_builtin_manager"
+      desc: "店长"
+    - value: "role_builtin_staff"
+      desc: "店员"
+
+team_status:
+  desc: "店铺生命周期（状态机）"
+  values:
+    - value: "active"
+      desc: "营业中"
+    - value: "inactive"
+      desc: "停用"
+    - value: "deleted"
+      desc: "软删，30 天可恢复"
+  transitions:
+    active:
+      - "inactive"
+      - "deleted"
+    inactive:
+      - "active"
+      - "deleted"
+  initial:
+    - "active"
+  terminal:
+    - "deleted"
+task_instance_status:
+  desc: "任务实例状态（状态机）"
+  values:
+    - value: "pending"
+      desc: "待完成"
+    - value: "submitted"
+      desc: "待核验"
+    - value: "verified"
+      desc: "已完成"
+    - value: "rejected"
+      desc: "核验不通过"
+    - value: "escalated"
+      desc: "已升级"
+    - value: "closed"
+      desc: "已关闭"
+  transitions:
+    pending:
+      - "submitted"
+      - "verified"
+      - "closed"
+    submitted:
+      - "verified"
+      - "rejected"
+      - "escalated"
+      - "closed"
+  initial:
+    - "pending"
+  terminal:
+    - "verified"
+    - "rejected"
+    - "escalated"
+    - "closed"
+task_completion_nature:
+  desc: "任务实例完成性质（完成时刻由 TaskService.completeInstance 判定写入；null=未完成）"
+  values:
+    - value: "normal"
+      desc: "正常完成 —— 完成时刻 ∈ [available_at, due_at]"
+    - value: "overdue"
+      desc: "超时完成 —— 完成时刻 > due_at"
+    - value: "early"
+      desc: "提前完成 —— 完成时刻 < available_at 且 allow_early 放行"
+task_instance_mode:
+  desc: "会签 / 或签模式"
+  values:
+    - value: "1"
+      desc: "会签（全部负责人签署才完成）"
+    - value: "2"
+      desc: "或签（任一负责人完成即完成）"
+priority_level:
+  desc: "优先级（P0-P3，task_instances.priority 与 task_templates.priority 同源）"
+  values:
+    - value: "P0"
+      desc: ""
+    - value: "P1"
+      desc: ""
+    - value: "P2"
+      desc: ""
+    - value: "P3"
+      desc: ""
+task_instance_origin:
+  desc: "实例来源"
+  values:
+    - value: "manual"
+      desc: "手动创建"
+    - value: "template"
+      desc: "模板生成"
+task_template_type:
+  desc: "模板类型"
+  values:
+    - value: "inspection"
+      desc: "核验型"
+    - value: "simple"
+      desc: "简单"
+task_template_cycle_type:
+  desc: "循环类型"
+  values:
+    - value: "daily"
+      desc: ""
+    - value: "weekly"
+      desc: "存 1-7（周一~周日）"
+    - value: "monthly"
+      desc: "存 1-31"
+task_template_target:
+  desc: "分配目标"
+  values:
+    - value: "role"
+      desc: "角色"
+    - value: "store"
+      desc: "店铺级（当天排班）"
+    - value: "fixed"
+      desc: "指定人（默认）"
+task_list_scope:
+  desc: "任务清单作用域（全局档）"
+  values:
+    - value: "global"
+      desc: "全局清单（team_id 空，对所有店可见可挑；建改删仅老板）"
+    - value: "store"
+      desc: "单店"
+task_template_scope:
+  desc: "模板作用域"
+  values:
+    - value: "global"
+      desc: "全局模板（team_id 空，对所有店生效）"
+    - value: "store"
+      desc: "单店"
+task_template_origin:
+  desc: "模板来源"
+  values:
+    - value: "template"
+      desc: ""
+
+
+# ── 裸枚举字段收口 ──────────────────────────────────
+
+user_status:
+  desc: "用户账号生命周期（状态机）"
+  values:
+    - value: "active"
+      desc: "正常"
+    - value: "disabled"
+      desc: "已停用"
+  transitions:
+    active:
+      - "disabled"
+    disabled:
+      - "active"
+  initial:
+    - "active"
+
+
+module_type:
+  desc: "多态关联目标类型（comments.module_type；唯一口径去 legacy 列收口）"
+  values:
+    - value: "task"
+      desc: "任务"
+
+
+form_mount_slot:
+  desc: "表单挂载点（由业务模块注册，form_mounts.slot；表单引擎本身不感知业务，只认 slot）"
+  values:
+    - value: "task_complete"
+      desc: "任务完成表单（task_templates 级挂载；owner 完成任务时弹窗填写）"
+
+form_mount_ref_type:
+  desc: "form_mounts.ref_type：挂载目标类型（替代原 team_id 单一维度）。层级优先单源见 FormMountService.MOUNT_TIER_ORDER"
+  values:
+    - value: "global"
+      desc: "全局默认挂载（ref_id 为 null；层级最低，无店级或模板级覆盖时生效）"
+    - value: "store"
+      desc: "店级覆盖（ref_id → teams.id；优先级高于全局与审批全局）"
+    - value: "task_template"
+      desc: "任务模板级挂载（ref_id → task_templates.id；优先级最高）"
+    - value: "approval_flow"
+      desc: "审批流程级挂载（ref_id → approval_flows.id；审批单专用 slot）"
+    - value: "approval_form"
+      desc: "审批单全局默认表单挂载（ref_id 为 null；审批 slot 全局表单的兼容形态，读写两侧均直接匹配；现行数据面经迁移 153 以 approval_flow+反查播种，见 FormMountService.approvalFlowRefBySlot）"
+
+form_ref_type:
+  desc: "form_submissions.ref_type：填写数据归属业务实体类型（多态，不加物理 FK）"
+  values:
+    - value: "task_instance"
+      desc: "任务实例（完成任务时提交的表单）"
+
+form_ai_status:
+  desc: "form_submissions.ai_status：表单级 AI 核验聚合状态"
+  values:
+    - value: "pending"
+      desc: "未核验（表单无 aiCheck 字段，或尚未执行）"
+    - value: "passed"
+      desc: "全部 AI 字段通过"
+    - value: "rejected"
+      desc: "任一字段 AI 未通过"
+    - value: "skipped"
+      desc: "任一字段 AI fallback（转人工核验）"
+
+form_schema_status:
+  desc: "表单模板状态（状态机；仅 published 可被业务加载）"
+  values:
+    - value: "draft"
+      desc: "草稿（可编辑，不参与业务）"
+    - value: "published"
+      desc: "已发布（可被挂载器引用；同表单仅一个当前生效版本，历史版本快照不可变）"
+    - value: "disabled"
+      desc: "已停用（历史数据仍按 schema_version 可查，但不再接受新提交）"
+  transitions:
+    draft:
+      - "published"
+      - "disabled"
+    published:
+      - "disabled"
+    disabled:
+      - "draft"
+  initial:
+    - "draft"
+  terminal: []
+
+
+channel_type:
+  desc: "通知通道类型"
+  values:
+    - value: "feishu"
+      desc: "飞书自定义机器人 Webhook"
+    - value: "wechat"
+      desc: "微信订阅消息（预留）"
+    - value: "email"
+      desc: "邮件（预留）"
+
+notify_channel_status:
+  desc: "通知通道启停状态"
+  values:
+    - value: "active"
+      desc: "启用（发送网关查询此状态）"
+    - value: "disabled"
+      desc: "已禁用（发送网关跳过，不报错）"
+  transitions:
+    active:
+      - "disabled"
+    disabled:
+      - "active"
+notification_type:
+  #：取值 desc 即小程序通知中心的展示标签（前端经 canon-enums 的 DESC 消费，禁另行手写映射表），
+  # 故此处 desc 一律写「用户可读短标签」，详细语义见各产生方方案文档。
+  desc: "系统内通知中心事件类型（对齐 notify.ts EVENT_HEADERS 事件 key）"
+  values:
+    - value: "task_escalate"
+      desc: "任务升级"
+    - value: "task_remind"
+      desc: "任务提醒"
+    # 产生方 = TaskService.submitInstance 提交后 emit task:pending_verify → NotifyListener
+    # 落本点（收件人 = 本店 owner∪manager 减提交人）。微信外发须先申请模板并登记
+    # canon.d/data.wx_employee_templates.yaml，未登记时该通道判 skipped（站内照落）。
+    - value: "task_pending_verify"
+      desc: "待核验提醒"
+    - value: "approval_remind"
+      desc: "审批催办"
+    - value: "approval_pending"
+      desc: "待审批提醒"
+    # 两类「一对多扇出」事件：收件人由 NotifyRecipients 解析（创建人 + 相关人 + 关注人），
+    # 不是单个人。外发默认关闭（迁移 157 随表落 external=0 配置行），先观察站内刷屏量。
+    - value: "comment_added"
+      desc: "新评论"
+    - value: "entity_progress"
+      desc: "进度更新"
+dispatch_status:
+  desc: "通知外发队列聚合状态"
+  values:
+    - value: "pending"
+      desc: "待外发（cron 消费中）"
+    - value: "sending"
+      desc: "已被某一轮认领、正在外发"
+    - value: "sent"
+      desc: "全部目标通道已发送成功"
+    - value: "failed"
+      desc: "重试超限外发失败（需人工介入）"
+    - value: "skipped"
+      desc: "无通道可发（仅站内保留）"
+  transitions:
+    pending:
+      - "sending"
+    sending:
+      - "sent"
+      - "failed"
+      - "skipped"
+      - "pending"
+    sent:
+      - "sent"
+    failed:
+      - "pending"
+    skipped:
+      - "skipped"
+error_log_source:
+  desc: "错误日志来源。读写两侧一律引用本枚举（写侧 error-log-record.ts / ClientController.ts，读侧 admin-config.ts 与 admin-web ErrorLogView 下拉），禁在代码内联手抄词表。本条为唯一权威源；`enum:` 只是取值域引用，不生成 DDL、不动数据"
+  values:
+    - value: "server"
+      desc: "后端"
+    - value: "client"
+      desc: "前端"
+error_log_kind:
+  desc: "错误日志类型。desc 即后台筛选下拉与表格「类型」列的中文源（admin-web ErrorLogView 直接取本枚举）。server 腿只写 exception（error-log-record.ts），client 腿只写 js（ClientController.ts），defense/warn 为越权冲突与告警通道取值"
+  values:
+    - value: "exception"
+      desc: "未预期异常"
+    - value: "defense"
+      desc: "越权/冲突"
+    - value: "js"
+      desc: "前端 JS"
+    - value: "warn"
+      desc: "告警"
+
+member_status:
+  desc: "成员行生命周期（一行＝某微信在某租户的身份）"
+  values:
+    - value: "active"
+      desc: "在册"
+    - value: "pending"
+      desc: "待入伙（邀请已发、账号未绑）"
+    - value: "left"
+      desc: "本人离开"
+    - value: "removed"
+      desc: "被移除"
+invitation_status:
+  desc: "邀请口令生命周期"
+  values:
+    - value: "pending"
+      desc: "有效待用"
+    - value: "accepted"
+      desc: "已被接受（对应 members 行转 active）"
+    - value: "expired"
+      desc: "过期"
+    - value: "revoked"
+      desc: "被撤回"
+tenant_plan:
+  desc: "SaaS 套餐位（计费与配额入口，配额数值不在本枚举）"
+  values:
+    - value: "free"
+      desc: "免费档"
+    - value: "pro"
+      desc: "专业档"
+    - value: "trial"
+      desc: "试用档"
+role_scope:
+  desc: "角色准入分层（判准入读本值，不读角色名）"
+  values:
+    - value: "platform"
+      desc: "平台层：可登 SaaS 管理后台，不隶属任何租户"
+    - value: "tenant"
+      desc: "租户层：可登租户后台，数据强制绑定 team_id"
+    - value: "c"
+      desc: "C 端：一律拒绝后台登录"

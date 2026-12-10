@@ -1,0 +1,141 @@
+dedup:
+  note: 覆盖去重矩阵 SSOT：每 action 的权威契约文件（恰 1 个）+ 冗余副本总上限（只减不增）。
+    gen_dedup_matrix.py --generate 从现有 coverage-*.test.js 扫描生成；authority 指向 coverage-<domain>，
+    ratchet 只减不增。
+  expires: '2026-10-26'
+  entries:
+  - key: admin.backupList
+    contract: coverage-admin.test.js
+  - key: admin.checkLoginQr
+    contract: coverage-admin.test.js
+  - key: admin.exportAll
+    contract: coverage-admin.test.js
+  - key: admin.importData
+    contract: coverage-admin.test.js
+  - key: admin.loginQr
+    contract: coverage-admin.test.js
+  - key: admin.logout
+    contract: coverage-admin.test.js
+  - key: admin.me
+    contract: coverage-admin.test.js
+  - key: admin.login
+    contract: coverage-admin.test.js
+  - key: admin.userList
+    contract: coverage-admin.test.js
+  - key: ai.ask
+    contract: coverage-ai.test.js
+  - key: ai.conversationDelete
+    contract: coverage-ai.test.js
+  - key: ai.conversationDetail
+    contract: coverage-ai.test.js
+  - key: ai.conversationList
+    contract: coverage-ai.test.js
+  - key: audit.export
+    contract: coverage-admin.test.js
+  - key: audit.list
+    contract: coverage-admin.test.js
+  - key: auth.confirmLoginQr
+    contract: coverage-auth.test.js
+  - key: auth.login
+    contract: coverage-auth.test.js
+  - key: auth.me
+    contract: coverage-auth.test.js
+  - key: auth.setTheme
+    contract: coverage-auth.test.js
+  - key: role.create
+    contract: coverage-role.test.js
+  - key: role.delete
+    contract: coverage-role.test.js
+  - key: role.list
+    contract: coverage-role.test.js
+  - key: role.update
+    contract: coverage-role.test.js
+  - key: task.assignee.add
+    contract: coverage-task.test.js
+  - key: task.assignee.remove
+    contract: coverage-task.test.js
+  - key: task.batchClose
+    contract: coverage-task.test.js
+  - key: task.comment.add
+    contract: coverage-task.test.js
+  - key: task.comment.list
+    contract: coverage-task.test.js
+  - key: task.complete
+    contract: coverage-task.test.js
+  - key: task.create
+    contract: coverage-task.test.js
+  - key: task.delete
+    contract: coverage-task.test.js
+  - key: task.detail
+    contract: coverage-task.test.js
+  - key: task.escalate.handle
+    contract: coverage-task.test.js
+  - key: task.escalate.list
+    contract: coverage-task.test.js
+  # 此处原登记 `task.follower.add`／`task.follower.remove` 两枚，
+  #   Japa 侧 `task_json_rmw_collision.spec.ts` ⑤/⑥ 承载 ⇒ 本表两条**整条摘除**（不是改指向）。
+  #   `ARCH-02` 守卫①（权威文件须含该 action）／守卫②（禁幽灵条目）两面同源，摘一条两路同时消。
+  - key: task.list
+    contract: coverage-task.test.js
+  - key: task.list.create
+    contract: coverage-task.test.js
+  - key: task.list.customField.upsert
+    contract: coverage-task.test.js
+  - key: task.list.delete
+    contract: coverage-task.test.js
+  - key: task.list.list
+    contract: coverage-task.test.js
+  - key: task.list.tasks
+    contract: coverage-task.test.js
+  - key: task.list.update
+    contract: coverage-task.test.js
+  - key: task.manualVerify
+    contract: coverage-task.test.js
+  - key: task.restart
+    contract: coverage-task.test.js
+  - key: task.stats
+    contract: coverage-task.test.js
+  - key: task.submit
+    contract: coverage-task.test.js
+  - key: task.template.disable
+    contract: coverage-task.test.js
+  - key: task.template.list
+    contract: coverage-task.test.js
+  - key: task.template.upsert
+    contract: coverage-task.test.js
+  - key: task.today
+    contract: coverage-task.test.js
+  - key: task.update
+    contract: coverage-task.test.js
+  - key: user.prefs.get
+    contract: coverage-auth.test.js
+  - key: user.prefs.set
+    contract: coverage-auth.test.js
+  - key: userRole.byUser
+    contract: coverage-role.test.js
+  - key: userRole.grant
+    contract: coverage-role.test.js
+  - key: userRole.revoke
+    contract: coverage-role.test.js
+  - key: auth.inviteLogin
+    contract: coverage-auth.test.js
+  cross_track:                    # 跨轨双钉对账（tests/test_dedup_family.py 段 B 消费）
+    # 本段把 Japa 轨纳入同一 key 面：同一后端行为被 MP 契约层与 Japa 各钉一遍的 action 全量记账。
+    #   ① max_double_pinned_actions＝双钉 action 上限，棘轮：上涨判红，下压后不同步也判红（空转）；
+    #   ② floors＝扫描面下限，防 scan()/scan_japa() 正则腐化后账本静默变空（守卫变空壳）。
+    # 现值＝现查值，取数 `python tools/gen_dedup_matrix.py --cross-track --snapshot`；
+    #   对账单以 `--cross-track` 重出账并与工具现查逐格一致，判据本体＝等式棘轮。
+    # 下压（删一腿）的前置是变异实验：改一侧行为看另一腿是否变红（待办 #8 分片↔串行对拍、
+    #   #13 MP 侧改名运行时验证同窗口）；在册面缩小造成的下压不等同于判据放宽。
+    max_double_pinned_actions: 24
+    # 现值（取数 `--cross-track --snapshot`）：japa_spec_files=31、japa_actions=56、
+    #   位点=337、double_pinned=24；四枚 floors 与现查逐值相符。
+    #   activity_feed.spec.ts 用 configSet 助手写本进程 tenant_configs，admin.configUpdate
+    #   在 Japa 面没有调用位点。
+    floors:
+      japa_spec_files: 31
+      japa_actions: 56
+      mp_actions: 56
+      double_pinned: 24
+  redundancy_ratchet:
+    max_redundant_contract_copies: 0  # 冗余契约副本上限（只减不增）；现值＝现查，取数 python tools/gen_dedup_matrix.py。

@@ -1,0 +1,36 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-empty： 空态 */
+.s-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 40rpx;
+  gap: 24rpx; /* 12px × 2 */
+}
+
+.s-empty-icon {
+  font-size: 46rpx; /* 23px × 2 */
+  color: var(--text-secondary);
+}
+
+.s-empty-title {
+  font-size: 30rpx; /* 15px × 2 */
+  font-weight: 650;
+  color: var(--text);
+}
+
+.s-empty-desc {
+  font-size: var(--font-xs); /* 12px × 2 */
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

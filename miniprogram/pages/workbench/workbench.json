@@ -1,0 +1,29 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "工作台",
+  "usingComponents": {
+    "s-assignee-line": "/components/s-assignee-line/index",
+    "s-amount": "/components/s-amount/index",
+    "s-avatar": "/components/s-avatar/index",
+    "s-badge": "/components/s-badge/index",
+    "s-button": "/components/s-button/index",
+    "s-card": "/components/s-card/index",
+    "s-cell": "/components/s-cell/index",
+    "s-chip": "/components/s-chip/index",
+    "s-close": "/components/s-close/index",
+    "s-divider": "/components/s-divider/index",
+    "s-empty": "/components/s-empty/index",
+    "s-fab": "/components/s-fab/index",
+    "s-loading": "/components/s-loading/index",
+    "s-md-view": "/components/s-md-view/index",
+    "s-metric-card": "/components/s-metric-card/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-progress": "/components/s-progress/index",
+    "s-timeline-item": "/components/s-timeline-item/index",
+    "s-time": "/components/s-time/index",
+    "s-search": "/components/s-search/index",
+    "s-team-picker": "/components/s-team-picker/index",
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index"
+  }
+}

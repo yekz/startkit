@@ -1,0 +1,17 @@
+{
+  "navigationBarTitleText": "表单数据",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "s-button": "/components/s-button/index",
+    "s-check-mark": "/components/s-check-mark/index",
+    "s-empty": "/components/s-empty/index",
+    "s-loading": "/components/s-loading/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-select": "/components/s-select/index",
+    "s-sheet": "/components/s-sheet/index",
+    "s-toast": "/components/s-toast/index",
+    "s-user": "/components/s-user/index",
+    "s-watermark": "/components/s-watermark/index",
+    "form-submission-view": "/components/form-submission-view/index"
+  }
+}

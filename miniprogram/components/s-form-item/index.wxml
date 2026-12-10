@@ -1,0 +1,11 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-form-item"/>
+<view class="s-form-item {{error ? 's-form-item-error' : ''}} {{inlineError ? 's-form-item-inline' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <view class="s-form-item-label" wx:if="{{label}}">
+    <text>{{label}}</text>
+    <text class="s-form-item-required" wx:if="{{required}}">*</text>
+    <text class="s-form-item-error-inline" wx:if="{{inlineError && error}}">{{error}}</text>
+  </view>
+  <slot></slot>
+  <text class="s-form-item-help" wx:if="{{help && !error}}">{{help}}</text>
+  <text class="s-form-item-error" wx:if="{{!inlineError && error}}">{{error}}</text>
+</view>

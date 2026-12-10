@@ -1,0 +1,18 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-info-list"/>
+<view class="s-info-list {{_sDebugOn ? 's-debug-ring' : ''}}" style="--sil-label-w:{{_labelWidth}}">
+  <view wx:for="{{_rows}}" wx:for-item="r" wx:key="dk" class="sil-row {{r._hair ? 'sil-row--hair' : ''}}"
+    hover-class="{{r.kind === 'link' ? 'sil-row--hover' : 'none'}}"
+    data-idx="{{index}}" catch:tap="onRowTap">
+    <text class="sil-label">{{r.label}}</text>
+    <view class="sil-value">
+      <view wx:if="{{r.kind === 'link'}}" class="sil-link">
+        <text>{{r._value}}</text>
+        <text class="sil-arrow">›</text>
+      </view>
+      <s-amount wx:elif="{{r.kind === 'amount'}}" value="{{r.value}}" tone="{{r.tone}}" size="{{r.size}}" />
+      <s-user wx:elif="{{r.kind === 'user'}}" user-id="{{r.userId}}" name="{{r.userName || r.value}}" fallback="{{r.fallback}}" size="28" />
+      <text wx:else>{{r._value}}</text>
+      <text wx:if="{{r.kind === 'text' && r.suffix}}" class="sil-suffix {{r.suffixTone === 'brand' ? 'sil-suffix--brand' : ''}}">{{r.suffix}}</text>
+    </view>
+  </view>
+</view>

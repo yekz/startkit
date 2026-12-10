@@ -1,0 +1,98 @@
+/* s-picker： 底部弹层选项列表（自研，视觉对齐 s-action-sheet） */
+@import "../../styles/sheet-content.wxss";
+
+:host {
+  position: relative;
+
+  display: block;
+}
+
+.s-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  max-height: 55vh;
+  overflow-y: auto;
+  /* 防滚动透传：滚到底后继续拖不再把滚动链透传给外层弹层/页面 */
+  overscroll-behavior: contain;
+}
+
+.s-picker-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx; /* 44px × 2，对齐 s-action-sheet-item */
+  /* 卡片行项（active 带 brand-weak 底色圆角）满宽到 32 内容线，卡内文字/勾选再内缩
+     --sp-md(24)——裸 0 内边距时 label/check 紧贴卡片边缘 */
+  padding: 20rpx var(--sp-md);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  font-size: 28rpx; /* 14px × 2 */
+  font-weight: 500;
+  color: var(--text);
+  transition: transform var(--dur-fast, .16s ease);
+}
+
+.s-picker-item:active {
+  transform: scale(0.98);
+}
+
+.s-picker-item-active {
+  color: var(--brand, #EF3340);
+  background: var(--brand-weak, rgba(239, 51, 64, 0.07));
+}
+
+.s-picker-label {
+  flex: 1;
+  margin-right: var(--sp-sm2);
+}
+
+/* 勾选：品牌实底圆（--brand-strong 白字 ≥4.5:1 档）+ s-icon 绘制白勾，
+   与 s-check-mark 同一勾形（裸字体 ✓ 无容器且字形粗糙）；仅选中行渲染 */
+.s-picker-check {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: var(--brand-strong, #C92B36);
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}
+
+/* 级联模式：返回 + 面包屑导航行 */
+.s-picker-cascade-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding-bottom: var(--sp-xs);
+  border-bottom: 0.5px solid var(--border);
+}
+.s-picker-cascade-back {
+  flex: 0 0 auto;
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+.s-picker-cascade-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+/* 有子级标记：右箭头（区别于叶子勾选） */
+.s-picker-more {
+  flex: 0 0 auto;
+  font-size: var(--font-md);
+  color: var(--text-muted);
+}

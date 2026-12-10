@@ -1,0 +1,4 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-check-mark"/>
+<view class="s-check-mark {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <s-icon name="check" size="{{12}}" color="#ffffff" />
+</view>

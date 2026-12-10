@@ -1,0 +1,26 @@
+:host {
+  position: relative;
+  display: inline-flex; /* 与文本行内混排不断行；宿主垂直 margin 依赖本声明（守卫） */
+  align-items: baseline;
+}
+
+.s-amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.s-amount--gold { color: var(--amount-gold); }
+.s-amount--gain { color: var(--amount-gain); }
+.s-amount--loss { color: var(--amount-loss); }
+.s-amount--plain { color: var(--text); }
+
+.s-amount--sm { font-size: var(--font-sm); }   /* 列表/次级金额位 */
+.s-amount--md { font-size: var(--font-md); }   /* 缺省 */
+.s-amount--lg { font-size: var(--font-lg); }   /* 单据详情主金额位 */
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

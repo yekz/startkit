@@ -1,0 +1,752 @@
+<view class="demo-page {{themeClass}}">
+  <!-- 沉浸式导航（全屏铺开）：返回按钮；标题让位 s-page-intro -->
+  <s-navbar show-back="true" edge="{{false}}" />
+
+  <!-- 页首（= component-demo.html 主标题） -->
+  <s-page-intro title="品牌红主题 · 组件 Demo" desc="设计系统 V3 全组件展示 · 小程序可执行实现。Token 与 app.wxss 同源，规范见 组件库设计-V3.1.md 与 视觉规范 V3.1。"></s-page-intro>
+
+  <!-- 顶部视图 tab：组件（全量） / 业务组件（业务向精选汇总）——双端同步 -->
+  <view class="demo-view-tabs">
+    <view class="demo-view-tab {{demoTab === 'components' ? 'demo-view-tab-active' : ''}}" data-tab="components" bind:tap="onDemoTabTap">组件</view>
+    <view class="demo-view-tab {{demoTab === 'business' ? 'demo-view-tab-active' : ''}}" data-tab="business" bind:tap="onDemoTabTap">业务组件</view>
+  </view>
+
+  <!-- ===== 组件视图（全量：设计基础 + 五大分类） ===== -->
+  <view class="demo-view-panel {{demoTab === 'components' ? 'demo-view-panel-active' : ''}}">
+
+  <!-- ===== 设计基础 · 序章 ===== -->
+  <view class="demo-category">
+    <text class="demo-category-title">设计基础 · 序章</text>
+    <text class="demo-category-note">Token · 非组件，一切组件的底色</text>
+  </view>
+
+
+  <!-- 设计基础 · 色彩系统 -->
+  <view class="demo-section">
+    <text class="demo-section-title">色彩系统</text>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">核心 Token</text>
+      <view class="demo-token-grid">
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--text);"></view><text class="demo-token-name">--text</text><text class="demo-token-value">#191819 主文字（暖黑）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--text-secondary);"></view><text class="demo-token-name">--text-secondary</text><text class="demo-token-value">#595A5C 次要文字（暖灰）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--border);"></view><text class="demo-token-name">--border</text><text class="demo-token-value">#E7E5E3 分割线（暖灰）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--bg-canvas); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--bg-canvas</text><text class="demo-token-value">#F0EFED 页面底（暖玫瑰灰）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--text);"></view><text class="demo-token-name">--text</text><text class="demo-token-value">#191819 主操作底（暖黑）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--white); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--white</text><text class="demo-token-value">#FFFFFF 浮层/白字</text></view>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">语义色</text>
+      <view class="demo-token-grid">
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand);"></view><text class="demo-token-name">--brand</text><text class="demo-token-value">#EF3340 主操作（品牌红）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-strong);"></view><text class="demo-token-name">--brand-strong</text><text class="demo-token-value">#C92B36 深红强调</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--warn);"></view><text class="demo-token-name">--warn</text><text class="demo-token-value">#F0C05A 待审/警告</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--success);"></view><text class="demo-token-name">--success</text><text class="demo-token-value">#22c55e 正常/通过</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--danger);"></view><text class="demo-token-name">--danger</text><text class="demo-token-value">#e34d59 错误/报废</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--holiday);"></view><text class="demo-token-name">--holiday</text><text class="demo-token-value">#8A5C7A 法定假日格底（深梅·与红系班次拉开）</text></view>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">品牌色 · D 暖霞雾感（品牌红体系继承方案C）</text>
+      <view class="demo-token-grid">
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand);"></view><text class="demo-token-name">--brand</text><text class="demo-token-value">#EF3340 品牌红</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-strong);"></view><text class="demo-token-name">--brand-strong</text><text class="demo-token-value">#C92B36 按钮底</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-ink);"></view><text class="demo-token-name">--brand-ink</text><text class="demo-token-value">#A7242D 正文红字</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-weak); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--brand-weak</text><text class="demo-token-value">7% 弱化底</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-glow); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--brand-glow</text><text class="demo-token-value">16% 霞光</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-on-dark);"></view><text class="demo-token-name">--brand-on-dark</text><text class="demo-token-value">#FFC2C6 暗底提亮红字</text></view>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">分类色与涨跌色</text>
+      <view class="demo-token-grid">
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--blue); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--blue</text><text class="demo-token-value">#E8EAEB（暖调 1）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--lavender); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--lavender</text><text class="demo-token-value">#EDE9EC（暖调 2）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--mint); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--mint</text><text class="demo-token-value">#E7ECE7（暖调 3）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--butter); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--butter</text><text class="demo-token-value">#F0EDE5（暖调 4）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--rose); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--rose</text><text class="demo-token-value">#F1E1E0（暖调 5）</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--amount-gain);"></view><text class="demo-token-name">--amount-gain</text><text class="demo-token-value">#C84B45 收益增</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--amount-loss);"></view><text class="demo-token-name">--amount-loss</text><text class="demo-token-value">#4F8065 退款/减</text></view>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">弱化底 / 遮罩层</text>
+      <view class="demo-token-grid">
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--brand-weak); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--brand-weak</text><text class="demo-token-value">8% 品牌弱化底</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--warn-weak); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--warn-weak</text><text class="demo-token-value">待审弱化底</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--danger-weak); border: 0.5px solid var(--border);"></view><text class="demo-token-name">--danger-weak</text><text class="demo-token-value">错误弱化底</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--mask);"></view><text class="demo-token-name">--mask</text><text class="demo-token-value">普通遮罩 38%</text></view>
+        <view class="demo-token-card"><view class="demo-swatch" style="background: var(--mask-dark);"></view><text class="demo-token-name">--mask-dark</text><text class="demo-token-value">深色遮罩 72%</text></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设计基础 · 字体排版 -->
+  <view class="demo-section">
+    <text class="demo-section-title">字体排版</text>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">字号阶梯</text>
+      <view class="demo-card">
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-size: var(--font-xl);">字面</text><text class="demo-font-meta">--font-xl 48rpx/24px</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-size: var(--font-lg);">字面</text><text class="demo-font-meta">--font-lg 40rpx/20px</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-size: var(--font-md);">字面</text><text class="demo-font-meta">--font-md 32rpx/16px</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-size: var(--font-sm);">字面</text><text class="demo-font-meta">--font-sm 28rpx/14px</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-size: var(--font-xs);">字面</text><text class="demo-font-meta">--font-xs 24rpx/12px</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-size: var(--font-tiny);">字面</text><text class="demo-font-meta">--font-tiny 22rpx/11px</text></view>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">字重</text>
+      <view class="demo-card">
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-weight: 400;">常规 Regular</text><text class="demo-font-meta">400</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-weight: 500;">中 Medium</text><text class="demo-font-meta">500</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-weight: 600;">半粗 Semibold</text><text class="demo-font-meta">600</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-weight: 650;">标题 Title</text><text class="demo-font-meta">650</text></view>
+        <view class="demo-font-row"><text class="demo-font-sample" style="font-weight: 700;">粗 Bold</text><text class="demo-font-meta">700</text></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设计基础 · 间距栅格 -->
+  <view class="demo-section">
+    <text class="demo-section-title">间距栅格</text>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">8rpx 基数刻度（基础单位 4px/375 稿）</text>
+      <view class="demo-card">
+        <view class="demo-sp-row"><view class="demo-sp-block" style="width: calc(var(--sp-xs) * 3);"></view><text class="demo-sp-meta">--sp-xs 8rpx/4px · 微型间隙</text></view>
+        <view class="demo-sp-row"><view class="demo-sp-block" style="width: calc(var(--sp-sm) * 3);"></view><text class="demo-sp-meta">--sp-sm 16rpx/8px · 紧凑间隙</text></view>
+        <view class="demo-sp-row"><view class="demo-sp-block" style="width: calc(var(--sp-md) * 3);"></view><text class="demo-sp-meta">--sp-md 24rpx/12px · 常规间隙</text></view>
+        <view class="demo-sp-row"><view class="demo-sp-block" style="width: calc(var(--sp-lg) * 3);"></view><text class="demo-sp-meta">--sp-lg 32rpx/16px · 页面内边距</text></view>
+        <view class="demo-sp-row"><view class="demo-sp-block" style="width: calc(var(--sp-xl) * 3);"></view><text class="demo-sp-meta">--sp-xl 48rpx/24px · 大区块间隔</text></view>
+        <view class="demo-sp-row"><view class="demo-sp-block" style="width: calc(var(--sp-card-gap) * 3);"></view><text class="demo-sp-meta">--sp-card-gap 18rpx/9px · §7.3 指标卡</text></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 一、基础 ===== -->
+  <view class="demo-category">
+    <text class="demo-category-title">一、基础</text>
+    <text class="demo-category-note">按钮 · 图标 · 分割线 · 布局容器（s-page-intro 即页首）</text>
+  </view>
+
+
+  <!-- 基础 · 按钮 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">按钮</text><text class="demo-capsule">s-button</text></view>
+    <view class="demo-card">
+      <view class="demo-row">
+        <s-button type="primary" text="主按钮"></s-button>
+        <s-button type="brand" text="情绪·打卡"></s-button>
+        <s-button type="danger" text="危险"></s-button>
+        <s-button type="ghost" text="幽灵按钮"></s-button>
+        <s-button type="success" text="成功"></s-button>
+        <s-button type="mini" text="迷你"></s-button>
+      </view>
+      <view class="demo-row">
+        <s-button type="primary" text="加载中" loading></s-button>
+        <s-button type="primary" text="禁用" disabled></s-button>
+      </view>
+      <view class="demo-row">
+        <s-button type="primary" size="mini" text="迷你主"></s-button>
+        <s-button type="danger" size="mini" text="迷你危"></s-button>
+        <s-button type="success" size="mini" text="迷你成"></s-button>
+        <s-button type="accent" size="mini" text="迷你强"></s-button>
+        <s-button type="ghost" size="mini" text="迷你幽"></s-button>
+      </view>
+      <text class="demo-note">触控 min-height 38px · 禁用降透明度 0.34 · size=mini 切浅色弱化底</text>
+    </view>
+  </view>
+
+  <!-- 基础 · 图标（五类重排补演示块：s-icon 原仅注册未演示） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">图标</text><text class="demo-capsule">s-icon</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">s-icon（内置 SVG 图标）</text>
+      <view class="demo-card">
+        <view class="demo-row">
+          <s-icon name="store"></s-icon>
+          <s-icon name="usergroup" size="{{24}}"></s-icon>
+          <s-icon name="calendar" size="{{24}}"></s-icon>
+          <s-icon name="check-circle" size="{{28}}" color="success"></s-icon>
+          <s-icon name="check" size="{{24}}" color="#C92B36"></s-icon>
+          <s-icon name="wechat" size="{{20}}" color="success"></s-icon>
+        </view>
+        <text class="demo-note">name = 内置图标名（team/usergroup/calendar/check-circle/check/wechat）· size 单位 px（默认 19）· color 支持语义名 success（resolve 为 --success 实值，data URI 独立文档不解析 var()）或任意色值（如 check 配白/品牌色作圆底内标记）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基础 · 分割线 / 勾选标记（原「十四、其他组件」拆入） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">分割线与勾选标记</text><text class="demo-capsule">s-divider · s-check-mark</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">分割线</text>
+      <s-divider text="分割线"></s-divider>
+      <s-divider type="dashed"></s-divider>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">勾选标记</text>
+      <view class="demo-row">
+        <s-check-mark></s-check-mark>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基础 · 卡片容器 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">卡片容器</text><text class="demo-capsule">s-card</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">白色卡片（默认）</text>
+      <s-card title="今日概览" subtitle="12-09 周二">
+        <view class="demo-metric-grid">
+          <s-metric-card label="今日营业额" value="¥3,280" colorIndex="0"></s-metric-card>
+          <s-metric-card label="客流量" value="128" unit="人次" colorIndex="1"></s-metric-card>
+        </view>
+      </s-card>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">深色卡片</text>
+      <s-card dark title="黑底卡片" subtitle="霞光高光（方案 C）">
+        <text class="demo-dark-note">V2.1 §3.3 .section.dark · 特殊强调区域</text>
+      </s-card>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">自定义头部（header slot）</text>
+      <s-card hasHeaderSlot>
+        <view slot="header" class="row between">
+          <!-- 微信 text 组件只渲染文本节点，内嵌自定义组件会被静默忽略
+               （<s-badge> 写在 <text> 内则徽标不可见）→ 组件须由 view 承载。 -->
+          <view class="row" style="gap: 8rpx;">
+            <text class="demo-h3">待我审批</text>
+            <s-badge count="3"></s-badge>
+          </view>
+          <text class="demo-sub">查看全部 ▸</text>
+        </view>
+        <view class="text-secondary">header slot 支持标题内嵌徽标与右侧链接</view>
+      </s-card>
+    </view>
+  </view>
+
+  <!-- ===== 二、导航 ===== -->
+  <view class="demo-category">
+    <text class="demo-category-title">二、导航</text>
+    <text class="demo-category-note">Tab · 筛选胶囊 · 快捷入口（s-filter 形似 tabs/分段控制器，归导航）</text>
+  </view>
+
+
+  <!-- 导航 · Tab 标签页 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">Tab 标签页</text><text class="demo-capsule">s-tabs</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">基础 Tab</text>
+      <s-tabs tabs="{{demoTabs}}" active="0" bind:change="onTabChange"></s-tabs>
+      <text class="demo-note">引用参考稿 Tab 标签页：胶囊选中态 + s-badge 徽标。当前选中：{{demoTabs[tabActive].label}}</text>
+    </view>
+  </view>
+
+  <!-- 导航 · 筛选胶囊 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">筛选胶囊</text><text class="demo-capsule">s-filter</text></view>
+    <s-filter options="{{demoFilterOptions}}" value="{{demoFilterValue}}" bind:change="onFilterChange"></s-filter>
+    <text class="demo-note">引用参考稿筛选胶囊：胶囊换行 + 渐变激活态。当前选中：{{demoFilterValue}}</text>
+  </view>
+
+  <!-- 导航 · Tab Bar 底部导航（原「十二、导航组件」小节 2） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">Tab Bar 底部导航</text><text class="demo-capsule">custom-tab-bar</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">Tab Bar 底部导航（真实 tabBar 见小程序底部 custom-tab-bar，V2.1 §3.9）</text>
+      <view class="demo-card">
+        <view class="demo-tabbar">
+          <view class="demo-tabbar-item demo-tabbar-active"><text class="demo-tabbar-icon">📊</text><text>工作台</text></view>
+          <view class="demo-tabbar-item"><text class="demo-tabbar-icon">📅</text><text>假勤</text></view>
+          <view class="demo-tabbar-item"><text class="demo-tabbar-icon">📦</text><text>库存</text><s-badge count="3" size="sm"></s-badge></view>
+          <view class="demo-tabbar-item demo-tabbar-more"><text class="demo-tabbar-icon">👤</text><text>更多</text><s-badge dot size="sm"></s-badge></view>
+        </view>
+        <text class="demo-note">徽标：库存 3 条未读（数字徽标）、更多红点（未读红点），样式 = 视觉规范 §2.4 unread-badge。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 三、输入 ===== -->
+  <view class="demo-category">
+    <text class="demo-category-title">三、输入</text>
+    <text class="demo-category-note">表单 · 详情 · 搜索 · 选择与上传</text>
+  </view>
+
+
+  <!-- 输入 · 表单控件 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">表单控件</text><text class="demo-capsule">s-form-item · s-input</text></view>
+    <view class="demo-card">
+      <s-form-item label="用户名" required help="仅支持字母和数字">
+        <s-input placeholder="请输入用户名"></s-input>
+      </s-form-item>
+      <s-form-item label="备注" error="内容不能为空">
+        <s-input placeholder="错误态示例" error></s-input>
+      </s-form-item>
+      <s-form-item label="行内错误" error="名称不能为空" inlineError>
+        <s-input placeholder="label 行内右侧 error" error></s-input>
+      </s-form-item>
+      <s-form-item label="多行文本">
+        <s-input placeholder="textarea 变体" isTextarea></s-input>
+      </s-form-item>
+      <text class="demo-note">maxlength / confirm-type / bind:confirm 透传 + inlineError 行内 error 变体</text>
+    </view>
+  </view>
+
+  <!-- 输入 · 详情行（原「九、数据展示」拆入：表单上下文键值行） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">详情行</text><text class="demo-capsule">s-detail-row</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">键值详情（s-detail-row）</text>
+      <s-detail-row label="创建时间" value="2025-12-09 14:32"></s-detail-row>
+      <s-detail-row label="负责人" value="张三"></s-detail-row>
+    </view>
+  </view>
+
+  <!-- 输入 · 提示条（原「十四、其他组件」拆入：表单口径说明） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">提示条</text><text class="demo-capsule">s-rule-note</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">规则提示（s-rule-note）</text>
+      <s-rule-note text="数据口径说明：营业额含堂食与外带，不含退款；统计周期为自然日。"></s-rule-note>
+    </view>
+  </view>
+
+  <!-- 输入 · 搜索栏 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">搜索栏</text><text class="demo-capsule">s-search</text></view>
+    <s-search placeholder="搜索物品名称" value="{{demoSearchValue}}" bind:search="onSearch"></s-search>
+    <text class="demo-note" wx:if="{{demoSearchValue}}">上次搜索：{{demoSearchValue}}</text>
+  </view>
+
+  <!-- 输入 · 选择器 / 上传 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">选择器 / 上传</text><text class="demo-capsule">s-picker · s-upload</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">选择器（t-picker 封装）</text>
+      <s-picker
+        visible="{{pickerVisible}}"
+        title="选择分类"
+        options="{{pickerOptions}}"
+        keys="{{pickerKeys}}"
+        bind:change="onPickerChange"
+        bind:cancel="onPickerCancel"
+      ></s-picker>
+      <s-button type="ghost" text="打开选择器" bind:tap="openPicker"></s-button>
+      <text class="demo-note" wx:if="{{pickerResult}}">已选：{{pickerResult}}</text>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">上传（t-upload 封装）</text>
+      <s-upload
+        mediaType="{{['image', 'video']}}"
+        files="{{uploadFiles}}"
+        maxCount="3"
+        addContent="＋ 添加文件"
+        allowLocal="{{true}}"
+        bind:success="onUploadSuccess"
+        bind:fail="onUploadFail"
+        bind:remove="onUploadRemove"
+      ></s-upload>
+      <text class="demo-note">t-upload 封装（addContent 透传），选择图片/视频并上传</text>
+    </view>
+  </view>
+
+  <!-- ===== 四、数据展示 ===== -->
+  <view class="demo-category">
+    <text class="demo-category-title">四、数据展示</text>
+    <text class="demo-category-note">徽标 · 头像 · 行族 · 业务卡 · 空态骨架</text>
+  </view>
+
+
+  <!-- 数据展示 · 徽标标签 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">徽标标签</text><text class="demo-capsule">s-badge · s-tag</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">未读徽标</text>
+      <view class="demo-card">
+        <view class="demo-row">
+          <s-badge count="5"></s-badge>
+          <s-badge count="128"></s-badge>
+          <s-badge dot></s-badge>
+          <s-badge count="8" size="sm"></s-badge>
+        </view>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">状态标签</text>
+      <view class="demo-card">
+        <view class="demo-row">
+          <s-tag status="review"></s-tag>
+          <s-tag status="pending"></s-tag>
+          <s-tag status="approved"></s-tag>
+          <s-tag status="rejected"></s-tag>
+          <s-tag status="overdue"></s-tag>
+          <s-tag status="warn"></s-tag>
+          <s-tag status="muted"></s-tag>
+          <s-tag text="自定义"></s-tag>
+        </view>
+        <text class="demo-note">五态 + warn/muted 通用语义（对齐 .badge-warn/.badge-muted）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 快捷标签（镜像 component-demo.html S_CHIP 卡口径：md 缺省档 / active / disabled / sm 紧凑档 + 超长截断） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">快捷标签</text><text class="demo-capsule">s-chip</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">可点快捷问（md 缺省档；点击抛 tap，业务数据由宿主 data-* 承载）</text>
+      <view class="demo-card">
+        <view class="demo-row">
+          <s-chip text="今天有什么任务？" data-q="今天有什么任务？" bind:tap="onDemoChipTap"></s-chip>
+          <s-chip text="今天谁值班？" data-q="今天谁值班？" bind:tap="onDemoChipTap"></s-chip>
+        </view>
+        <view class="demo-row">
+          <s-chip text="已选源店（active 选中态）" active></s-chip>
+          <s-chip text="借入店不可选（disabled 禁用，不抛 tap）" disabled></s-chip>
+        </view>
+        <text class="demo-note">active/disabled 均为 Boolean props（默认 false）；禁用态无按压反馈、点按静默</text>
+      </view>
+    </view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">size="sm" 紧凑档（气泡内来源/引用小胶囊；超长截断生效前提 = 宿主排布盒限宽）</text>
+      <view class="demo-card">
+        <view class="demo-row">
+          <s-chip size="sm" text="📖 员工考勤与请假管理制度 · 第三章"></s-chip>
+          <s-chip class="demo-chip-trunc" size="sm" text="📖 员工考勤与请假管理制度 · 第三章 请假与调休 · 事假须提前一天报备（超长截断演示）"></s-chip>
+        </view>
+        <text class="demo-note">sm 档字/内衬收 --font-tiny + --sp-xs/--sp-sm；截断链首环为宿主类 .demo-chip-trunc（max-width + min-width，同 pages/qa .kb-src-chip 口径）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 头像 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">头像</text><text class="demo-capsule">s-avatar</text></view>
+    <view class="demo-card">
+      <view class="demo-row">
+        <s-avatar text="张三" colorIndex="0"></s-avatar>
+        <s-avatar text="李四" colorIndex="1"></s-avatar>
+        <s-avatar text="王五" colorIndex="2" size="48"></s-avatar>
+        <s-avatar text="赵六" colorIndex="3"></s-avatar>
+      </view>
+      <text class="demo-note">四色轮转 colorIndex 0-3 · size 48 尺寸档</text>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 头像+姓名（全局人名统一收口组件） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">头像+姓名</text><text class="demo-capsule">s-user</text></view>
+    <view class="demo-card">
+      <view class="demo-row">
+        <s-user userId="" name="张三" size="xs" />
+        <s-user userId="" name="李四" size="24" />
+        <s-user userId="" name="王五" size="sm" />
+        <s-user userId="" name="赵六" size="md" />
+        <s-user userId="" name="钱七" size="lg" />
+      </view>
+      <text class="demo-note">头像直径=字号×1.4 · 档位 xs/sm/md/lg 或数字直传字号 rpx · userId 查 userMap 全局缓存，name 直传优先</text>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 列表行族（基础行篇：s-cell 家族；s-list-row） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">列表行族 · 基础行</text><text class="demo-capsule">s-cell · s-cell-group</text></view>
+    <!-- 单元格分组行：（自研，token 对齐） -->
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">单元格分组行（s-cell-group + s-cell）</text>
+      <s-cell-group>
+        <s-cell title="店铺管理" arrow hasIconSlot>
+          <text slot="icon" class="emoji-icon">🏪</text>
+        </s-cell>
+        <s-cell title="成员管理" subtitle="副标题文本" arrow hasIconSlot>
+          <text slot="icon" class="emoji-icon">👥</text>
+        </s-cell>
+        <s-cell title="扫码登录后台" note="已开启" arrow hasIconSlot>
+          <text slot="icon" class="emoji-icon">🔳</text>
+        </s-cell>
+      </s-cell-group>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 轮播横幅（原「九、数据展示」小节 3） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">轮播横幅</text><text class="demo-capsule">s-swiper</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">轮播横幅</text>
+      <s-swiper slides="{{carouselSlides}}"></s-swiper>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 二维码（原「十四、其他组件」拆入） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">二维码</text><text class="demo-capsule">s-qr-box</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">QR Code（s-qr-box）</text>
+      <view class="demo-row">
+        <s-qr-box value="SYT-DEMO-QR https://tomorrow.example"></s-qr-box>
+      </view>
+      <text class="demo-note">传入 value 即客户端渲染真实二维码（内联 QR 生成），不再依赖后端出图；src 仅作图片覆盖</text>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 空态与骨架屏（原「十一、反馈组件」拆入，按展示类口径归并） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">空态与骨架屏</text><text class="demo-capsule">s-empty · s-skeleton</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">空态 / 骨架屏</text>
+      <view class="demo-card">
+        <s-empty title="暂无数据" desc="试试调整筛选条件"></s-empty>
+      </view>
+      <view class="demo-card">
+        <s-skeleton></s-skeleton>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据展示 · 折叠面板 -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">折叠面板</text><text class="demo-capsule">s-collapse</text></view>
+    <s-collapse title="展开查看规则说明">
+      <text>这里是折叠面板的内容区域，点击标题可展开/收起。V2.1 §7.13。</text>
+    </s-collapse>
+  </view>
+
+  <!-- ===== 五、反馈 ===== -->
+  <view class="demo-category">
+    <text class="demo-category-title">五、反馈</text>
+    <text class="demo-category-note">模态 · 弹层 · 对话框 · 轻提示</text>
+  </view>
+
+
+  <!-- 反馈 · 弹层触发器（原「十一、反馈组件」小节 1） -->
+  <view class="demo-section">
+    <view class="demo-section-head"><text class="demo-section-title">弹层组件</text><text class="demo-capsule">s-modal · s-sheet · s-dialog · s-action-sheet · s-toast</text></view>
+    <view class="demo-subsection">
+      <text class="demo-subsection-title">模态 / 弹层 / 对话框 / 轻提示</text>
+      <view class="demo-card">
+        <view class="demo-row">
+          <s-button type="ghost" text="Modal" bind:tap="openModal"></s-button>
+          <s-button type="ghost" text="Sheet" bind:tap="openSheet"></s-button>
+          <s-button type="ghost" text="Dialog" bind:tap="openDialog"></s-button>
+        </view>
+        <view class="demo-row">
+          <s-button type="ghost" text="ActionSheet" bind:tap="openActionSheet"></s-button>
+          <s-button type="ghost" text="Toast" bind:tap="showToast"></s-button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+    <!-- 弹层组件（页面级挂载） -->
+  <s-modal visible="{{modalVisible}}" bind:close="closeModal">
+    <view style="padding: var(--sp-xl); background: var(--bg-canvas); border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+      <text style="font-size: var(--font-md); font-weight: 650;">Modal 内容</text>
+      <s-button type="primary" text="关闭" block bind:tap="closeModal" style="margin-top: var(--sp-lg);"></s-button>
+    </view>
+  </s-modal>
+
+  <s-sheet visible="{{sheetVisible}}" title="底部弹层" bind:close="closeSheet">
+    <view class="sheet-content">
+      <text style="font-size: var(--font-xs); color: var(--text-secondary);">这里是 Sheet 内容区。</text>
+    </view>
+  </s-sheet>
+
+  <s-dialog
+    visible="{{dialogVisible}}"
+    title="确认操作"
+    content="确定要执行此操作吗？此操作不可撤销。"
+    bind:close="closeDialog"
+    bind:confirm="onDialogConfirm"
+  ></s-dialog>
+
+  <s-action-sheet
+    visible="{{actionSheetVisible}}"
+    title="选择操作"
+    actions="{{actionSheetActions}}"
+    bind:close="closeActionSheet"
+    bind:select="onActionSelect"
+  ></s-action-sheet>
+
+  <s-toast id="demo-toast"></s-toast>
+
+  </view>
+  <!-- /组件视图 -->
+
+  <!-- ===== 业务组件视图（业务向精选汇总，与 component-demo.html 业务 tab 同口径） ===== -->
+  <view class="demo-view-panel {{demoTab === 'business' ? 'demo-view-panel-active' : ''}}">
+
+    <!-- 业务卡片：审批卡（s-approval-card 飞书式 fields 网格行） -->
+    <view class="demo-category">
+      <text class="demo-category-title">业务卡片</text>
+      <text class="demo-category-note">s-approval-card</text>
+    </view>
+    <view class="demo-section">
+      <view class="demo-section-head"><text class="demo-section-title">业务卡片</text><text class="demo-capsule">s-approval-card</text></view>
+      <view class="demo-subsection">
+        <!-- 审批卡（s-approval-card卡飞书式 fields 网格行）：类型名 + 状态徽标 + label-value 行 + 底部 -->
+        <s-approval-card
+          typeName="年假请假"
+          avatarName="王小敏"
+          avatarColorIndex="{{1}}"
+          owner="王小敏"
+          time="2026-08-15 14:32"
+          status="review"
+          statusText="待审批"
+          unread="{{2}}"
+          fields="{{[{label:'部门',value:'样板一店'},{label:'假期类型',value:'年假'},{label:'天数',value:'3 天'},{label:'开始时间',value:'2026-12-10'}]}}"
+        ></s-approval-card>
+        <!-- 审批卡（带操作区 slot）：报销类 -->
+        <s-approval-card
+          typeName="费用报销"
+          avatarName="李雷"
+          avatarColorIndex="{{0}}"
+          owner="李雷"
+          time="2026-08-13 09:20"
+          status="approved"
+          statusText="已通过"
+          showActions
+          fields="{{[{label:'所属团队',value:'一店'},{label:'报销类型',value:'采购'},{label:'报销事由',value:'客户拜访打车费'}]}}"
+        >
+          <s-button slot="actions" type="ghost" text="驳回"></s-button>
+          <s-button slot="actions" type="primary" text="通过"></s-button>
+        </s-approval-card>
+      </view>
+    </view>
+
+    <!-- 箱子链接胶囊：s-box-tag（可点/纯展示/超长三态） -->
+    <view class="demo-category">
+      <text class="demo-category-title">箱子链接胶囊</text>
+      <text class="demo-category-note">s-box-tag · 📦 箱名胶囊 · 跳转由宿主 navTo</text>
+    </view>
+    <view class="demo-section">
+      <view class="demo-section-head"><text class="demo-section-title">箱子链接胶囊</text><text class="demo-capsule">s-box-tag</text></view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">可点态（bind:tap + 宿主 data-* 取箱/店，点按弹 toast 演示）</text>
+        <view style="display:flex;flex-wrap:wrap;gap:12rpx;align-items:center;">
+          <s-box-tag name="厨房杂物箱" boxId="BOX-0001" data-box-id="BOX-0001" data-team-id="S1" bind:tap="onDemoBoxTagTap"></s-box-tag>
+          <s-box-tag name="浴室用品箱" boxId="BOX-0002" data-box-id="BOX-0002" data-team-id="S2" bind:tap="onDemoBoxTagTap"></s-box-tag>
+        </view>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">纯展示态（boxId 为空：不可点、无按压反馈）</text>
+        <s-box-tag name="未装箱 · 纯展示"></s-box-tag>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">超长箱名截断（宿主限宽后胶囊不撑破行）</text>
+        <view style="width:240rpx;">
+          <s-box-tag name="厨房调料与餐具收纳箱超长箱名演示" boxId="BOX-0003" data-box-id="BOX-0003" bind:tap="onDemoBoxTagTap" style="max-width:100%;"></s-box-tag>
+        </view>
+      </view>
+    </view>
+
+    <!-- 物品小卡片：s-item-card（standard/compact × 贴边缩略图条带/无图铺满/超长/动作槽/在箱胶囊一排） -->
+    <view class="demo-category">
+      <text class="demo-category-title">物品小卡片</text>
+      <text class="demo-category-note">s-item-card · 列表行卡 · 贴边缩略图条带 + qtyInline/boxInline 落位档</text>
+    </view>
+    <view class="demo-section">
+      <view class="demo-section-head"><text class="demo-section-title">物品小卡片</text><text class="demo-capsule">s-item-card</text></view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">标准卡：全字段（贴边缩略图条带/无图占位 + 店铺/位置文本 + 在箱胶囊一排与位置并列 + 动作槽 catchtap）</text>
+        <s-item-card name="氨基酸洗发水 500ml" spec="500ml · 支" qtyText="12 支" teamName="极光雾感店" desc="2026-09-24 入库 · 靠窗第二格" boxName="浴室用品箱" boxId="BOX-0002" data-name="氨基酸洗发水 500ml" bind:tap="onDemoItemTap">
+          <s-button slot="action" type="danger" size="mini-s" text="移除" catchtap="onDemoItemAction"></s-button>
+        </s-item-card>
+      </view>
+      <!-- 📦 胶囊一排（boxPills＝derivePlaceDisplay 的 pills，一行可多颗：档案聚合跨多箱）；
+           组件把点胶囊转成 boxtap 事件（detail.box_id）交宿主 navTo，本 demo 不接跳转、只看排布；
+           一排横向流式换行，长箱名也不溢出成一行 -->
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">在箱一排多颗 + 超长箱名换行（boxPills；位置文本仍在上方，禁互相顶替）</text>
+        <s-item-card name="混合坚果仁 罐装餐饮装超长名称截断演示" spec="未设用途" qtyText="18 罐" teamName="仓库 · 货架第三层" boxPills="{{ [{ id: 'BOX-0011', name: '年货礼盒箱' }, { id: 'BOX-0012', name: '后厨调料与一次性餐具混合超长箱名换行演示' }, { id: 'BOX-0013', name: '杂物箱' }, { id: 'BOX-0014', name: '前台文具箱' }] }}" data-name="混合坚果" bind:tap="onDemoItemTap"></s-item-card>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">超长物品名截断 + 无箱（不渲染胶囊）</text>
+        <s-item-card name="海天零添加金标生抽酱油 1.9L 餐饮装超长名称截断演示" qtyText="2 桶" data-name="海天生抽" bind:tap="onDemoItemTap"></s-item-card>
+      </view>
+      <!-- qtyInline 档（item/detail 分类钻取行卡首用）：
+           与上一条同款长名构成对照组——默认档数量在元信息行（第二行）、名称整行截断；
+           本档个数尾随名称（gap --sp-xs 档、样式对齐首页 .tile-qty）且 flex 恒可见，截断先吃名称。 -->
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">qtyInline 档（个数尾随名称、恒可见不吃截断；三段式＝名称＋个数 / 位置 / 创建人·时间·备注）</text>
+        <s-item-card name="海天零添加金标生抽酱油 1.9L 餐饮装超长名称截断演示" qtyText="2 桶" qtyInline="{{true}}" spec="仓库 · 货架第三层" desc="小叶 · 2026-09-28 10:24 · 靠墙那摞" data-name="海天生抽" bind:tap="onDemoItemTap"></s-item-card>
+      </view>
+      <!-- boxInline 档（item/detail 三段式）：箱行提到名称行之后
+           （第 2 行），元信息/第三行顺延；行序走 flex order 单源，缺省 false 时箱行仍在信息列末行。 -->
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">boxInline 档（箱行提到第 2 行：名称＋个数 / 箱胶囊 / 位置 / 创建人·时间·备注）</text>
+        <s-item-card name="海天零添加金标生抽酱油 1.9L 餐饮装超长名称截断演示" qtyText="2 桶" qtyInline="{{true}}" boxInline="{{true}}" spec="仓库 · 货架第三层" desc="小叶 · 2026-09-28 10:24 · 靠墙那摞" boxPills="{{ [{ id: 'BOX-0021', name: '后厨调料箱' }] }}" data-name="海天生抽" bind:tap="onDemoItemTap"></s-item-card>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">compact 矮卡（装箱候选档）</text>
+        <s-item-card name="厨房纸巾" spec="6 包 · 清洁" desc="备注 靠墙那摞" size="compact" data-name="厨房纸巾" bind:tap="onDemoItemTap"></s-item-card>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">纯展示（不绑 bind:tap 即无跳转语义）</text>
+        <s-item-card name="垃圾袋（中号）" qtyText="30 只" boxName="未装箱 · 纯展示"></s-item-card>
+      </view>
+    </view>
+
+    <!-- 操作按钮组 -->
+    <view class="demo-category">
+      <text class="demo-category-title">操作按钮组</text>
+      <text class="demo-category-note">s-action-group · 卡片/行内/垂直/对齐</text>
+    </view>
+    <view class="demo-section">
+      <view class="demo-section-head"><text class="demo-section-title">操作按钮组</text><text class="demo-capsule">s-action-group</text></view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">卡片内操作区（带标题）</text>
+        <s-action-group card title="库存操作" subtitle="按角色权限显示">
+          <s-button type="primary" size="mini" text="出库"></s-button>
+          <s-button type="primary" size="mini" text="盘点"></s-button>
+          <s-button type="danger" size="mini" text="报废"></s-button>
+          <s-button type="danger" size="mini" text="删除"></s-button>
+        </s-action-group>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">行内操作区（无卡片）</text>
+        <s-action-group>
+          <s-button type="primary" size="mini" text="撤回"></s-button>
+          <s-button type="primary" size="mini" text="催办"></s-button>
+          <s-button type="accent" size="mini" text="详情"></s-button>
+        </s-action-group>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">垂直布局 / 对齐方式</text>
+        <s-action-group layout="vertical">
+          <s-button type="primary" size="mini" text="完成任务"></s-button>
+          <s-button type="ghost" size="mini" text="重启任务"></s-button>
+        </s-action-group>
+      </view>
+    </view>
+
+    <!-- 业务数据卡：快捷入口 / 指标卡 -->
+    <view class="demo-category">
+      <text class="demo-category-title">业务数据卡</text>
+      <text class="demo-category-note">s-quick-grid · s-metric-card</text>
+    </view>
+    <view class="demo-section">
+      <view class="demo-section-head"><text class="demo-section-title">业务数据卡</text><text class="demo-capsule">s-quick-grid · s-metric-card</text></view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">快捷入口宫格</text>
+        <s-quick-grid items="{{quickItems}}" bind:select="onQuickSelect"></s-quick-grid>
+      </view>
+      <view class="demo-subsection">
+        <text class="demo-subsection-title">指标卡</text>
+        <view class="demo-metric-grid">
+          <s-metric-card label="待办任务" value="6" colorIndex="2" clickable></s-metric-card>
+          <s-metric-card label="本月出勤" value="18" unit="天" colorIndex="3"></s-metric-card>
+        </view>
+      </view>
+    </view>
+
+  </view>
+  <!-- /业务组件视图 -->
+
+  <!-- ===== s-fab 真实组件演示（fixed 定位，底部居中悬浮） ===== -->
+  <!-- 与库存页「＋」、首页 AI 问答触发按钮同源，镜像 component-demo.html §FAB -->
+  <s-fab text="＋" aria-label="FAB 演示" bind:tap="onFabTap" />
+
+</view>
+<s-toast id="s-toast"/>

@@ -1,0 +1,86 @@
+/* ===== 主题：red-maple（丹枫 · 橄榄同款黑边框硬朗风 × 暖白深红）=====
+   来源：olive（橄榄）规范色板转红：暖白基底 × 深红强调，秋冬枫叶意象。
+   说明：橄榄规范——去全部阴影，仅留近黑实线描边环，边框用黑色；
+        暖白纸底 + 深红操作（白字 ≥4.5:1），信号红保留警示语义（--unread/--signal 系）；
+        未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-red-maple {
+  --ink: #2B211E;
+  --text: #2B211E;
+  --muted: #6E625C;
+  --text-secondary: #6E625C;
+  --text-muted: #7A6E68;
+  --paper: #FBF6F0;
+  --bg-canvas: #FBF6F0;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F6F1EB;
+  --row-bg: #F6F1EB;
+  --line: #2B211E;
+  --border: #2B211E;
+  --border-control: #2B211E;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #B23A2F;
+  --brand-strong: #992E24;
+  --brand-ink: #7C241B;
+  --brand-weak: rgba(178, 58, 47, 0.08);
+  --brand-glow: rgba(201, 106, 88, 0.14);
+  --brand-light: #F8E9E4;
+  --brand-night: #7C241B;
+  --brand-on-dark: #F2B9AD;
+  --blue: #F2E5DC;
+  --lavender: #F1E6E0;
+  --mint: #EFE3DC;
+  --butter: #F5EDE4;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F3E2DC;
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #2B211E;
+  --nav-sub: #6E625C;
+  --nav-line: #2B211E;
+  --dot-active: #2B211E;
+  --top-round: #F6F1EB;
+  --unread: #EF3340;
+  --intro-glow: rgba(201, 106, 88, 0.10);
+  --dark-glow: rgba(178, 58, 47, 0.16);
+  --progress-end: #C96A58;
+  --td-brand-color: #B23A2F;
+
+  /* —— 结构 token 对齐 admin-web（shadcn 预设）——
+     admin 实际体系：--radius=10px、卡片走 rounded-md=8px / rounded-sm=6px；
+     正文 text-[13px]、标题 15px；间距 gap-base/md/lg=8/12/16px（与小程序 rpx 半值天然 1:1）。 */
+  /* 圆角全链降档：卡片/容器 8px，小件 6px，微件 4px */
+  --radius: 16rpx;
+  --radius-sm: 12rpx;
+  --radius-xs: 8rpx;
+  --radius-lg: 16rpx;
+  /* 字号阶梯整体降一档对齐 admin 紧凑正文（显示级 ≥2xl 不动） */
+  --font-xl: 36rpx;
+  --font-lg: 32rpx;
+  --font-md: 28rpx;    /* 正文基准 14px（admin body） */
+  --font-sm: 24rpx;
+  --font-xs: 22rpx;
+  --font-tiny: 20rpx;
+  --font-2xs: 18rpx;
+  /* 卡片内距对齐 admin p-4（16px），去大留白厚垫感 */
+  --sp-card-pad-y: 32rpx;
+  --sp-card-pad-x: 32rpx;
+  --sp-card-gap: 16rpx;
+
+  /* 橄榄同款硬朗风：去阴影，仅留近黑实线描边环（对齐 olive 0.80 强度） */
+  --shadow-2: 0 0 0 0.5px rgba(43, 33, 30, 0.80);
+  --shadow-3: 0 0 0 0.5px rgba(43, 33, 30, 0.80);
+  --shadow-4: 0 0 0 0.5px rgba(43, 33, 30, 0.80);
+  --shadow-up: none;
+  --shadow-inset: inset 0 0 0 0.5px rgba(43, 33, 30, 0.45);
+  --shadow-badge: none;
+  /* 硬朗风去阴影：品牌/危险态发光投影同 --shadow-badge 一并关闭（取色位透明，几何留在消费方） */
+  --brand-shadow: transparent;
+  --shadow-1: none;
+}

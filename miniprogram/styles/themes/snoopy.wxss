@@ -1,0 +1,58 @@
+/* ===== 主题：snoopy（史努比 · 红屋顶）=====
+   来源：Peanuts · 黑白经典（女生向联名系列）
+   说明：品牌/操作色=IP 深色签名（白字 ≥4.5:1）；亮色签名做装饰强调；四态语义色与信号红由 _base.wxss 提供、不覆盖。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-snoopy {
+  --ink: #1A1A1A;
+  --text: #1A1A1A;
+  --muted: #5C5A56;
+  --text-secondary: #5C5A56;
+  --text-muted: #6B6965;
+  --paper: #F5F5F2;
+  --bg-canvas: #F5F5F2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #F0EFEC;
+  --row-bg: #F0EFEC;
+  --line: #E3E2DE;
+  --border: #E3E2DE;
+  --border-control: #9D9C99;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #1A1A1A;
+  --brand-strong: #0D0D0D;
+  --brand-ink: #050505;
+  --brand-weak: rgba(26,26,26, 0.08);
+  --brand-glow: rgba(230,0,18, 0.14);
+  --brand-light: #F0EFEC;
+  --brand-night: #050505;
+  --brand-on-dark: #E60012;
+  --blue: #E8E7E3;
+  --lavender: #EAE7E7;
+  --mint: #E6ECE7;
+  --butter: #F3EDDA;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F6E0E0;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #1A1A1A;
+  --nav-sub: #5C5A56;
+  --nav-line: #E60012;
+  --dot-active: #1A1A1A;
+  --top-round: #F0EFEC;
+  --unread: #EF3340;
+  --intro-glow: rgba(230,0,18, 0.10);
+  --dark-glow: rgba(230,0,18, 0.16);
+  --progress-end: #E60012;
+  --td-brand-color: #1A1A1A;
+  --shadow-2: 0 16rpx 48rpx rgba(26,26,26, 0.10), 0 0 0 0.5px rgba(227,226,222, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(26,26,26, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(26,26,26, 0.12), 0 0 0 0.5px rgba(227,226,222, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(26,26,26, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(26,26,26, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(26,26,26, 0.10);
+}

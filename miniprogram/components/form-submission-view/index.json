@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "s-empty": "/components/s-empty/index"
+  }
+}

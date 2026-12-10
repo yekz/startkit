@@ -1,0 +1,18 @@
+{
+  "usingComponents": {
+    "s-action-sheet": "/components/s-action-sheet/index",
+    "s-approval-card": "/components/s-approval-card/index",
+    "s-button": "/components/s-button/index",
+    "s-empty": "/components/s-empty/index",
+    "s-fab": "/components/s-fab/index",
+    "s-filter": "/components/s-filter/index",
+    "s-loading": "/components/s-loading/index",
+    "s-navbar": "/components/s-navbar/index",
+    "s-picker": "/components/s-picker/index",
+    "s-team-picker": "/components/s-team-picker/index",
+    "s-tabs": "/components/s-tabs/index",
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index"
+  },
+  "navigationBarTitleText": "审批中心"
+}

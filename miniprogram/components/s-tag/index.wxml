@@ -1,0 +1,4 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-tag"/>
+<view class="s-tag {{'s-tag-' + status}} {{_sDebugOn ? 's-debug-ring' : ''}}">
+  <text>{{displayText}}</text>
+</view>

@@ -1,0 +1,60 @@
+/* ===== 主题：zhang-linghe（张凌赫 · IP 主题）=====
+   来源：演员 IP（水印已接入：/assets/themes/zhang-linghe.png）
+   ⚠️ 配色为【占位中性色】，非最终品牌色。
+   用户原话「让设计师做」——最终品牌/语义配色待设计师定稿后替换本文件色值。
+   变量名全集沿用 IP 主题契约（与 liu-yuning.wxss 同集，均在 _base 基层契约内，守卫可过）。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-zhang-linghe {
+  --ink: #1F2937;
+  --text: #1F2937;
+  --muted: #4B5563;
+  --text-secondary: #4B5563;
+  --text-muted: #666F7F;
+  --paper: #F3F4F6;
+  --bg-canvas: #F3F4F6;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  --white: #FFFFFF;
+  --soft: #E5E7EB;
+  --row-bg: #E5E7EB;
+  --line: #D1D5DB;
+  --border: #D1D5DB;
+  --border-control: #9399A2;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --brand: #4B5563;                /* TODO(设计师): 张凌赫品牌主色，待定稿 */
+  --brand-strong: #374151;
+  --brand-ink: #1F2937;
+  --brand-weak: rgba(75,85,99, 0.10);
+  --brand-glow: rgba(75,85,99, 0.16);
+  --brand-light: #EEF0F2;
+  --brand-night: #111827;
+  --brand-on-dark: #9CA3AF;
+  --blue: #D1D5DB;
+  --lavender: #E5E7EB;
+  --mint: #E5EBE9;
+  --butter: #F0EDE3;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #EDE5E7;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #1F2937;
+  --nav-sub: #6B7280;
+  --nav-line: #4B5563;
+  --dot-active: #4B5563;
+  --top-round: #E5E7EB;
+  --unread: #B91C1C;
+  --intro-glow: rgba(75,85,99, 0.12);
+  --dark-glow: rgba(75,85,99, 0.18);
+  --progress-end: #9CA3AF;
+  --td-brand-color: #4B5563;        /* TODO(设计师): 同 --brand，待定稿 */
+  --shadow-2: 0 16rpx 48rpx rgba(17,24,39, 0.10), 0 0 0 0.5px rgba(209,213,219, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(17,24,39, 0.14);
+  --shadow-4: 0 28rpx 90rpx rgba(17,24,39, 0.14), 0 0 0 0.5px rgba(209,213,219, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(17,24,39, 0.18);
+  --shadow-inset: inset 0 0 0 0.5px rgba(17,24,39, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(31,41,55, 0.12);
+}

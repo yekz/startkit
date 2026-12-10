@@ -1,0 +1,14 @@
+{
+  "navigationBarTitleText": "更多",
+  "usingComponents": {
+    "s-toast": "/components/s-toast/index",
+    "s-watermark": "/components/s-watermark/index",
+    "s-cell": "/components/s-cell/index",
+    "s-cell-group": "/components/s-cell-group/index",
+    "s-avatar": "/components/s-avatar/index",
+    "s-button": "/components/s-button/index",
+    "s-dialog": "/components/s-dialog/index",
+    "s-skeleton": "/components/s-skeleton/index",
+    "s-navbar": "/components/s-navbar/index"
+  }
+}

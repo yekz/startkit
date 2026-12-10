@@ -1,0 +1,15 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-button"/>
+<button
+  class="s-button {{'s-button-' + type}} {{'s-button-' + (size === 'mini' || size === 'mini-s' || type === 'mini' ? 'mini' : 'normal')}} {{size === 'mini-s' ? 's-button-mini-s' : ''}} {{(size === 'mini' || size === 'mini-s') && variant === 'solid' ? 's-button-mini-solid s-button-mini-solid-' + type : ''}} {{disabled ? 's-button-disabled' : ''}} {{loading ? 's-button-loading' : ''}} {{block ? 's-button-block' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}"
+  disabled="{{disabled}}"
+  loading="{{loading}}"
+  catchtap="onTap"
+  hover-class="s-button-hover"
+  hover-stay-time="100"
+>
+  <view class="s-button-icon" wx:if="{{icon}}">
+    <slot name="icon"></slot>
+  </view>
+  <!-- waitStage 开且处于 loading 时按分档话术显示（utils/ai-wait 单源）；未开档则与改造前一致走 loadingText -->
+  <text class="s-button-text">{{loading ? (stageText || loadingText) : text}}</text>
+</button>

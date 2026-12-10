@@ -1,0 +1,57 @@
+<!-- pages/notification/index.wxml — 通知中心·分类会话列表（对话视图在子页 pages/notification/chat） -->
+<s-watermark />
+<view class="page {{themeClass}} {{authBanner ? 'ntf-page--lift' : ''}}">
+  <!-- 全屏沉浸导航（全局口径）：不给顶部整条背景，卡片滚过不糊化、与系统其它页面一致 -->
+  <s-navbar show-back fixed />
+
+  <!-- 首屏 loading：页面级转圈 -->
+  <s-loading wx:if="{{loading && !conversations.length}}" />
+
+  <!-- 空态 -->
+  <s-empty wx:elif="{{!conversations.length}}" title="暂无通知" />
+
+  <!-- 会话列表：分类名 + 最后一条摘要 + 时间 + 未读数徽标；点击进分类子页 -->
+  <view class="ntf-conv-list" wx:else>
+    <s-card
+      wx:for="{{conversations}}"
+      wx:key="notify_type"
+      hoverable
+      data-type="{{item.notify_type}}"
+      bindtap="onConvTap"
+    >
+      <view class="ntf-conv-row">
+        <view class="ntf-conv-avatar"><text class="ntf-conv-avatar-text">{{item.initial}}</text></view>
+        <view class="ntf-conv-main">
+          <view class="ntf-conv-name">{{item.typeText}}</view>
+          <view class="ntf-conv-brief">{{item.brief}}</view>
+        </view>
+        <view class="ntf-conv-side">
+          <text class="ntf-conv-time">{{item.time}}</text>
+          <view class="ntf-conv-badge" wx:if="{{item.unread > 0}}">
+            <text class="ntf-conv-badge-text">{{item.unread > 99 ? '99+' : item.unread}}</text>
+          </view>
+        </view>
+      </view>
+    </s-card>
+  </view>
+</view>
+
+<!-- 用工关系授权条：微信凭证未就绪 / 已授权且已订阅时不渲染（authBanner=null）
+     主题色卡（s-card dark，底=--brand-strong 随主题）悬浮页面底部；
+     按钮 block 全宽，配色走 ghost+solid（--soft 浅底深字）——mini primary 的 --brand-weak 仅 8% 不透明度，在深底卡上会隐形 -->
+<view class="ntf-auth-bar" wx:if="{{authBanner}}">
+  <s-card dark title="{{authBanner.name}}" titleLevel="md">
+    <view class="ntf-auth-desc">{{authBanner.desc}}</view>
+    <s-button
+      wx:if="{{authBanner.btnText}}"
+      class="mt16"
+      type="ghost"
+      variant="solid"
+      size="mini"
+      block
+      text="{{authBanner.btnText}}"
+      bind:tap="onAuthTap"
+    ></s-button>
+  </s-card>
+</view>
+<s-toast id="s-toast"/>

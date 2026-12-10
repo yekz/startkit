@@ -1,0 +1,32 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+/* s-detail-row： 详情行 */
+.s-detail-row {
+  display: grid;
+  grid-template-columns: 164rpx minmax(0, 1fr); /* 82px 1fr × 2 */
+  gap: 20rpx; /* 10px × 2 */
+  padding: var(--sp-sm2); /* 20rpx × 2 */
+  border-radius: var(--radius-sm);
+  background: var(--bg-control); /* 随主题控件面：与继承文字色（--text/--text-secondary）全主题 ≥4.5:1（含深色档） */
+  font-size: var(--font-sm); /* 28rpx：审批单关键信息，原 22rpx 过小，上调至正文次级档 */
+}
+
+.s-detail-row-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.s-detail-row-value {
+  color: var(--text);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

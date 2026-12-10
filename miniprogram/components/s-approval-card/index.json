@@ -1,0 +1,11 @@
+{
+  "component": true,
+  "multipleSlots": true,
+  "usingComponents": {
+    "s-tag": "/components/s-tag/index",
+    "s-user": "/components/s-user/index",
+    "s-time": "/components/s-time/index",
+    "s-avatar": "/components/s-avatar/index",
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

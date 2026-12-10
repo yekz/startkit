@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "options": {
+    "multipleSlots": true
+  },
+  "usingComponents": {
+    "s-debug-badge": "/components/s-debug-badge/index"
+  }
+}

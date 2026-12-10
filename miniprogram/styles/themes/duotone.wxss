@@ -1,0 +1,50 @@
+/* ===== 主题：duotone（C · 绯黑双主（推荐主案））=====
+   来源：品牌色融入-Red032C-方案对比.html · C
+   说明：黑管功能红管情绪：暗卡霞光、进度雾绯渐变、on-dark 提亮红。
+   未覆盖变量继承默认主题（page 块 warm-aurora 全量）。 */
+
+.theme-duotone {
+  --ink: #151719;
+  --text: #151719;
+  --muted: #535E66;
+  --text-secondary: #535E66;
+  --text-muted: #646B78;
+  --paper: #EEF1F3;
+  --bg-canvas: #EEF1F3;
+  --soft: #F3F4F4;
+  --line: #E2E6E8;
+  --border: #E2E6E8;
+  --border-control: #9A9EA0;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --row-bg: #F6F9FB;
+  --blue: #E4EAED;
+  --lavender: #EBE9ED;
+  --mint: #E5EBE7;
+  --butter: #EFEDE6;
+  /* 头像底通道：alias 本主题分类色（零视觉变更；深色主题改给中性灰阶梯） */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #E5EBE7;
+  --brand: #17191B;
+  --brand-strong: #C92B36;
+  --intro-glow: rgba(239, 51, 64, 0.10);
+  --dark-glow: rgba(239, 51, 64, 0.14);
+  --progress-end: #B16671;
+  --dot-active: #EF3340;
+  --unread: #EF3340;
+  --top-round: #F0F4F7;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #151719;
+  --nav-sub: #535E66;
+  --nav-line: #151719;
+  --td-brand-color: #17191B;
+  --shadow-2: 0 16rpx 48rpx rgba(70, 84, 94, 0.10), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --shadow-3: 0 8rpx 30rpx rgba(70, 84, 94, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(70, 84, 94, 0.12), 0 0 0 0.5px rgba(226, 230, 232, 0.6);
+  --shadow-up: 0 -18rpx 50rpx rgba(70, 84, 94, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(70, 84, 94, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(70, 84, 94, 0.10);
+  --brand-on-dark: #F47079;
+}

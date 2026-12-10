@@ -1,0 +1,55 @@
+:host {
+  position: relative;
+  display: inline;
+}
+
+/* s-badge： 未读红点 +  数字圆点
+   ①差异主题下组件作用域 var() 解析失败会透明（custom-tab-bar 内
+   page{} 块不生效，差异块不定义颜色变量）→ 颜色类全补 fallback；
+   ②padding 0 10rpx→0 6rpx：一位数字宽=20+12=32rpx < min-width 38 → 38×38 正圆
+   （对齐 demo .unread-badge 19px 圆形）；多位数字宽>38 自动胶囊。 */
+.s-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38rpx; /* 19px × 2 */
+  height: 38rpx;
+  padding: 0 6rpx; /* 3px × 2（一位数字正圆） */
+  background: var(--signal, #EF3340); /* fallback：组件可能脱离 page{} 作用域（如 custom-tab-bar） */
+  color: var(--white, #FFFFFF);
+  font-size: 20rpx; /* 10px × 2 */
+  font-weight: 700;
+  border: 4rpx solid var(--white, #FFFFFF); /* 2px × 2 */
+  border-radius: var(--radius-pill, 999rpx); /* fallback：组件可能脱离 page{} 作用域（如 custom-tab-bar） */
+  box-shadow: var(--shadow-badge, 0 2rpx 5rpx rgba(180, 28, 28, 0.24));
+  line-height: 1;
+}
+
+/* 纯红点模式 */
+.s-badge-dot {
+  min-width: 16rpx;
+  width: 16rpx;
+  height: 16rpx;
+  padding: 0;
+}
+
+/* 小尺寸（导航/标签页角标）：min-width == height → 单数字必为正圆；
+   仅留 4rpx 左右内边距，多数字才会撑成窄胶囊，整体比旧 36×36 更窄 */
+.s-badge-sm {
+  min-width: 32rpx; /* 16px × 2，等于 height → 单数字 32×32 正圆 */
+  height: 32rpx;
+  padding: 0 4rpx; /* 2px × 2，仅够多数字撑开成窄胶囊 */
+}
+
+/* 灰度数字圆点（number-dot，列表行内计数用） */
+.s-badge-gray {
+  background: var(--bg-canvas, #F0EFED);
+  color: var(--text, #191819);
+  border-color: var(--white, #FFFFFF);
+  box-shadow: none;
+}
+
+/* 调试紫边（s-debug-ring）：组件自身描边，绕开样式隔离 */
+.s-debug-ring {
+  outline: 1px solid #8B5CF6 !important;
+  outline-offset: -1px;
+}

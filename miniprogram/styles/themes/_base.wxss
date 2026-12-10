@@ -1,0 +1,269 @@
+/* ===== 基础设计 token（主题无关基层基层化重构）=====
+   本文件 = 唯一主题无关基层：全部 token（含颜色）在此定义，所有主题从本层继承。
+   各主题文件仅写 .theme-X 差异覆盖块（勿再定义 page 块，否则恢复「隐式基座」反模式）。
+   基层颜色基准 = signal-ink（默认主题）；warm-aurora 已降级为普通主题。
+   权威来源：docs/design/小程序端/视觉规范.md（本文件为代码事实源，文档为其镜像） */
+
+page {
+
+  /* 主题无关桥接：值写死在本 page 块内，随继承链到达全部节点；TDesign 兼容层三枚见本文件末段 */
+
+  /* === 基础颜色层（主题无关，值以 signal-ink 基准主题为准）=== */
+  --ink: #191819;
+  --text: #191819;
+  --muted: #595A5C;
+  --text-secondary: #595A5C;
+  --text-muted: #646B78;
+  --paper: #F0EFED;
+  --bg-canvas: #F0EFED;
+  --soft: #F5F4F2;
+  --bg-surface: #FFFFFF;
+  --bg-control: #FFFFFF;
+  /* 派生别名（页面大背景/卡片表面/输入控件，映射到语义色，保持单一事实源补：修复 component-demo 裸引用未定义） */
+  --bg-page: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --bg-input: var(--bg-control);
+  --row-bg: #F8F6F4;
+  --white: #FFFFFF;
+  --line: #E7E5E3;
+  --border: #E7E5E3;
+  --border-control: #9F9D9C;  /* 控件边框档：输入/选择框描边专用=--border 向 --text 混 35%，比发丝分隔线重一档 */
+  --blue: #E8EAEB;
+  --lavender: #EDE9EC;
+  --mint: #E7ECE7;
+  --butter: #F0EDE5;
+  /* 首字头像圆底专用通道：分类调色板在深色主题按「中性收敛」压成卡面同族灰
+     （red-obsidian --blue=#1C1C1E 即 --bg-surface 本体），而首字圆的「信息」就是圆本身，圆底
+     消失=信息消失——故圆底脱离分类语义走本通道：浅色主题 alias 分类色（零视觉变更），深色主题
+     给中性灰阶梯（tests/test_theme_contrast.py G-C4 硬断）。须逐主题在 .theme-X 块内声明——
+     page 块 alias 在 page 元素上解析即冻结，主题对 --blue 等的覆盖传不进来（别名冻结陷阱）。 */
+  --avatar-bg-0: var(--blue);
+  --avatar-bg-1: var(--lavender);
+  --avatar-bg-2: var(--mint);
+  --avatar-bg-3: var(--butter);
+  --rose: #F1E1E0;
+  --brand: #EF3340;
+  --brand-strong: #C92B36;
+  --brand-ink: #A7242D;
+  --brand-glow: rgba(239, 51, 64, 0.16);
+  --brand-on-dark: #FFC2C6;
+  --brand-light: #FDF1F2;
+  --brand-night: #8E1225;
+  --brand-weak: rgba(239, 51, 64, 0.08);
+  /* 品牌/危险态「发光投影」的取色位（仅含颜色与 alpha，模糊与偏移由消费方按元件尺寸自定）。
+     与中性 --shadow-* 分家的原因：这类投影要随品牌色走，写死即与异色主题割裂（打卡钮曾长期写死
+     rgba(191,25,50) → 硬朗风主题整页去阴影后成为唯一的红晕）。去阴影主题覆盖为 transparent 关闭。 */
+  --brand-shadow: rgba(191, 25, 50, 0.28);
+  --warn-weak: rgba(240, 192, 90, 0.18);
+  --danger-weak: rgba(227, 77, 89, 0.08);
+  /* --danger 族「按用途分档」取色位（2026-09-错误遮罩／光晕／底色各一位，
+     替掉 s-upload 错误遮罩 / workbench 迟到按钮光晕 / workbench 错误提示底三处裸 rgba）。
+     逐主题给档口径（同 --danger-weak 三档范式）：浅色/彩底主题继承本基档（227,77,89 族）；
+     深色主题按自身 danger-red 换三通道（black-red=239,51,64 / red-obsidian=255,69,58），
+     底色档（tint）在暗底上按 danger-weak 同比例提浓。mask 是压图实底遮罩、非投影，
+     去阴影主题（neutral/red-maple/olive）不置 transparent——置了错误态就看不见。 */
+  --danger-mask: rgba(227, 77, 89, 0.75);   /* 错误遮罩：压图片的实底错误层（s-upload 失败格） */
+  --danger-glow: rgba(227, 77, 89, 0.22);   /* 错误光晕：实心危险底上的 radial-gradient 高光（workbench 迟到打卡钮） */
+  --danger-tint: rgba(227, 77, 89, 0.12);   /* 错误底色：浅底错误提示条背景（workbench 报错行），比 --danger-weak 8% 重一档 */
+  --shadow-2: 0 16rpx 48rpx rgba(94, 88, 84, 0.10), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  --shadow-3: 0 8rpx 30rpx rgba(104, 94, 88, 0.12);
+  --shadow-4: 0 28rpx 90rpx rgba(72, 88, 99, 0.12), 0 0 0 0.5px rgba(231, 229, 227, 0.60);
+  --shadow-up: 0 -18rpx 50rpx rgba(26, 41, 52, 0.16);
+  --shadow-inset: inset 0 0 0 0.5px rgba(44, 55, 62, 0.10);
+  --shadow-badge: 0 2rpx 5rpx rgba(180, 28, 28, 0.24);
+  --shadow-1: 0 4rpx 10rpx rgba(20, 28, 34, 0.10);
+  --intro-glow: rgba(239, 51, 64, 0.10);  /* 页面 intro 高光角（HTML1 D） */
+  --dark-glow: rgba(239, 51, 64, 0.14);  /* 暗卡「霞光」高光（HTML1 D） */
+  --progress-end: #B16671;  /* 进度条渐变终点（HTML1 D/C） */
+  --dot-active: #1A1919;  /* 基层基准=signal-ink，覆盖 warm 原值 */
+  --top-round: #F2EFEC;  /* 顶栏圆角按钮底（HTML1 D） */
+  --unread: #EF3340;  /* 未读红点（HTML1 D） */
+  --nav-bg: #FFFFFF;  /* 导航栏底（红管信息：chrome 去红） */
+  --nav-fg: #191819;  /* 导航栏文字 */
+  --nav-sub: rgba(25, 24, 25, 0.6);  /* 导航栏次要文字 */
+  --nav-line: #191819;  /* 导航栏下划线 */
+  /* 导航胶囊（玻璃化）：半透明白底 + 淡黑描边，blur 由消费方挂 --glass-nav-blur（5px 轻磨砂）。
+     返回按钮/店铺选择器/悬浮按钮/关闭按钮（s-close纳入）统一消费。
+     ① 描边必须取暗色（淡黑）：胶囊底与导航条底同为白色系，白描边在白底上不可辨 → 胶囊失去边界、
+        整个导航区摊成一片（浅色主题的「全透」观感主因之一）。深色主题反相，用浅色高光描边。
+     ② alpha 取 0.85（高于导航条玻璃 0.82 一档）：胶囊浮在导航条上，靠「略实一档 + 描边」定界；
+        两者同为 0.6 档会融合成一片。
+     值基准 = signal-ink 主题（白玻璃深字）；深色主题差异块自覆盖底色/描边/文字。 */
+  --nav-cap-bg: rgba(255, 255, 255, 0.85);
+  --nav-cap-border: rgba(0, 0, 0, 0.12);
+  --nav-cap-fg: #191819;
+  --nav-cap-fs: var(--font-md);          /* 胶囊文字 17px≈34rpx，接近 font-md */
+  --nav-cap-radius: var(--radius-pill);  /* 完全圆角 */
+
+  --warn: #F0C05A;
+  --success: #22c55e;
+  /* 文字档加深：--warn/--success 基色亮、
+     作小字正文不达 4.5:1，纯文字场景一律改 *-ink；实心底/图形仍用基色。深色主题覆盖为亮档。 */
+  --warn-ink: #854D0E;
+  --success-ink: #166534;
+  --danger: #e34d59;
+  --danger-strong: #C62828;  /* danger 深一档（白字 5.62 PASS，原 --danger 白字 3.84 WARN）；实心 danger 底专用 */
+  /* 排班矩阵「法定节假日」格底色单源：深梅 #8A5C7A，与「人流日=红系 / 平日=蓝系」
+     的班次色双向拉开（品牌红与忙早 #F26B5E/忙晚 #D64541/忙通 #A61B29 同族难分）。跨主题稳定、
+     不随 --brand 漂移；白字对比 5.39:1 PASS。 */
+  --holiday: #8A5C7A;
+  /* 排班历周末/补班格前景（语义 pair）：底色沿用 --butter（各主题已覆盖），
+     文字统一消费此 token，避免周末格正文落 var(--text) 在深色主题白字白底不可读。
+     浅色=深红 on 浅黄 可读；深色主题自覆盖差异块（如 red-obsidian 亮红 on 深灰）。 */
+  --cal-cell-fg: var(--brand-strong);
+  /* 金额金：全仓金额位唯一主色（s-amount 消费），白卡 5.93:1 / 画布 5.16:1 PASS；
+     black-red / red-obsidian 差异块覆写 #E8C56A（深底亮金），守卫 test_theme_contrast 双底硬断。 */
+  --amount-gold: #8A5A00;
+  --amount-gain: #C84B45;
+  --amount-loss: #4F8065;
+  --press: rgba(51, 26, 30, 0.06);
+  --disabled-opacity: 0.34;
+  --mask: rgba(0, 0, 0, 0.38);
+  --mask-dark: rgba(17, 20, 22, 0.72);
+  --glass-top-edge: rgba(255, 255, 255, 0.14);  /* 深色玻璃导航顶缘高光（原裸 rgba，深底恒亮） */
+  --thumb-border: rgba(127, 127, 127, 0.28);    /* 主题缩略预览描边（--m-* 预览作用域） */
+  --thumb-shadow: 0 4rpx 14rpx rgba(30, 30, 30, 0.12);   /* 主题缩略预览投影 */
+  --thumb-card-shadow: 0 1rpx 3rpx rgba(0, 0, 0, 0.07);   /* 主题缩略卡微投影 */
+  /* === 玻璃材质（弹层/导航栏液态玻璃）=== 半透明底 + 轻模糊 + 边缘折射高光。
+     消费方：s-sheet（底部弹层）/ s-dialog（居中对话框）/ s-action-sheet（玻璃内层组）。
+     导航区起不给整条背景——该域只剩元素级玻璃：返回钮 / 店铺选择器胶囊
+     用 --nav-cap-*，s-fab / custom-tab-bar 用 --glass-nav*。
+     ① 基准值 = signal-ink（浅色）；深色主题由各自 .theme-X 覆盖本组。
+     ② blur 半径用 px 不用 rpx（同 --mask 注释：滤镜半径随屏宽缩放会在宽屏机型漂移）。
+     ③ blur 分两档（老板）：弹层面板用 --glass-blur（12px）——面积大、背后有暗遮罩与密集内容，
+        强磨砂才糊出玻璃层次；导航区胶囊（--nav-cap-*）/ tabBar（--glass-nav）/ s-fab 用 --glass-nav-blur（5px 轻磨砂）
+        ——背后是浅色画布，磨砂再重也糊不出层次、只会显脏，其遮挡与边界由底 alpha 承担。
+     ④ 面板玻璃不得挂在带 backdrop-filter 或 opacity<1 的祖先下：二者都会建立新的 backdrop root，
+        后代的 backdrop-filter 只能采样该 root 内部——iOS 上等于完全不模糊（玻璃退化为白块）。
+        故遮罩的模糊与淡入一律不落在面板祖先链上（见 s-modal/index.wxss）；
+        navbar 内部的小胶囊（返回钮）同理不再依赖自身模糊。 */
+  --glass-blur: 12px;       /* 弹层面板模糊半径（s-sheet / s-dialog）：面积大 + 背后有暗遮罩，强磨砂才出层次 */
+  --glass-nav-blur: 5px;    /* 导航区模糊半径（s-navbar-back / s-team-picker / s-fab / custom-tab-bar）：
+                               轻磨砂——胶囊与悬浮钮背后是浅色画布，磨砂重了会显脏（老板） */
+  --glass-saturate: 180%;
+  --glass-panel: linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.40) 46%, rgba(255, 255, 255, 0.52) 100%);
+  --glass-inner: rgba(255, 255, 255, 0.32);   /* 玻璃面板内的次级表面（选项组/取消块）：比面板更透一档，透出更多暗背景而与面板拉开层次 */
+  --glass-control: rgba(255, 255, 255, 0.55); /* 玻璃面板内的输入控件底（替换实心 --bg-control）：0.55 白保输入文字可读，同时透出面板玻璃 */
+  --glass-nav: rgba(255, 255, 255, 0.82);     /* TabBar 玻璃底（导航条整条底下架，仅 tabBar 消费）：高出面板一档。
+                                                 横条背后是页面画布（浅色、无暗遮罩），alpha 过低会同时丢掉「遮挡」与「边界」
+                                                 ——内容滚过时清晰可辨即「全透」；玻璃感由 blur 提供（磨砂），不靠低 alpha 换通透。 */
+  --glass-nav-line: rgba(0, 0, 0, 0.08);      /* tabBar 顶缘发丝线（唯一分隔载体，取代实心 --border） */
+  --glass-mask: rgba(0, 0, 0, 0.24);          /* 玻璃态遮罩：比 --mask 淡，面板自己模糊，穿透内容需保持可辨（玻璃的取样源） */
+  --glass-shadow: 0 20rpx 60rpx rgba(26, 41, 52, 0.22), inset 0 0.5px 0 rgba(255, 255, 255, 0.90), inset 0 -0.5px 0 rgba(255, 255, 255, 0.42);
+  --glass-shadow-up: 0 -18rpx 60rpx rgba(26, 41, 52, 0.18), inset 0 0.5px 0 rgba(255, 255, 255, 0.90), inset 0 -0.5px 0 rgba(255, 255, 255, 0.42);
+  --radius: 32rpx;
+  --radius-sm: 24rpx;
+  --radius-xs: 16rpx;
+  --radius-lg: 48rpx;
+  --radius-pill: 999rpx;
+  --radius-thumb-2xs: 2rpx; /* 缩略预览发丝圆角（原裸 2rpx） */
+  --radius-thumb-xs: 3rpx;  /* 缩略预览细节圆角（原裸 3rpx） */
+  --radius-thumb-sm: 5rpx;  /* 缩略预览胶囊圆角（原裸 5rpx） */
+  --radius-thumb: 6rpx;     /* 缩略预览圆角（原裸 6rpx） */
+  --radius-thumb-lg: 7rpx;  /* 缩略预览卡片圆角（原裸 7rpx） */
+  --sp-2xs: 4rpx;     /* 微距（原裸 4rpx，8 处） */
+  --sp-xs: 8rpx;
+  --sp-xs2: 12rpx;    /* 次小距（原裸 12rpx，19 处） */
+  --sp-sm: 16rpx;
+  --sp-sm2: 20rpx;    /* 次距（原裸 20rpx，12 处） */
+  --sp-md: 24rpx;
+  --sp-md2: 28rpx;    /* 次中距（原裸 28rpx，4 处） */
+  --sp-lg: 32rpx;
+  --sp-xl: 48rpx;
+  --sp-card-gap: 18rpx; /* 卡片内元素间隙（语义归位自 --sp-card） */
+  /* 卡片内距（角色语义）：卡片容器边缘↔内容，三层间距语义 L2 层。
+     y=上下 40rpx / x=左右 34rpx，对齐 s-section/s-card 已定稿视觉；s-cell-group 首末行呼吸补偿同消费。 */
+  --sp-card-pad-y: 40rpx;
+  --sp-card-pad-x: 34rpx;
+  /* 细部间距补位（页面层裸 rpx 清零）：按用途命名，禁数字阶梯复辟。
+     档位落在 --sp-2xs(4rpx) 之下或相邻语义档之间，服务行内胶囊/列表行/缩略预览。 */
+  --sp-tight: 2rpx;         /* 细部微距（原裸 2rpx） */
+  --sp-preview: 3rpx;       /* 缩略预览内距（原裸 3rpx） */
+  --sp-hair: 5rpx;          /* 行间发丝留白（原裸 5rpx） */
+  --sp-capsule-y: 6rpx;     /* 行内胶囊、细按钮上下内距（原裸 6rpx） */
+  --sp-detail: 7rpx;        /* 细节间隙（原裸 7rpx） */
+  --sp-badge-y: 9rpx;       /* 紧凑徽标上下内距（原裸 9rpx） */
+  --sp-field: 10rpx;        /* 紧凑字段左右内距（原裸 10rpx） */
+  --sp-row-y: 14rpx;        /* 列表条目上下内距（原裸 14rpx） */
+  --sp-row-x: 22rpx;        /* 气泡左右内距（原裸 22rpx） */
+  /* —— 控件几何：输入框（s-input）与选择框（s-select）共用的盒高单源 ——
+     背景：同一表单里 input（s-input 组件）与 select（页面手写 view.input）曾各写一套
+     padding / 字号 / 描边档（.input：上下内距 16rpx + 字号 32rpx；s-input：上下内距 24rpx
+     + 字号 26rpx），盒高与字号双双不一致。
+     选择框组件化为 s-select，高度「和 input 相同」（不回扩 88rpx、不新增例外登记）。
+     契约：控件总高 = 内文字行盒 + 上下内边距 + 上下描边（0.5px × 2 = 1px）。
+     三者任一变动，input / select 同步跟随——禁任一侧单独声明高度或字号；
+     页面紧凑档须显式同改两者（如 batch 60rpx 档）。守卫 禁手写触发器回潮。 */
+  --ctl-fs: var(--font-xs2);  /* 控件内文字字号（26rpx，= s-input 现状口径） */
+  --ctl-line-h: 36rpx;        /* 控件内文字行盒高（单行；26rpx × 1.4 ≈ 36rpx） */
+  --ctl-h: calc(var(--ctl-line-h) + var(--sp-md) * 2 + 1px);  /* 控件总高 ≈ 86rpx */
+  /* —— 字号阶梯（语义命名，单一体系；删 --font-mini..36 数字档，1:1 映射到语义档，零视觉回归）——
+     显示级：4xl/3xl/2xl；常规：xl/xl2/lg/md/sm/xs/tiny；小字：2xs/mini。 */
+  --font-4xl: 72rpx;   /* 显示级大标题（原 font-36） */
+  --font-3xl: 64rpx;   /* 显示级（原 font-32） */
+  --font-xl: 48rpx;
+  --font-lg: 40rpx;
+  --font-md: 32rpx;    /* 正文基准 */
+  --font-sm: 28rpx;
+  --font-xs: 24rpx;
+  --font-xs2: 26rpx;   /* 13px 档：24rpx(12px) 与 28rpx(14px) 之间的中间档。
+     承载页面层 9 处 26rpx、以及 25/27rpx 各 2 处（就近 ±1rpx 归入）。
+     命名取 xs2，对齐 sp-xs2 / sp-sm2 的「次档」惯例。 */
+  --font-tiny: 22rpx;
+  --font-2xs: 20rpx;   /* 小字（原 font-10） */
+  --font-mini: 18rpx;  /* 极小字（原 font-9） */
+  --font-thumb: 16rpx;     /* 主题缩略预览标签/角标字（原裸 16/14rpx 归本档，避免新增 14rpx 尺度档） */
+  --font-num: tabular-nums;
+  --dur-fast: 0.16s ease;
+  --dur-mid: 0.18s ease;
+  --dur-slow: 0.2s ease;
+  /* 弹层退场动效：全仓弹层退场时长的**唯一来源**——任何退场态动画（选择器含 --closing）
+     只准引用这两个令牌，禁写裸时长，否则各弹层退场观感会各自漂移。
+     摘节点定时器须 ≥ 面板时长（miniprogram/utils/motion.ts 的 MODAL_EXIT_MS），否则动画被中途截断。
+     守卫：tests/test_components.py 。 */
+  --dur-exit-scrim: 0.12s ease-in;   /* 遮罩淡出（无玻璃层，opacity 安全）增快 0.18→0.12 */
+  --dur-exit-panel: 0.16s ease-in;   /* 面板归位（下移/缩退出场）；面板玻璃底只做位移+缩放，opacity 仅居中对话框退场用 */
+  /* 弹层入场动效（增快）：入场窗口越短，iOS 玻璃模糊（backdrop-filter）首帧未就绪的
+     「无模糊半透明块 → 模糊就绪」跳变越不可感（售后/瑕疵建单弹层实证）。只准弹层入场动画
+     （s-modal 遮罩淡入 / 面板缩放）引用，禁写裸时长；全局 --dur-fast 保持不动（hover/按压过渡不受影响）。 */
+  --dur-enter-scrim: 0.10s ease-out; /* 遮罩淡入 */
+  --dur-enter-panel: 0.12s ease-out; /* 面板缩放入场 */
+  /* 规范引用但代码缺失的令牌别名桥接（整改，重定向到现有 token；解决《视觉规范 》引用 --accent/--black/--dur-normal/--ease 未定义问题；--shadow-card 组件级别名已于，阴影统一走 --shadow-1..4 层级 + --shadow-up/inset/badge 方向/类型变体） */
+  --accent: var(--signal);
+  --black: #1A1919;
+  --dur-normal: var(--dur-mid);
+  --ease: ease;
+  /* 红管信息：信号红=信息强调，chrome=导航/选中/操作，语义分层 */
+  --signal: #EF3340;
+  --signal-strong: #C92B36;
+  --signal-ink: #A7242D;
+  --signal-weak: rgba(239, 51, 64, 0.08);
+  --signal-bar: 0rpx;  /* 卡片左信号竖线宽（N2 霞光信号主题设 6rpx，其余 0） */
+  --chrome: #1A1919;
+  --chrome-weak: rgba(26, 25, 25, 0.06);
+  /* 四态（语义重排：待审批=实心红最强信号；处理中=品牌红字；已通过=绿；已驳回=danger 结果） */
+  --review-fg: #FFFFFF;
+  --review-bg: #C92B36;
+  --review-line: #C92B36;
+  --pending-fg: #A7242D;
+  --pending-bg: #FDF1F2;
+  --pending-line: #F3D6D9;
+  --done-fg: #116B32; /* 原 #15803D on done-bg 4.4 WARN（66 项）→ 5.81 PASS；深色主题差异块自覆盖不受影响 */
+  --done-bg: #DEF6E7;
+  --done-line: #22c55e;
+  --rejected-fg: #C62828; /* 原 #E53935 on rejected-bg 3.72 WARN（44 项）→ 4.95 PASS；深色主题差异块自覆盖不受影响 */
+  --rejected-bg: #FCEDEE;
+  --rejected-line: #E53935;
+  --td-error-color-light: #FCEDEE;  /* danger 浅底：app.wxss 的 .badge-danger 与 components/s-button/index.wxss 直接 var() 消费 */
+/* === 组件 token 兼容层（命名沿用 TDesign，值由本仓自定）===
+   包内没有 TDesign 组件（miniprogram/app.json 的 usingComponents 无 t- 前缀，也无
+   miniprogram_npm 构建产物），因此本层只保留「确有消费方」的三枚，其余桥接 token 零消费已摘除：
+     --td-error-color-light  端上自有样式 var() 消费（浅红 danger 底）；
+     --td-brand-color        运行期注入的组件取色入口，静态扫描看不见消费方——每个主题差异块
+                             必须等于该主题 --brand（守卫 tests/test_themes.py）；
+     --td-font-family        运行期注入的组件字体栈入口，禁在此另算字号。
+   删这三枚＝把「组件一旦接入即失品牌色」的回归留给运行期，禁按「扫不到消费方」再删。 */
+--td-font-family: "PingFang SC", "Microsoft YaHei", Arial, "Helvetica Neue", sans-serif;
+--td-brand-color: #EF3340;
+
+}

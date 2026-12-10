@@ -1,0 +1,20 @@
+<s-debug-badge wx:if="{{_sDebugOn}}" name="s-modal"/>
+<!-- 入场动效（对照后台 Dialog overlay fade-in + content fade-in/zoom-in-95）：
+     rendered 只管「随 visible 挂/摘节点」，入场动画由 .s-modal-show / .s-modal-content 自身的
+     animation 在节点新建时播放——新节点不触发 transition，故入场一律用 animation，
+     且不引入任何控制可见性的状态位（可见与否只由 visible 决定）。
+
+     防滚动透传：遮罩是**内容层的兄弟节点**而非祖先——touch-action 在祖先链上取交集，
+     若把限制挂在祖先上会连带废掉 .s-sheet-body 的滚动（本仓 workbench 打卡弹窗已踩过：
+     「拦截会把内容原生滚动一并吃掉」）。分层后内容子树不在限制区内，内层滚动不可能被影响。
+     点击关闭的监听随之移到遮罩层（内容层有自己的 catchtap，不会冒泡到兄弟节点）。
+
+     退场态 closing：只承载**退场动画类**，不把关可见性——节点摘除仍只由 rendered 决定
+     （closing 期间节点健在、内容照常可见，只是播「面板下移 + 遮罩淡出」）。这是与「入场一律用
+     animation、可见性只由 visible 决定」同一条不变的约束：状态位可以驱动动效，不可以决定显示。 -->
+<view class="s-modal {{themeClass}} {{visible ? 's-modal-show' : ''}} {{closing ? 's-modal--closing' : ''}} {{dark ? 's-modal-dark' : ''}} {{center ? 's-modal-center' : ''}} {{_sDebugOn ? 's-debug-ring' : ''}}" wx:if="{{rendered}}">
+  <view class="s-modal-scrim" bindtap="onMaskTap"></view>
+  <view class="s-modal-content {{padded ? 's-modal-content--padded' : ''}}" catchtap="stopPropagation">
+    <slot></slot>
+  </view>
+</view>

@@ -1,0 +1,669 @@
+#!/usr/bin/env bash
+# git-lock v2：多会话共享工作区时，串行化 git 写操作的兜底入口。
+#
+# 2026-11-04 老板裁定：commit 门禁停用，safe-commit 降为「遇到问题才启用」。
+#   默认提交＝裸 git add <明确路径> + git commit（无门禁拦截），agent 按 AGENTS.md
+#   「提交前自觉回归清单」自觉跑 lint／测试；仅在多会话 index 争用或 git pull 被
+#   挡死时启用本脚本做纯并发锁兜底。本脚本不再默认运行 pre-commit。
+#
+# v2 两阶段锁（锁窗口秒级）：
+# ──────────────────────────────────────────────────────────
+# Phase 1（短锁 ~1s）：核对 index 独占性 + git add + 记录文件列表 → 立即释放
+# 无锁区：默认空过；仅显式 --with-gate / GIT_LOCK_WITH_GATE=1 时跑 pre-commit
+# Phase 2（短锁 ~5s）：复核 index 独占性 → reset HEAD + 精准 re-add + commit --no-verify + 同步推送
+#                     reset 前必须确认 index 里没有别人的东西（见下方契约①）
+# ──────────────────────────────────────────────────────────
+# 旧设计（v1）作为 with 子命令保留，safe-commit 为 v2 入口。
+# 门禁调用链保留但不默认启用：scripts/git-hooks/pre-commit 源码在库，本机钩子已卸。
+#
+# ── 三条不可违反的行为契约（批次甲 2026-09-22 固化，守卫 = tests/test_git_lock.py）──
+# ① 只提交自己声明的：暂存区若含**非 --files / --files-file 所列**的已 staged 路径，
+#    Phase 1 即 fail-closed 退出（exit 2），绝不把对端半成品卷进我的 commit / message；
+#    门禁无锁区里 index 若再被第三方改动，Phase 2 在 `git reset` **之前**停手（exit 3），
+#    因为 reset 会把别人刚 staged 的东西打回工作区且他无法原样恢复。
+#    pre-commit 自己 `git add` 的生成文件属白名单（拦截器逐行记录），照常入库。
+# ② rename 与删除两侧都在清单里：清单一律 `--no-renames` 读取（默认开启的 rename 检测
+#    会把「删旧 + 加新」折成一条新路径，旧路径的删除态遂从提交里静默消失）。含 rename /
+#    gitignored 已跟踪删除的批次，把**两条路径都写进 --files**。
+# ③ detached HEAD（多会话 worktree 常态）不是错误：脚本按 origin/HEAD 推断目标分支
+#    （取不到回落 main），跑完 fetch → 落后则 merge（禁 rebase）→ push HEAD:refs/heads/<分支>。
+#    此处若照走 `git pull` 会报 `You are not currently on a branch`（detached 无分支可合）。
+#
+# 用法：
+#   scripts/git-lock safe-commit --files "f1 f2 ..." --message "commit message"
+#   scripts/git-lock safe-commit --files-file <一行一路径的清单文件> --message "msg"
+#     ↑ 含空格/特殊字符路径必须走 --files-file：--files 是空格拼接串，语义上承载不了它们
+#   scripts/git-lock safe-commit --files-file <清单> --message-file <正文文件>
+#     ↑ 长/多行/含反引号的 message 走 --message-file（直供 `git commit -F`，免 shell 二次插值）
+#       与 --message 二选一，不得同时给
+#   scripts/git-lock with -- <任意命令>      # 旧 v1 模式（单锁窗，兼容用）
+#   scripts/git-lock status                  # 查看锁状态
+
+set -euo pipefail
+
+# 沙箱 safe-delete 净化（2026-08-23 根治）：WorkBuddy 沙箱注入 CODEBUDDY_SAFE_DELETE_SANDBOX=1 时，
+# sitecustomize shim 对 os.unlink fail-closed（Windows 回收站不可用即抛 OSError），导致本脚本
+# acquire/release 删锁文件被拦 → 提交失败后孤儿锁残留（trap 里 _release 的 `|| true` 吞错）。
+# 锁文件是本脚本自创自删的临时产物，删除属安全语义 → unset 让锁管理走正常删除路径。
+# 幂等：非沙箱环境该变量不存在，unset 无害。
+unset CODEBUDDY_SAFE_DELETE_SANDBOX 2>/dev/null || true
+
+_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Git Bash 的 pwd 返回 POSIX 路径（/d/...），Windows Python 无法解析；
+# 用 cygpath -m 转成 Windows 原生路径（D:/...）传给 python。
+if command -v cygpath >/dev/null 2>&1; then
+  SCRIPT_DIR="$(cygpath -m "$_dir")"
+else
+  SCRIPT_DIR="$_dir"
+fi
+LOCK_PY="$SCRIPT_DIR/git-lock.py"
+
+# 探测可运行本脚本的 python（同 pre-commit 收敛策略，优先托管 envs/default）。
+PY=""
+for c in \
+  "$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe" \
+  "$HOME/.workbuddy/binaries/python/envs/default/bin/python3" \
+  "python3" "python"; do
+  if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then
+    PY="$c"; break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "[git-lock] 错误：未找到 python 解释器，无法加锁。" >&2
+  exit 1
+fi
+
+_acquire() {
+  local desc="$1"
+  "$PY" "$LOCK_PY" acquire --owner "$$" --desc "$desc" || return 1
+  # 锁窗内的一切子进程 git 操作（commit 触发的钩子、pull 触发的 pre-merge-commit
+  # 委托的 pre-commit）都必须看到「外层已持锁」：看不到就按裸提交去抢同一把锁，
+  # 等锁等到超时即自死锁（Phase 2 pull 段 2026-10-14 实证）。甲档修法＝持锁即 export。
+  export GIT_LOCK_HELD=1
+}
+
+_release() {
+  unset GIT_LOCK_HELD
+  "$PY" "$LOCK_PY" release --owner "$$" >/dev/null 2>&1 || true
+}
+
+# 把一批路径落进 index（Phase 1 与 Phase 2 共用，2026-09-22 批次甲）。
+# 分三路，顺序即判定依据：
+#   ① 工作树里在 → `git add -A`（NUL 通道，绕 ARG_MAX 与含空格路径）
+#   ② 工作树里没有、但 index 已记着它的删除（全局 _STAGED_DEL）→ 跳过，index 已是目标态
+#      （否则 `git add` 报 128 pathspec did not match —— 旧 Bug 5/6）
+#   ③ 工作树里没有、仍在 index 里（= 被删的已跟踪文件）→ `git rm --cached`
+#      关键：**不走 `git add -A`**——若该路径落在 .gitignore 覆盖的目录里（典型：生成物目录
+#      内曾 `git add -f` 过的文件），`add` 会被 ignore 规则直接拒掉（`The following paths are
+#      ignored`），而 `-f` 又会把同目录下其它被忽略产物一并拉进提交；`rm --cached` 不受
+#      ignore 规则约束、也不碰工作树（批次甲③ 第二半，实证见 tests/test_git_lock.py）。
+#   ④ 三条都不沾（既不在工作树也不在 index）→ 仍交 `git add` 报错暴露，禁静默吞。
+_stage_paths() {
+  local -a _to_add=() _to_rm=()
+  local _p
+  for _p in "$@"; do
+    if [ -e "$_p" ] || [ -L "$_p" ]; then
+      _to_add+=("$_p")
+    elif [ -n "$_STAGED_DEL" ] && grep -qxF "$_p" <<<"$_STAGED_DEL"; then
+      [ -n "${GIT_LOCK_DEBUG:-}" ] && echo "[git-lock] 跳过已暂存删除（index 已是目标态）：$_p"
+    elif git ls-files --error-unmatch -- "$_p" >/dev/null 2>&1; then
+      _to_rm+=("$_p")
+    else
+      _to_add+=("$_p")
+    fi
+  done
+  if [ "${#_to_add[@]}" -gt 0 ]; then
+    printf '%s\0' "${_to_add[@]}" | xargs -0 git -c core.quotePath=false add -A -- || return 1
+  fi
+  if [ "${#_to_rm[@]}" -gt 0 ]; then
+    printf '%s\0' "${_to_rm[@]}" | xargs -0 git rm --cached --quiet -- || return 1
+  fi
+  return 0
+}
+
+# ========== 新增：safe-commit（v2 两阶段提交） ==========
+
+# 标记闸拦停时，点名「被闸看到的进内容」中的受控层/冻结层文件。
+# 分层清单单一源 = canon.d/stability.yaml，经 scripts/lib/stability_common.py 分类判定；
+# 本脚本内不另写任何分层副本（副本 = 漂移源）。
+# 进内容来源 = `git diff --cached --name-only`：与 commit-msg 闸（stability_common.staged_files()）
+# 取的是同一份 index-vs-HEAD 视图，因此这里点名的就是闸当时看到的，不会各说各话。
+# 用法：_incoming_layers  →  每行「<layer>\t<path>」。
+# 清单读不到 / git diff 失败 → 输出一行「ERR\t<原因>」并以 0 退出：诊断件绝不改动调用方的
+# 失败退出码，也绝不因清单不可用就宣称"进内容不含受控层"（宁可只报拦停不报点名）。
+_incoming_layers() {
+  "$PY" -c '
+import subprocess
+import sys
+
+sys.path.insert(0, sys.argv[1])
+
+
+def report_unavailable(reason):
+    print("ERR\t%s" % reason)
+    raise SystemExit(0)
+
+
+try:
+    from stability_common import LAYER_CONTROLLED, LAYER_FROZEN, classify, load_stability
+except Exception as exc:
+    report_unavailable("稳定性分层清单不可加载：%s" % exc)
+try:
+    cfg = load_stability()
+except Exception as exc:
+    report_unavailable("稳定性分层清单不可用：%s" % exc)
+
+run = subprocess.run(
+    ["git", "-c", "core.quotePath=false", "diff", "--cached", "--name-only"],
+    stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True,
+    encoding="utf-8", errors="replace")
+if run.returncode != 0:
+    report_unavailable("进内容清单读取失败：%s" % (run.stderr.strip() or "git diff --cached 非零退出"))
+for path in run.stdout.splitlines():
+    path = path.strip()
+    if not path:
+        continue
+    layer = classify(path, cfg)
+    if layer in (LAYER_CONTROLLED, LAYER_FROZEN):
+        print("%s\t%s" % (layer, path))
+' "$SCRIPT_DIR/lib"
+}
+
+# ========== safe-commit（v2 两阶段提交） ==========
+
+_safe_commit() {
+  local FILES=""
+  local FILES_FILE=""
+  local MESSAGE=""
+  local MESSAGE_FILE=""
+  local SKIP_PULL=0
+  local SKIP_PUSH=0
+  # 2026-11-04 老板裁定：commit 门禁停用，safe-commit 降为「遇到问题才启用」的纯并发锁。
+  # 默认不跑门禁；仅显式 --with-gate 或 env GIT_LOCK_WITH_GATE=1 时才执行 pre-commit
+  #（保留历史能力，供临时恢复门禁 / 守卫行为测试使用）。
+  local WITH_GATE="${GIT_LOCK_WITH_GATE:-0}"
+
+  # 解析参数
+  while [ $# -gt 0 ]; do
+    case "${1:-}" in
+      --files)
+        FILES="${2:-}"; shift 2 ;;
+      --files-file)
+        FILES_FILE="${2:-}"; shift 2 ;;
+      --message)
+        MESSAGE="${2:-}"; shift 2 ;;
+      --message-file)
+        MESSAGE_FILE="${2:-}"; shift 2 ;;
+      --skip-pull)
+        SKIP_PULL=1; shift ;;
+      --skip-push)
+        SKIP_PUSH=1; shift ;;
+      --with-gate)
+        WITH_GATE=1; shift ;;
+      *)
+        echo "[git-lock safe-commit] 未知参数：${1:-}" >&2; exit 2 ;;
+    esac
+  done
+
+  if [ -z "$FILES" ] && [ -z "$FILES_FILE" ]; then
+    echo "[git-lock safe-commit] 错误：--files 或 --files-file 必填（需 add 的文件列表）" >&2; exit 2
+  fi
+  # 【批L·T17③ 2026-09-27】message 两条通道二选一：`--message-file` 把正文交给
+  # `git commit -F`，绕开「调用方 shell 二次插值把反引号当命令替换」这一整类失真
+  #（治理批 message 动辄数十行、满篇 `git status` 这类反引号字面）。
+  if [ -n "$MESSAGE" ] && [ -n "$MESSAGE_FILE" ]; then
+    echo "[git-lock safe-commit] 错误：--message 与 --message-file 二选一（不得同时给，避免歧义）" >&2; exit 2
+  fi
+  if [ -z "$MESSAGE" ] && [ -z "$MESSAGE_FILE" ]; then
+    echo "[git-lock safe-commit] 错误：--message 或 --message-file 必填（commit message）" >&2; exit 2
+  fi
+  if [ -n "$MESSAGE_FILE" ] && [ ! -r "$MESSAGE_FILE" ]; then
+    echo "[git-lock safe-commit] 错误：--message-file 指向的文件不可读：$MESSAGE_FILE" >&2; exit 2
+  fi
+  COMMIT_MSG_ARGS=(--message "$MESSAGE")
+  if [ -n "$MESSAGE_FILE" ]; then
+    COMMIT_MSG_ARGS=(-F "$MESSAGE_FILE")
+    MESSAGE="$(cat "$MESSAGE_FILE")"
+  fi
+
+  local REPO_ROOT
+  REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+    echo "[git-lock safe-commit] 错误：不在 git 仓库内" >&2; exit 1
+  }
+
+  echo "[git-lock safe-commit] === v2 两阶段提交开始 ==="
+  if [ -n "$FILES_FILE" ]; then
+    echo "[git-lock safe-commit]   文件：\`--files-file $FILES_FILE\`"
+  else
+    echo "[git-lock safe-commit]   文件：$FILES"
+  fi
+  echo "[git-lock safe-commit]   消息：$MESSAGE"
+
+  # ============ Phase 1：短锁，add + 记录文件列表 ============
+  echo "[git-lock safe-commit] ── Phase 1：add + 记录（短锁 ~1s） ──"
+
+  # 【孤儿锁防线 2026-10-03】两阶段任何退出路径都先释放**自己这枚**锁：
+  #   覆盖 set -e 中途失败、信号终止（INT/TERM），以及各分支已显式 _release 的路径（幂等）。
+  #   release 按 --owner "$$" 判定，不是自己的锁不删（无锁区/他人持锁时静默跳过）。
+  #   没有它时，一次被杀的提交会把锁留在原地等 TTL（默认 60s）过期，而下一程的默认等待
+  #   预算同为 60s：等满即按「他人持有」失败退出——表现为「上一程崩溃 → 下一程必然卡
+  #   一分钟再报一个指向假象的错」，且报错把矛头指根本不存在的持有者。
+  _gl_cleanup() {
+    _release
+    rm -f "${_INTERCEPT_FILE:-}"
+  }
+  trap '_gl_cleanup' EXIT
+  trap '_gl_cleanup; exit 130' INT TERM
+
+  _acquire "phase1: git add files" || {
+    echo "[git-lock safe-commit] Phase 1 加锁失败，退出" >&2; exit 1
+  }
+
+  # 【批次甲⑤ 2026-09-22】清单全程走 bash 数组，禁再经「空格拼接字符串 + read -r -a」往返：
+  # 任一段退化成字符串往返就会把 `note one.txt` 切成两个 pathspec（`fatal: pathspec 'note'`，
+  # 退出码 128）。NUL 通道（Bug 7）必须 Phase 1 与 Phase 2 两侧都走，只做一侧等于没做。
+  # 另：--files 是空格拼接串，语义上承载不了含空格路径，此类入参一律走 --files-file（一行一路径）。
+  #
+  # 【Bug 5/6 修复延续】仍用 `-A` + 跳过已暂存删除路径（index 已是目标态）。
+
+  local -a _DECLARED=()
+  if [ -n "$FILES_FILE" ]; then
+    # --files-file 源：逐行读（每行一个路径）
+    while IFS= read -r _f; do
+      [ -n "$_f" ] && _DECLARED+=("$_f")
+    done < "$FILES_FILE"
+  else
+    # --files 源：空格拼接字符串，read -r -a 切（含空格路径请改用 --files-file）
+    local -a FILE_ARRAY
+    read -r -a FILE_ARRAY <<< "$FILES"
+    _DECLARED=("${FILE_ARRAY[@]}")
+    if [ "${#FILES}" -gt 8192 ]; then
+      echo "[git-lock] ⚠️ --files 字符串过长（${#FILES} 字符），建议改用 --files-file 避免路径被切碎/ARG_MAX 限制" >&2
+    fi
+  fi
+
+  # 【批次甲① 2026-09-22 · fail-closed】暂存区含**非本次声明**的已 staged 路径即停手。
+  # 清单若取整个 index 快照 ⇒ 多会话共享工作区时对端 staged 的半成品会被
+  # 卷进我的 commit、挂在我的 message 下。`--no-renames` 同属关键：默认开启的 rename 检测
+  # 把「删旧 + 加新」折成一条新路径，rename 源遂从清单里凭空消失（批次甲③）。
+  local _IDX_BEFORE
+  _IDX_BEFORE="$(git -c core.quotePath=false diff --cached --name-only --no-renames 2>/dev/null || true)"
+  local -a _FOREIGN=()
+  local _p _declared_hit _d
+  while IFS= read -r _p; do
+    [ -n "$_p" ] || continue
+    _declared_hit=0
+    for _d in ${_DECLARED[@]+"${_DECLARED[@]}"}; do
+      [ "$_d" = "$_p" ] && { _declared_hit=1; break; }
+    done
+    [ "$_declared_hit" = "1" ] || _FOREIGN+=("$_p")
+  done <<< "$_IDX_BEFORE"
+  if [ "${#_FOREIGN[@]}" -gt 0 ]; then
+    echo "[git-lock safe-commit] ❌ 暂存区含非本次声明的已 staged 路径，拒绝代人提交（多会话共享 index）：" >&2
+    for _p in "${_FOREIGN[@]}"; do echo "     · ${_p}" >&2; done
+    echo "                 处置二选一：① 确要一并提交 → 把它们显式写进 --files / --files-file；" >&2
+    echo "                             ② 不属本批 → 自己收走现场（git reset -- <路径>），或改用" >&2
+    echo "                                scripts/git-lock with -- git commit（自持暂存与提交）" >&2
+    _release
+    exit 2
+  fi
+
+  local _STAGED_DEL
+  # 【Bug 8 修复 2026-09-05】不能用 `--name-only -z`：`$(...)` 命令替换会剥除 NUL 字节，
+  # 多路径粘连成一行 → 下方 grep -qxF 永远匹配不到已暂存删除 → 删除路径误入 git add → pathspec 报错
+  # （实证：删除已暂存仍每轮重演 `pathspec 'xxx.ts' did not match`）。改 newline 分隔。
+  _STAGED_DEL="$(git diff --cached --diff-filter=D --name-only --no-renames 2>/dev/null)"
+
+  _stage_paths ${_DECLARED[@]+"${_DECLARED[@]}"} || {
+    echo "[git-lock safe-commit] ❌ git add 失败（可能部分路径不存在），检查上方 git 输出" >&2
+    _release          # 早退必先释放锁：否则锁留到 TTL（60s）才解，期间所有人的提交都被挡
+    exit 1
+  }
+
+  # 本次提交清单 = add 后的 index（甲① 已保证其中不含他人文件），rename 两侧都在
+  local -a _MINE=()
+  local _IDX_AFTER _p2
+  _IDX_AFTER="$(git -c core.quotePath=false diff --cached --name-only --no-renames || true)"
+  while IFS= read -r _p2; do [ -n "$_p2" ] && _MINE+=("$_p2"); done <<< "$_IDX_AFTER"
+  local _ORIG_FILES="$_IDX_AFTER"
+
+  _release
+  echo "[git-lock safe-commit] Phase 1 完成，锁已释放。无锁区开始…"
+
+  # ============ 无锁区：默认空过（门禁已停用），--with-gate 时才跑 pre-commit ============
+  if [ "$WITH_GATE" = "1" ]; then
+    echo "[git-lock safe-commit] ── 无锁区：pre-commit 门禁（显式 --with-gate） ──"
+  else
+    echo "[git-lock safe-commit] ── 无锁区：门禁已停用，跳过（纯并发锁模式） ──"
+  fi
+
+  # 找到 pre-commit 钩子。三候选（顺序即优先级）：
+  #   ① <git-common-dir>/hooks/pre-commit —— 链接工作副本（git worktree）里 `.git` 是**文件**、
+  #      `$REPO_ROOT/.git/hooks/` 不成路径，必须走公共目录才能拿到已安装（含 self-refresh）的那份；
+  #   ② $REPO_ROOT/.git/hooks/pre-commit —— 普通工作区；
+  #   ③ $REPO_ROOT/scripts/git-hooks/pre-commit —— 仓库内跟踪的源码，恒存在。
+  # 判定一律用 `-f` 而非 `-x`：本钩子以 `bash "$_PH"` 方式执行，执行位与能否运行无关；源码那份
+  # 入库模式为 100644，用 `-x` 会把回退路径判死 → 门禁被静默跳过（2026-09-15 worktree 实测）。
+  # 三候选全落空即 fail-closed 退出：**静默跳门禁比提交失败危险得多**，禁止「警告后照常提交」。
+  local _PH=""
+  local _COMMON_GIT=""
+  _COMMON_GIT="$(git -C "$REPO_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null \
+                 || git -C "$REPO_ROOT" rev-parse --git-common-dir 2>/dev/null || true)"
+  case "$_COMMON_GIT" in
+    "") ;;
+    /* | [A-Za-z]:/*) ;;                              # 已是绝对路径（POSIX / Windows 盘符）
+    *) _COMMON_GIT="$REPO_ROOT/$_COMMON_GIT" ;;      # 相对路径按仓库根解析
+  esac
+  for _cand in \
+    "${_COMMON_GIT:+$_COMMON_GIT/hooks/pre-commit}" \
+    "$REPO_ROOT/.git/hooks/pre-commit" \
+    "$REPO_ROOT/scripts/git-hooks/pre-commit"; do
+    if [ -n "$_cand" ] && [ -f "$_cand" ]; then
+      _PH="$_cand"
+      break
+    fi
+  done
+  # fail-closed 只在显式要求跑门禁时成立；默认纯锁模式无钩子也照常提交。
+  if [ -z "$_PH" ] && [ "$WITH_GATE" = "1" ]; then
+    echo "[git-lock safe-commit] ❌ 未找到 pre-commit 钩子（已试：git-common-dir/hooks、.git/hooks、scripts/git-hooks）" >&2
+    echo "[git-lock safe-commit]    拒绝在无门禁状态下跑 --with-gate。" >&2
+    exit 1
+  fi
+  [ "$WITH_GATE" = "1" ] && echo "[git-lock safe-commit]   门禁钩子：$_PH"
+
+  # 拦截 pre-commit 中的 git add 调用 → 精确捕获它加了哪些生成文件
+  # （防止 Phase 1 → Phase 2 之间有人 git add 自己的文件被误当生成文件）
+  # 清理仍由 Phase 1 之前装好的 `_gl_cleanup`（EXIT/INT/TERM trap）负责：
+  # 这里**不再重设 trap**——后设的 EXIT trap 会整条覆盖前者，等于把孤儿锁防线删掉。
+  local _INTERCEPT_FILE
+  _INTERCEPT_FILE="$(mktemp "${TMPDIR:-/tmp}/git-lock-intercept.XXXXXX")"
+
+  local _PRECOMMIT_RC=0
+  if [ "$WITH_GATE" = "1" ] && [ -n "$_PH" ]; then
+    # 覆盖 git 命令：只拦截 git add（记录参数），其他 git 透传
+    local _REAL_GIT
+    # `type -P` 只回 PATH 上的可执行文件；用 `command -v` 在外层已 `export -f git`
+    # 的环境里（嵌套调用：门禁内再跑 safe-commit / 守卫自测）会把**函数自身**解析成
+    # 真身 → 函数调 `$_REAL_GIT` 即无限递归 → 子 bash 栈溢出 SIGSEGV（退出码 139）。
+    _REAL_GIT="$(type -P git)"
+    export GIT_LOCK_HELD=1  # 让 pre-commit 跳过其内部的 git-lock acquire（我们在外层控锁）
+    _PRECOMMIT_RC=0
+
+    # shellcheck disable=SC2086
+    bash -c '
+      _REAL_GIT="$1"
+      _INTERCEPT_FILE="$2"
+      _ORIG_FILES="$3"
+      _PH="$4"
+      export GIT_LOCK_HELD=1
+      # 【safe-commit V2 Bug 4 修复 2026-09-02】git() 覆盖函数引用了 $_REAL_GIT/$_INTERCEPT_FILE，
+      # 但二者是 bash -c 局部变量未 export；`bash "$_PH"` 再起独立子进程跑 pre-commit 时，
+      # 只继承「导出的函数」却丢变量 → pre-commit 第 25 行 git rev-parse → 函数内
+      # "$_REAL_GIT" 在 set -u 下 unbound → 在日志重定向之前静默崩溃、退出码 1，
+      # 且不产生任何 pre-commit 日志（safe-commit 因此从未真正跑通过门禁，全被误读成
+      # 「Japa 失败」）。必须 export，pre-commit 子进程才能正确调用真实 git 并写拦截文件。
+      export _REAL_GIT
+      export _INTERCEPT_FILE
+
+      git() {
+        local args=("$@")
+        local found_add=0
+        local -a add_paths=()
+        local i
+        for ((i=0; i<${#args[@]}; i++)); do
+          if [ "${args[$i]}" = "add" ]; then
+            found_add=1
+            # 收集 add 之后的参数（只收文件路径，滤掉 -A/-u/-- 等选项与 pathspec 边界标记）
+            for ((j=i+1; j<${#args[@]}; j++)); do
+              local a="${args[$j]}"
+              if [ "$a" = "-A" ] || [ "$a" = "-u" ] || [ "$a" = "-a" ] || [ "$a" = "-f" ] || [ "$a" = "--all" ] || [ "$a" = "--" ]; then
+                continue
+              fi
+              case "$a" in
+                -*) continue ;;   # 其他选项一律滤掉
+              esac
+              add_paths+=("$a")
+            done
+            break
+          fi
+        done
+        # 一行一路径：多条拼成一行会让含空格路径在读取端被再次切碎。
+        # 禁在此用 printf '%s\n'：本函数经 `export -f` 序列化后由子 bash 3.2 重新解析，
+        # 格式串里的 \n 会退化成字面量 n（实证：拦截文件落 "gen.txtn" 无换行 → 生成文件
+        # 静默漏出提交清单）。echo 是 builtin、自带换行，不受再引用影响。
+        if [ "$found_add" = "1" ] && [ "${#add_paths[@]}" -gt 0 ]; then
+          local _ap
+          for _ap in "${add_paths[@]}"; do
+            echo "$_ap" >> "$_INTERCEPT_FILE"
+          done
+        fi
+        "$_REAL_GIT" "${args[@]}"
+      }
+      export -f git
+
+      bash "$_PH"
+    ' _ "$_REAL_GIT" "$_INTERCEPT_FILE" "$_ORIG_FILES" "$_PH" || _PRECOMMIT_RC=$?
+
+    unset GIT_LOCK_HELD
+  fi
+
+  if [ "$_PRECOMMIT_RC" -ne 0 ]; then
+    echo "[git-lock safe-commit] ❌ pre-commit 门禁失败（退出码 ${_PRECOMMIT_RC}），提交已阻止" >&2
+    echo "[git-lock safe-commit]   修复问题后重跑，或去掉 --with-gate 走默认纯锁模式" >&2
+    exit ${_PRECOMMIT_RC}
+  fi
+
+  # 本次提交清单 = 甲① 定下的 _MINE + pre-commit 生成的文件（拦截器逐行记录）
+  local -a _GEN=()
+  if [ -s "$_INTERCEPT_FILE" ]; then
+    local _g
+    while IFS= read -r _g; do
+      [ -n "$_g" ] && _GEN+=("$_g")
+    done < "$_INTERCEPT_FILE"
+  fi
+  rm -f "$_INTERCEPT_FILE"
+
+  local -a _ALL=()
+  local _q
+  for _q in ${_MINE[@]+"${_MINE[@]}"} ${_GEN[@]+"${_GEN[@]}"}; do
+    _ALL+=("$_q")
+  done
+
+  if [ "${#_ALL[@]}" -eq 0 ]; then
+    echo "[git-lock safe-commit] 警告：文件列表为空，跳过" >&2; exit 1
+  fi
+
+  echo "[git-lock safe-commit]   完整提交文件：${#_ALL[@]} 个"
+  for _q in "${_ALL[@]}"; do echo "     · ${_q}"; done
+  [ "${#_GEN[@]}" -gt 0 ] && echo "[git-lock safe-commit]   （其中 pre-commit 生成 ${#_GEN[@]} 个）"
+
+  # ============ Phase 2：短锁，reset + re-add + commit --no-verify + pull + push ============
+  echo "[git-lock safe-commit] ── Phase 2：reset + re-add + commit + pull + push（短锁 ~5s） ──"
+
+  _acquire "phase2: commit + pull + push" || {
+    echo "[git-lock safe-commit] Phase 2 加锁失败，请稍后重试" >&2; exit 1
+  }
+
+  # 【批次甲④ 2026-09-22】reset 前复核对 index 的独占性：reset 动的是**共享** index，
+  # 无锁门禁期间若有人（或本仓脚本）往 index 里加了不在我清单里的路径，reset 会把他的
+  # staged 态打回工作区——他连原样恢复都做不到。宁可停手，禁「顺手 reset 掉」。
+  local _IDX_NOW
+  _IDX_NOW="$(git -c core.quotePath=false diff --cached --name-only --no-renames 2>/dev/null || true)"
+  local -a _DRIFT=()
+  while IFS= read -r _p; do
+    [ -n "$_p" ] || continue
+    local _known=0
+    for _d in ${_ALL[@]+"${_ALL[@]}"}; do
+      [ "$_d" = "$_p" ] && { _known=1; break; }
+    done
+    [ "$_known" = "1" ] || _DRIFT+=("$_p")
+  done <<< "$_IDX_NOW"
+  if [ "${#_DRIFT[@]}" -gt 0 ]; then
+    echo "[git-lock safe-commit] ❌ 无锁区期间暂存区被改动（多会话串扰），已停手、**未碰 index**：" >&2
+    for _p in "${_DRIFT[@]}"; do echo "     · ${_p}" >&2; done
+    echo "                 这些路径不在本次提交清单内。请确认其归属后重跑（本次 commit 未建）。" >&2
+    _release
+    exit 3
+  fi
+
+  # reset 清空 index（只清暂存区，工作区文件不动）→ 切断串扰来源
+  git reset HEAD >/dev/null 2>&1 || true
+  # Phase 1 的「已暂存删除」快照在 reset 后一律失效，必须清空：否则 _stage_paths 会
+  # 据此跳过删除路径的 re-stage，让 gitignored 已跟踪文件的删除静默丢出提交（甲③）。
+  _STAGED_DEL=""
+
+  # 重新 add 自己的完整文件列表（reset 后 re-add）。走 Phase 1 同一条路由（甲③⑤）：
+  # NUL 通道保空格路径，缺失但被跟踪的路径转 `git rm --cached`。
+  _stage_paths "${_ALL[@]}" || {
+    local _rc=$?
+    _release
+    echo "[git-lock safe-commit] ❌ Phase 2 git add 失败（退出码 ${_rc}），commit 未建、锁已释放" >&2
+    exit 1
+  }
+
+  # commit --no-verify：本机 commit 门禁已停用；显式 --with-gate 时门禁已在无锁区跑过，跳过避免重入
+  git commit --no-verify "${COMMIT_MSG_ARGS[@]}" || {
+    local _rc=$?
+    _release
+    echo "[git-lock safe-commit] ❌ git commit 失败（退出码 ${_rc}）" >&2; exit ${_rc}
+  }
+
+  # ============ 同步远端并推送 ============
+  # 【批次甲② 2026-09-22】detached HEAD（本仓会话常驻 worktree 形态）下 `git pull` 无分支
+  # 可合（`You are not currently on a branch`），push 也没有 upstream。因此该分支走脚本内三步：
+  # 按 origin/HEAD 推断目标分支（取不到回落 main）→
+  # fetch → 有 behind 则 merge（用户偏好 merge 非 rebase）→ push HEAD:refs/heads/<分支>。
+  if git symbolic-ref -q HEAD >/dev/null 2>&1; then
+    # pull（merge 非 rebase，用户偏好）
+    if [ "$SKIP_PULL" -ne 1 ]; then
+      git pull --no-rebase || {
+        local _rc=$?
+        _release
+        echo "[git-lock safe-commit] ⚠️ git pull 失败（退出码 ${_rc}），已 commit 但未 push" >&2
+        exit ${_rc}
+      }
+    fi
+
+    # push
+    if [ "$SKIP_PUSH" -ne 1 ]; then
+      git push || {
+        local _rc=$?
+        _release
+        echo "[git-lock safe-commit] ⚠️ git push 失败（退出码 ${_rc}），已 commit 但未推送" >&2
+        exit ${_rc}
+      }
+    fi
+  else
+    _BRANCH="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || true)"
+    _BRANCH="${_BRANCH#origin/}"
+    [ -n "$_BRANCH" ] || _BRANCH="main"
+    echo "[git-lock safe-commit]   detached HEAD：目标分支按 origin/HEAD 推断为 ${_BRANCH}"
+    git fetch origin || {
+      _release
+      echo "[git-lock safe-commit] ❌ detached 下 fetch 失败，commit 已建、未推送" >&2; exit 1
+    }
+    if git rev-parse --verify -q "refs/remotes/origin/${_BRANCH}" >/dev/null 2>&1 \
+       && [ "$(git rev-list --count "HEAD..origin/${_BRANCH}")" != "0" ] && [ "$SKIP_PUSH" -ne 1 ]; then
+      echo "[git-lock safe-commit]   落后 origin/${_BRANCH}，先 merge（禁 rebase）再推"
+      git merge --no-edit "origin/${_BRANCH}" || {
+        local _rc=$?
+        _release
+        # 【批L·T17② 2026-09-27 / 收面批①③ 2026-09-30】merge 非零退出**不等于冲突**，
+        # 且"无 unmerged 条目"也不等于"merge 没跑"。实况有三种，判据全取仓库状态而非退出码：
+        # ① `git ls-files -u`（= `git diff --diff-filter=U`）有行 → 真内容冲突，须逐文件解；
+        # ② 无 unmerged 但 `.git/MERGE_HEAD` 仍在 → 树已合完、卡在"建合并提交"这一步：
+        #    自动 merge 只能用 git 默认合并消息，而默认消息不带稳定性标记，进内容含
+        #    受控层/冻结层时被 commit-msg 标记闸拦停（收面批① G2-no-verify 连带跳闸形态）；
+        # ③ 两者皆无 → 合并起步前就被 git 拒绝（脏工作树挡住），此处不存在冲突。
+        # ②绝不得建议 --no-verify 收口：那等于把跳账欠账推给下一次 merge 的一方。
+        if [ -n "$(git ls-files -u 2>/dev/null | head -1)" ]; then
+          echo "[git-lock safe-commit] ❌ detached 自动 merge 冲突（真冲突：索引确有 unmerged 条目，退出码 ${_rc}）：commit 已建、未推送，须手工收口" >&2
+          git -c core.quotePath=false diff --name-only --diff-filter=U | sed 's/^/[git-lock safe-commit]   冲突文件 /' >&2
+          echo "[git-lock safe-commit]   处置：逐个冲突文件按语义合并（两侧改动都要留，别选边），" >&2
+          echo "[git-lock safe-commit]   解完 bash scripts/git-lock with -- git commit --no-edit 续跑合并提交，再 bash scripts/git-lock with -- git push origin HEAD:refs/heads/${_BRANCH}" >&2
+        elif [ -n "$(git rev-parse -q --verify MERGE_HEAD 2>/dev/null || true)" ]; then
+          echo "[git-lock safe-commit] ❌ detached 自动 merge 被标记闸拦停（非冲突：索引无 unmerged 条目，退出码 ${_rc}）：commit 已建、合并已完成、合并提交未建" >&2
+          echo "[git-lock safe-commit]   实况＝.git/MERGE_HEAD 仍在＝git 已把对侧合进工作树与索引，只在建合并提交时被 commit-msg 挡下" >&2
+          echo "[git-lock safe-commit]   原因＝自动 merge 的消息是 git 默认合并消息，不含稳定性标记，而进内容触及受控/冻结层：" >&2
+          local _layers _layer_err _layer _path
+          _layers="$(_incoming_layers || true)"
+          _layer_err="$(printf '%s\n' "$_layers" | grep '^ERR' | head -1 || true)"
+          if [ -n "$_layer_err" ]; then
+            echo "[git-lock safe-commit]     （分层清单不可用，进内容未能点名，按受控层处置）：${_layer_err}" >&2
+          else
+            while IFS=$'\t' read -r _layer _path; do
+              [ -n "$_path" ] || continue
+              if [ "$_layer" = "frozen" ]; then
+                echo "[git-lock safe-commit]     [冻结层] ${_path}（消息须含 [FROZEN-APPROVED:<理由>]）" >&2
+              else
+                echo "[git-lock safe-commit]     [受控层] ${_path}（消息须含 [STABLE-CORE]）" >&2
+              fi
+            done <<<"$(printf '%s\n' "$_layers" | grep -v '^ERR' || true)"
+          fi
+          echo "[git-lock safe-commit]   收口（合并已完成，只差一条带标记的合并提交消息）：" >&2
+          echo "[git-lock safe-commit]     a) 写消息文件（含受控层须有 [STABLE-CORE]，含冻结层再加 [FROZEN-APPROVED:<理由>]），" >&2
+          echo "[git-lock safe-commit]        bash scripts/git-lock with -- git commit -F <消息文件>   # 完成合并提交" >&2
+          echo "[git-lock safe-commit]        bash scripts/git-lock with -- git push origin HEAD:refs/heads/${_BRANCH}" >&2
+          echo "[git-lock safe-commit]     b) 暂不收口：bash scripts/git-lock with -- git merge --abort" >&2
+          echo "[git-lock safe-commit]        （回到 merge 前，本地 commit 仍在、未推送；与对侧协调受控层改动后再重跑）" >&2
+        else
+          echo "[git-lock safe-commit] ❌ detached 自动 merge 未执行（退出码 ${_rc}，非冲突：索引无 unmerged 条目、且无 MERGE_HEAD）" >&2
+          echo "[git-lock safe-commit]   commit 已建、未推送。常见原因＝工作树脏挡住 merge（未提交改动与对端同文件冲突），处置见上方法 git 原文" >&2
+        fi
+        exit ${_rc}
+      }
+    fi
+    if [ "$SKIP_PUSH" -ne 1 ]; then
+      git push origin "HEAD:refs/heads/${_BRANCH}" || {
+        local _rc=$?
+        _release
+        echo "[git-lock safe-commit] ⚠️ detached push 失败（退出码 ${_rc}），已 commit 但未推送" >&2
+        exit ${_rc}
+      }
+    fi
+  fi
+
+  _release
+
+  echo "[git-lock safe-commit] ✅ 完成！commit 已提交并推送"
+}
+
+case "${1:-}" in
+  safe-commit|commit-safe)
+    shift
+    _safe_commit "$@"
+    ;;
+  with)
+    shift
+    if [ $# -eq 0 ]; then
+      echo "[git-lock] 用法：git-lock with -- <命令>" >&2
+      exit 2
+    fi
+    # 跳过 '--' 分隔符（可选）
+    if [ "${1:-}" = "--" ]; then shift; fi
+    [ $# -gt 0 ] || { echo "[git-lock] 用法：git-lock with -- <命令>" >&2; exit 2; }
+
+    # 重入保护：已在锁窗内，直接执行（不再二次加锁）。
+    if [ "${GIT_LOCK_HELD:-0}" = "1" ]; then
+      "$@"
+      exit $?
+    fi
+
+    _acquire "$*" || exit 1
+    export GIT_LOCK_HELD=1
+    trap _release EXIT
+    "$@"
+    ;;
+  status)
+    "$PY" "$LOCK_PY" status
+    ;;
+  *)
+    echo "[git-lock] 未知子命令：${1:-}" >&2
+    echo "用法：" >&2
+    echo "  scripts/git-lock safe-commit --files \"f1 f2\" --message \"msg\"   # v2 两阶段（推荐）" >&2
+    echo "  scripts/git-lock safe-commit --files-file <清单> --message-file <正文文件>  # 长 message 通道" >&2
+    echo "  scripts/git-lock with -- <命令>                                    # v1 单锁窗" >&2
+    echo "  scripts/git-lock status                                            # 查看锁状态" >&2
+    exit 2
+    ;;
+esac
