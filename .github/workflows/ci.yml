@@ -52,10 +52,15 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Generate canon and API docs
+        run: |
+          python3 tools/gen_coverage_yaml.py
+          python3 tools/gen_db_schema.py --init-bundle
+          python3 tools/canon_orchestrator.py --all
+          python3 scripts/gen_api_docs.py
+
       - name: Refresh local package copies after generation
         run: |
-          # Local file: dependencies are copied at install time. Regenerated @app/common
-          # type files must be refreshed before frontend type-check.
           for d in server admin-web miniprogram; do
             rm -rf "$d/node_modules/@app/common"
             cp -R packages/common "$d/node_modules/@app/common"
@@ -121,6 +126,13 @@ jobs:
             ( cd "$d" && npm ci --install-links=true )
             echo "::endgroup::"
           done
+
+      - name: Generate canon and API docs
+        run: |
+          python3 tools/gen_coverage_yaml.py
+          python3 tools/gen_db_schema.py --init-bundle
+          python3 tools/canon_orchestrator.py --all
+          python3 scripts/gen_api_docs.py
 
       - name: Refresh local package copies after generation
         run: |
