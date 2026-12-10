@@ -1,11 +1,10 @@
-# ci.yml.example -- GitHub Actions template. NOT active.
-# Rename to ci.yml only when the project is published and remote CI is enabled.
+# ci.yml -- GitHub Actions CI for the published repository.
 # The local source of truth is scripts/ci.sh.
 # Two jobs: static (no database, required for push and PR) and full (needs MySQL).
 #
-# Secrets needed at activation:
-#   Set repository secrets and inject them as server/.env before the full job runs.
-#   See docs/ops/持续集成.md.example for the full list.
+# Secrets needed:
+#   The full job uses a MySQL service and a generated APP_KEY.
+#   See docs/ops/持续集成.md for the full list.
 
 name: ci
 
@@ -99,12 +98,12 @@ jobs:
       - name: Configure server environment
         run: |
           cp server/.env.example server/.env
-          # Fill secret values from repository secrets at activation time.
           echo "DB_HOST=127.0.0.1" >> server/.env
           echo "DB_PORT=3306" >> server/.env
           echo "DB_NAME=app_dev" >> server/.env
           echo "DB_USER=root" >> server/.env
           echo "DB_PASSWORD=root" >> server/.env
+          echo "APP_KEY=$(openssl rand -hex 32)" >> server/.env
 
       - name: Install dependencies for three apps
         run: |

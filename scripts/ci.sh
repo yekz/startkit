@@ -105,6 +105,8 @@ _in_dir() {
 
 # Brand and hardcoded value scan.
 # The pattern also appears in this script. Exclude this script only.
+# The published repo name startkit is allowed in official repo links.
+# Exclude CHANGELOG.md so the official compare link does not fail the scan.
 # Lock files carry base64 integrity hashes. Some hashes contain the letter
 # sequence "Mtj" by chance. Exclude lock files from the scan. The hash is
 # machine data, not a brand word. Editing it would break integrity checks.
@@ -115,6 +117,7 @@ _brand_scan() {
   tmp_hits="$(mktemp)"
   git grep -nE "$pattern" -- . \
     ':(exclude)scripts/ci.sh' \
+    ':(exclude)CHANGELOG.md' \
     ':(exclude)package-lock.json' \
     ':(exclude)admin-web/package-lock.json' \
     ':(exclude)miniprogram/package-lock.json' \

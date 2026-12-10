@@ -77,4 +77,4 @@
 
 - 第三方许可证已核对：`@esbuild/linux-x64` 为 MIT；`@holoyan/adonisjs-polymorphic` 作者确认开源。
 - logo 资产为项目自有，随仓库以 Apache-2.0 发布。
-- 本项目不接 CI，也不打包运行时依赖进单一分发物。发布正式版本时，建议在 release 流程中生成完整依赖许可证清单（SBOM）。
+- 本项目已启用 CI，也不打包运行时依赖进单一分发物。发布正式版本时，建议在 release 流程中生成完整依赖许可证清单（SBOM）。

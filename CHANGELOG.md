@@ -19,7 +19,7 @@
 ### Removed
 
 - 移除 CI：不接远端或服务端 CI，不保留本地一键 CI 脚本与 `.github/workflows/ci.yml`。所有回归改为按改动域自觉跑本地命令，无自动门禁。（2026-11）
+- 新仓启用 CI：`.github/workflows/ci.yml` 生效。push main 与 PR 触发 static 与 full 两段 job。本地源仍是 `scripts/ci.sh`。（2026-12）
 - commit 门禁停用：`pre-commit`、`commit-msg`、`pre-merge-commit`、`post-commit` 钩子不再默认调用，`scripts/git-hooks/` 源码保留但不装机。提交改为维护者按改动域自觉跑回归。（2026-11）
 
-<!-- 发布前把下面的链接替换为实际仓库地址。 -->
-[Unreleased]: https://example.com/repo/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/yekz/startkit/compare/v0.1.0...HEAD

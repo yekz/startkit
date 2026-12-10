@@ -13,7 +13,7 @@
 #   5. 默认 dry-run，一行不删。删除必须显式 `--apply`。
 #
 # ⚠️ 本脚本禁进 crontab / systemd timer / 任何定时任务：
-#   本项目不接 CI（根 AGENTS.md §1.1 2026-11-10 裁定），且 scripts/tmp 里同时有他人会话正在用的
+#   远端 CI 已启用（根 AGENTS.md §1.1 2026-12-11 裁定），且 scripts/tmp 里同时有他人会话正在用的
 #   vite-cache 与 pytest basetemp。定时删会在别人跑测试的窗口里制造假红。只许人看完 dry-run 读数后手跑。
 #
 # 手工姿势（cwd=仓库根）：

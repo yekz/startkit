@@ -22,7 +22,7 @@
 
 > **2026-11-04 门禁停用（老板裁定，覆盖后文所有历史表述）**：commit 门禁（`pre-commit` / `commit-msg` / `pre-merge-commit` / `post-commit`）已停用，钩子装机态因机而异（判据＝`ls .git/hooks`：停用态或移入 `.git/hooks-disabled/`，或干净克隆只剩 `*.sample`），`scripts/git-hooks/` 源码与安装器保留但不默认调用。提交改为 **agent 按改动域自觉跑回归 lint／测试**（无机器拦截），`scripts/git-lock safe-commit` 降为「多会话 index 争用／`git pull` 被挡死」时的纯并发锁兜底，默认不走。冻结/受控层标记 `[FROZEN-APPROVED:<理由>]` / `[STABLE-CORE]` 降为人工纪律：仍须自觉携带，不再机器拦截。`docs/**` 下涉及 pre-commit 门禁的历史审计与踩坑记录按项目规则保留，不作为执行依据；规范性口径一律以本文件高频红线、对话协议与 `docs/system/工程纪律手册.md` §一为准。
 
-> **本项目不接 CI（2026-11-10 老板裁定）**：不接远端／服务端 CI。不保留本地一键 CI 脚本、`.github/workflows/ci.yml`、`docs/ops/持续集成.md`。所有回归按 §1.2 由 agent 按改动域自觉跑本地命令，无自动门禁。历史同源裁定见 `docs/testing/测试体系全貌.md` §6。
+> **新仓启用 CI（2026-12-11 老板裁定，覆盖后文所有历史表述）**：远端 CI 已启用。本地入口是 `scripts/ci.sh`。远端入口是 `.github/workflows/ci.yml`。push main 与 PR 触发两段 job：static 无数据库必跑，full 需 MySQL。所有回归仍按 §1.2 由 agent 按改动域自觉跑本地命令。远端 CI 只作额外门禁。历史同源裁定见 `docs/testing/测试体系全貌.md` §6。
 
 > **本机工具配置豁免（2026-11-10 老板裁定）**：`devdeck.json` 是本机 DevDeck 服务面板的工具配置。`project` 字段是工具分组键，不是应用代码／部署配置。高频红线 4「代码与配置不写项目名」不适用于本机工具配置。命名清零方案 §10.1 的「非说明性代码／配置 0 处」判据不含本机工具配置。
 
@@ -68,7 +68,7 @@
 3. 改 `.md` 后跑 `python3 scripts/docs_lint.py --files <文件>` + `python3 scripts/check_change_linkage.py --staged`。
 4. 改受控/冻结层：实调 `stability_common.classify` 判层 + 自觉携带标记 + 全量回归（见手册 §12）。
 5. 跑完在回复里报读数（命令 + passed/failed），任一红先修再提交；**不得跳过、不得编造绿灯**。
-6. **本项目不接 CI**。需要加速根守卫时，自觉按两阶段配方跑：先串行 `python -m pytest -q tests/test_design_canon.py tests/test_guard_liveness.py`，再 `python -m pytest -q -n auto --dist loadfile tests/ --ignore=tests/test_design_canon.py --ignore=tests/test_guard_liveness.py`。串行组固定这两枚全局快照守卫，防 xdist 快照漂移假红。默认仍是单进程全量 `python -m pytest tests/ -q`。
+6. **远端 CI 已启用**。需要加速根守卫时，自觉按两阶段配方跑：先串行 `python -m pytest -q tests/test_design_canon.py tests/test_guard_liveness.py`，再 `python -m pytest -q -n auto --dist loadfile tests/ --ignore=tests/test_design_canon.py --ignore=tests/test_guard_liveness.py`。串行组固定这两枚全局快照守卫，防 xdist 快照漂移假红。默认仍是单进程全量 `python -m pytest tests/ -q`。
 
 ### 1.3 验证收口与联动检查
 

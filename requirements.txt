@@ -1,7 +1,7 @@
 # 架构守卫（ratchet）运行依赖 —— 仅 pytest。
 # 本仓库业务测试走 node --test / vitest，pytest 只承载「规则机器守卫」
 # （tests/test_architecture.py + tests/test_components.py，见 tests/README.md）。
-# 本项目不接 CI。commit 门禁已停用（2026-11-04 裁定）。本地按改动域自觉回归依赖本文件安装 pytest。
+# 本项目已启用 CI。commit 门禁已停用（2026-11-04 裁定）。本地按改动域自觉回归依赖本文件安装 pytest。
 pytest>=9.2.0
 # pytest-xdist：并行。注意——本仓库 pytest 套件含大量「篡改全局 canon 文件 + finally 还原」
 # 用例，其断言依赖「整个 docs_dist/整个 canon 现状」，**直接全量并行会竞争 bug（已实证 4 failed）**。
