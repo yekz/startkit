@@ -327,13 +327,15 @@ def _load_roster():
 
 
 def _l5_violations(guards, exemptions):
-    """纯函数：判据输入全部已消失且未登记的守卫 → 违规清单（L5 与它的自证共用同一实现）。"""
+    """判据输入全部已消失且未登记的守卫 → 违规清单（存在性运行时现查）。"""
     out = []
     for fn, info in (guards or {}).items():
         ins = info.get("inputs") or []
-        if not ins or any(x.get("exists") for x in ins):
+        if not ins:
             continue
-        paths = sorted(x["path"] for x in ins)
+        paths = sorted(x["path"] if isinstance(x, dict) else x for x in ins)
+        if any(os.path.exists(os.path.join(ROOT, p)) for p in paths):
+            continue
         ex = next((e for e in exemptions if e["file"] == fn), None)
         if ex is None:
             out.append("%s：判据输入全部不存在（%s）却未登记豁免" % (fn, "、".join(paths)))

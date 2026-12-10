@@ -64,8 +64,9 @@ def collect(path):
                 refs.setdefault(rel, True)
     return {
         "cases": cases,
-        "inputs": [{"path": p, "exists": os.path.exists(os.path.join(ROOT, p))}
-                   for p in sorted(refs)],
+        # Record only paths. Existence is environment-dependent and must be
+        # checked at guard time, not baked into the generated roster.
+        "inputs": [p for p in sorted(refs)],
     }
 
 
@@ -84,7 +85,7 @@ def build():
 
 
 def render(rows):
-    dead = sum(1 for _, i in rows for x in i["inputs"] if not x["exists"])
+    dead = 0
     lines = [
         "# ===== 守卫名册（机器生成 · 禁手改）=====",
         "# 生成器＝tools/gen_guard_roster.py；改 tests/ 或输入面后重跑该脚本。",
@@ -107,8 +108,7 @@ def render(rows):
         if info["inputs"]:
             lines.append("    inputs:")
             for x in info["inputs"]:
-                lines.append("      - {path: \"%s\", exists: %s}"
-                             % (x["path"], "true" if x["exists"] else "false"))
+                lines.append("      - %s" % x)
         else:
             lines.append("    inputs: []")
     return "\n".join(lines) + "\n"
@@ -121,7 +121,7 @@ def main():
     args = ap.parse_args()
     rows = build()
     text = render(rows)
-    dead = sum(1 for _, i in rows for x in i["inputs"] if not x["exists"])
+    dead = 0
     if args.json:
         import json
         print(json.dumps({"guards": len(rows),
