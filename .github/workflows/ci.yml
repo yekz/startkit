@@ -52,6 +52,15 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Refresh local package copies after generation
+        run: |
+          # Local file: dependencies are copied at install time. Regenerated @app/common
+          # type files must be refreshed before frontend type-check.
+          for d in server admin-web miniprogram; do
+            rm -rf "$d/node_modules/@app/common"
+            cp -R packages/common "$d/node_modules/@app/common"
+          done
+
       - name: Run static CI (no database)
         run: bash scripts/ci.sh --static-only
 
@@ -111,6 +120,13 @@ jobs:
             echo "::group::npm ci $d"
             ( cd "$d" && npm ci --install-links=true )
             echo "::endgroup::"
+          done
+
+      - name: Refresh local package copies after generation
+        run: |
+          for d in server admin-web miniprogram; do
+            rm -rf "$d/node_modules/@app/common"
+            cp -R packages/common "$d/node_modules/@app/common"
           done
 
       - name: Run full local CI
