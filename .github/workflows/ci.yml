@@ -136,6 +136,9 @@ jobs:
           python3 tools/gen_db_schema.py --init-bundle
           python3 tools/canon_orchestrator.py --all
           python3 scripts/gen_api_docs.py
+          python3 tools/gen_guard_roster.py
+          python3 tools/gen_migration_ledger.py
+          cp canon.secrets.example.yaml canon.secrets.yaml
 
       - name: Initialize MySQL source database
         run: |
@@ -144,6 +147,7 @@ jobs:
 
       - name: Refresh local package copies after generation
         run: |
+          chmod +x miniprogram/node_modules/miniprogram-compiler/bin/linux/wcsc || true
           for d in server admin-web miniprogram; do
             rm -rf "$d/node_modules/@app/common"
             cp -R packages/common "$d/node_modules/@app/common"
