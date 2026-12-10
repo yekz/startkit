@@ -119,6 +119,11 @@ jobs:
           echo "DB_PASSWORD=root" >> server/.env
           echo "APP_KEY=$(openssl rand -hex 32)" >> server/.env
 
+      - name: Initialize MySQL source database
+        run: |
+          ( cd server && npm run migration:run )
+          ( cd server && npm run seed )
+
       - name: Install dependencies for three apps
         run: |
           for d in server admin-web miniprogram; do
