@@ -15,6 +15,7 @@
 //
 // C 端会话是「独立 token」：用 HMAC 自描述签名，不落 admin_sessions。
 import crypto from 'node:crypto'
+import { isExpired } from '../services/InvitationService.js'
 import AdminSessions from '../models/AdminSessions.js'
 import ImpersonationSessions from '../models/ImpersonationSessions.js'
 import AdminLoginQrs from '../models/AdminLoginQrs.js'
@@ -402,7 +403,7 @@ export interface ResolvedSession {
 export async function resolveAdminSession(token: string): Promise<ResolvedSession | null> {
   if (!token) return null
   const session = await AdminSessions.query().where('token_hash', tokenHashOf(token)).first()
-  if (!session || session.isExpired() || !session.user_id) return null
+  if (!session || isExpired(session) || !session.user_id) return null
   const source = session.source || SESSION_SOURCE.legacy
 
   if (source === SESSION_SOURCE.platform) {
