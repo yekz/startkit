@@ -144,7 +144,7 @@ _brand_scan() {
 if [ "$LIST" = "1" ]; then
   echo "[ci] Full local CI. Platform: $PLATFORM"
   echo "  1. Secret scan: python scripts/secret_scan.py"
-  echo "  2. Canon and API doc generation: python tools/canon_orchestrator.py --all; python scripts/gen_api_docs.py"
+  echo "  2. Canon and API doc generation: python tools/gen_coverage_yaml.py; python tools/canon_orchestrator.py --all; python scripts/gen_api_docs.py"
   echo "  3. Docs lint: python scripts/docs_lint.py"
   echo "  4. Change linkage: python scripts/check_change_linkage.py --warn-only"
   echo "  5. Server test and lint: npm run test; npm run lint"
@@ -163,8 +163,8 @@ fi
 _step "secret scan" "$PY scripts/secret_scan.py" \
   "$PY" scripts/secret_scan.py
 
-_step "canon and API doc generation" "$PY tools/canon_orchestrator.py --all; $PY scripts/gen_api_docs.py" \
-  bash -c "'$PY' tools/canon_orchestrator.py --all && '$PY' scripts/gen_api_docs.py"
+_step "canon and API doc generation" "$PY tools/gen_coverage_yaml.py; $PY tools/canon_orchestrator.py --all; $PY scripts/gen_api_docs.py" \
+  bash -c "'$PY' tools/gen_coverage_yaml.py && '$PY' tools/canon_orchestrator.py --all && '$PY' scripts/gen_api_docs.py"
 
 _step "docs lint" "$PY scripts/docs_lint.py" \
   "$PY" scripts/docs_lint.py
