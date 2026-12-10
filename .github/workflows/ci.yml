@@ -86,6 +86,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
+          --default-time-zone=+08:00
           --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
           --health-interval=10s
           --health-timeout=5s
