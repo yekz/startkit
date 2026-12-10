@@ -22,7 +22,7 @@
 
 > **2026-11-04 门禁停用（老板裁定，覆盖后文所有历史表述）**：commit 门禁（`pre-commit` / `commit-msg` / `pre-merge-commit` / `post-commit`）已停用，钩子装机态因机而异（判据＝`ls .git/hooks`：停用态或移入 `.git/hooks-disabled/`，或干净克隆只剩 `*.sample`），`scripts/git-hooks/` 源码与安装器保留但不默认调用。提交改为 **agent 按改动域自觉跑回归 lint／测试**（无机器拦截），`scripts/git-lock safe-commit` 降为「多会话 index 争用／`git pull` 被挡死」时的纯并发锁兜底，默认不走。冻结/受控层标记 `[FROZEN-APPROVED:<理由>]` / `[STABLE-CORE]` 降为人工纪律：仍须自觉携带，不再机器拦截。`docs/**` 下涉及 pre-commit 门禁的历史审计与踩坑记录按项目规则保留，不作为执行依据；规范性口径一律以本文件高频红线、对话协议与 `docs/system/工程纪律手册.md` §一为准。
 
-> **新仓启用 CI（2026-12-11 老板裁定，覆盖后文所有历史表述）**：远端 CI 已启用。本地入口是 `scripts/ci.sh`。远端入口是 `.github/workflows/ci.yml`。push main 与 PR 触发 single static job：无数据库，跑静态检查与三端 lint/type-check/test。依赖 MySQL 的 Japa 与根 pytest 仍按 §1.2 由 agent 本地自觉跑。远端 CI 只作额外门禁。历史同源裁定见 `docs/testing/测试体系全貌.md` §6。
+> **新仓启用 CI（2026-12-11 老板裁定，覆盖后文所有历史表述）**：远端 CI 已启用。本地入口是 `scripts/ci.sh`。远端入口是 `.github/workflows/ci.yml`。push main 与 PR 触发两段 job：static 无数据库必跑，full 需 MySQL。所有回归仍按 §1.2 由 agent 按改动域自觉跑本地命令。远端 CI 只作额外门禁。历史同源裁定见 `docs/testing/测试体系全貌.md` §6。
 
 > **本机工具配置豁免（2026-11-10 老板裁定）**：`devdeck.json` 是本机 DevDeck 服务面板的工具配置。`project` 字段是工具分组键，不是应用代码／部署配置。高频红线 4「代码与配置不写项目名」不适用于本机工具配置。命名清零方案 §10.1 的「非说明性代码／配置 0 处」判据不含本机工具配置。
 
