@@ -72,7 +72,8 @@ def collect(path):
 def build():
     rows = []
     for fn in sorted(os.listdir(TESTS)):
-        if not (fn.startswith("test_") and fn.endswith(".py")):
+        # Ignore temporary test modules created by tampering guards.
+        if not (fn.startswith("test_") and not fn.startswith("test__") and fn.endswith(".py")):
             continue
         info = collect(os.path.join(TESTS, fn))
         if info is None:
