@@ -119,11 +119,6 @@ jobs:
           echo "DB_PASSWORD=root" >> server/.env
           echo "APP_KEY=$(openssl rand -hex 32)" >> server/.env
 
-      - name: Initialize MySQL source database
-        run: |
-          ( cd server && npm run migration:run )
-          ( cd server && npm run seed )
-
       - name: Install dependencies for three apps
         run: |
           for d in server admin-web miniprogram; do
@@ -138,6 +133,11 @@ jobs:
           python3 tools/gen_db_schema.py --init-bundle
           python3 tools/canon_orchestrator.py --all
           python3 scripts/gen_api_docs.py
+
+      - name: Initialize MySQL source database
+        run: |
+          ( cd server && npm run migration:run )
+          ( cd server && npm run seed )
 
       - name: Refresh local package copies after generation
         run: |
