@@ -35,7 +35,7 @@
 | 数据与契约 | 改 schema 漏 model、漏生成物 | 契约漂移 | canon SSOT、生成物禁手改、统一归口 | 改不全 / 漂移 | 三 |
 | 需求到代码 | `SPEC → 文档 → 代码 → 测试` 脱节 | 一致性漂移 | 文档编译、文档守卫、改动联动清单 | 改不全 / 漂移 | 四 |
 | 前端 UI 设计 | 视觉双源、对比度回退 | 设计漂移 | 令牌单源、一次发射、设计守卫 | 漂移 | 五 |
-| 测试与验收 | 规则写在文档里没人执行 | 执行缺口 | 四运行器、守卫名册、域定向回归 | 执行缺口 | 六 |
+| 测试与验收 | 规则写在文档里没人执行 | 执行缺口 | 五运行器、守卫名册、域定向回归 | 执行缺口 | 六 |
 | 长效维护 | 加功能零测试、豁免偷偷放宽、重复踩同一坑 | 劣化累积 | 棘轮、稳定性分层、踩坑沉淀 | 漂移 | 七 |
 | 多 agent 并行 | 会话争用 index、误动他人 WIP、共享库串味 | 并发冲突 | git-lock 兜底、路径限定提交、库隔离 | 执行缺口 | 八 |
 | 发布与运维 | 多会话覆盖、误发未变更端 | 发布失控 | 两端判定、部署锁、版本配对 | 执行缺口 | 九 |
@@ -170,14 +170,15 @@ canon.d/<域>.yaml  →  canon.yaml（!include 装配壳）  →  gen_*.py / bui
 | 运行器 | 被测对象 | 入口 |
 |---|---|---|
 | pytest | 机器强制规则守卫：架构、主题、组件、作用域、E2E 契约、结构治理 | `tests/*.py` |
-| node:test 与 Japa | 小程序逻辑 E2E 与 server 后端集成测试 | `tests/miniprogram/*.test.js`，`server/tests/*.spec.ts` |
+| node:test | 小程序逻辑 E2E | `tests/miniprogram/*.test.js` |
+| Japa | server 后端集成测试 | `server/tests/*.spec.ts` |
 | Playwright | 后台主链路 UI 冒烟，需 `ADMIN_OPENID` 与已部署后端 | `tests/e2e/admin.spec.ts` |
 | Vitest | 前端组件与逻辑单测 | `admin-web/src/**/*.test.ts` |
 
 闸门与在册机制如下。
 
 - **守卫名册**：`canon.d/guards.roster.yaml` 由生成器产出。`tests/test_guard_liveness.py` 查名册全覆盖与死输入交代。
-- **测试在册**：`test.config.json` 登记四系统文件集合。`python scripts/sync_test_config.py --check` 查出未登记文件。新测试漏登记即回归面假绿。
+- **测试在册**：`test.config.json` 登记 pytest、japa、node_test、vitest 四个系统的文件集合。Playwright 不在册，它需 `ADMIN_OPENID` 与已部署后端，只在发布前人工跑。`python scripts/sync_test_config.py --check` 查出未登记文件。新测试漏登记即回归面假绿。
 - **域定向回归**：`canon.d/test-domains.yaml` 定义触发与四件套命令。`bash scripts/run-domain-tests.sh --staged` 自动判域。改 hooks、部署、nginx、待办、bootstrap 必跑 `--domain process`。
 - **自觉回归**：commit 门禁已停用。远端 CI 已启用，仅作为额外门禁。改哪端跑哪端，报命令与 passed/failed。禁跳过，禁编造绿灯。根守卫可用两阶段配方加速。
 - **守卫的守卫**：扫描型守卫必须有必失败探针。喂违规样本不红即视为空壳。豁免清单带 note 与到期日。
