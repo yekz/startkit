@@ -9,3 +9,9 @@
 | `管理后台/视觉规范.md` | 后台设计规范 |
 
 设计值的唯一事实源＝`canon.d/design.yaml`；生成物由 `canon_orchestrator --all` 重编。
+
+## 品牌标识
+
+`logo.png` / `logo.jpg` 是同一枚图形标记：品牌红 `#EF3340`（`canon.d/design.yaml` 的 `coreTokens.brand.brand`）绘成的硬边几何 S，取 `SAMPLE APP` 首字母。折线端点为直角切边，无渐变、无描边、无文字；品牌名与 `SAMPLE APP` 副标由各端页面另行渲染。图形为透明底，在深浅主题下均可直接使用。
+
+落点四份同源同形，仅尺寸与底不同：`admin-web/public/logo.png`（256²，透明）、`miniprogram/assets/logo.png`（256²，透明）、`docs/assets/logo.png`（600²，透明）、`docs/assets/logo.jpg`（1920²，白底）。
