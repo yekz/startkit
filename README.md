@@ -1,39 +1,177 @@
-# 示例应用 · 连锁门店任务与审批平台
+# 低能 AI 模型也能轻松驾驭的应用开发框架
 
-> **本仓是样例启动项目，当前没有已部署环境。** 它用来以后启动别的项目：复制这个仓库起步，替换标识与端点即可。
-> 因此开发时无需考虑生产风险。部署能力完整保留（`scripts/deploy.sh`、`scripts/deploy-ecs.sh`、nginx 配置、`docs/ops/` 全套文档长期有效），但当前没有线上实例。
-> 代码与配置不得写项目名。事实单源见根 [`AGENTS.md`](AGENTS.md) 第一章。
+> 面向 AI 协作者的应用开发启动框架。能力较弱的模型照着流程填空，也能稳定产出生产级代码。
+> 复制本仓即可启动新项目。当前是样例启动项目，没有已部署环境。部署能力完整保留，供新项目照用。
+> 代码与配置不写项目名。事实单源见根 [`AGENTS.md`](AGENTS.md) 第一章。
 
-微信小程序员工端 + Web 管理后台双端同源。覆盖任务派发与核验、审批流、月度审计、角色与表单配置、通知与备份。
+框架的核心判断是 AI 有两个结构性弱点。一是改不全。二是改越多漂移越多。
+首要实践不是更细心，而是没机会出错。
+因此本仓把决定前置成单源、生成物、清单与守卫。AI 按流程填空，机器验收产物。
 
-<p align="center"><img src="docs/assets/logo.png" alt="示例应用 Logo" width="160"></p>
+<p align="center"><img src="docs/assets/logo.png" alt="框架 Logo" width="160"></p>
 
-## 仓库结构
+## 一、工程架构总览
+
+| 层 | 核心机制 | 权威入口 | 拦截的失效 |
+|---|---|---|---|
+| 上下文 | 单一入口、按域必读、权威源表 | [`AGENTS.md`](AGENTS.md) | 换工具后事实丢失，凭记忆踩坑 |
+| 事实 | canon SSOT、生成物禁手改、统一归口 | [`canon.d/`](canon.d/)，[`tools/canon_orchestrator.py`](tools/canon_orchestrator.py) | 改一处漏全链 |
+| 文档 | 模板与值注入、编译产物、文档守卫 | [`tools/build_docs.py`](tools/build_docs.py)，[`scripts/docs_lint.py`](scripts/docs_lint.py) | 断链、术语漂移、旧版声明、孤儿页 |
+| 流程 | 阶段 0–9 流水线、前置三道闸、后置收口 | [`skills/feature-dev/SKILL.md`](skills/feature-dev/SKILL.md) | 跳步、隐性假设、无验收判据 |
+| 联动 | 8 份改动清单、联动脚本 | [`docs/checklist/README.md`](docs/checklist/README.md)，[`scripts/check_change_linkage.py`](scripts/check_change_linkage.py) | 改 A 漏 B/C/D |
+| 测试 | 四运行器、守卫名册、域定向回归 | [`docs/testing/测试体系全貌.md`](docs/testing/测试体系全貌.md) | 规则写在文档里却没人执行 |
+| 棘轮 | 上限只减不增、基线只进不退、到期重审 | [`canon.d/guards.yaml`](canon.d/guards.yaml)，[`canon.d/test-dedup.yaml`](canon.d/test-dedup.yaml) | 加功能零测试悄悄合入 |
+| 设计 | 令牌单源、主题生成、设计反查 | [`canon.d/design.yaml`](canon.d/design.yaml)，[`tests/test_design_canon.py`](tests/test_design_canon.py) | 视觉双源、对比度回退、幽灵 token |
+| 治理 | 稳定性分层、品牌清零、密钥隔离、待办纪律 | [`canon.d/stability.yaml`](canon.d/stability.yaml) | 误改地基、旧品牌回流、泄密 |
+| 发布 | 两端独立判定、并发锁、版本配对 | [`scripts/deploy.sh`](scripts/deploy.sh)，[`scripts/lib/deploy-lock.sh`](scripts/lib/deploy-lock.sh) | 多会话覆盖、误发未变更端 |
+
+## 二、AGENTS.md 如何指导 AI 工作
+
+[`AGENTS.md`](AGENTS.md) 是唯一上下文入口。跨 IDE 与跨 agent 通用。项目事实必须落 git 跟踪文件，IDE 私有记忆不算数。
+入口只放命令边界、恒真环境约束与索引。细节按域放四份嵌套 AGENTS.md。宿主不自动注入时，命中触发条件必须主动读取。
+
+| 机制 | 做法 | 拦截的失效模式 |
+|---|---|---|
+| 高频红线 | 13 条最高频且代价最大的规则置顶。完整铁律归位[工程纪律手册](docs/system/工程纪律手册.md) | AI 不读长文，反复犯同一类错 |
+| 按域必读索引 | server、miniprogram、admin-web、scripts 四域按触发条件指向专属 AGENTS.md。明写这是命令不是建议 | 不知该读哪份，凭主记忆踩域内已知坑 |
+| 权威源表 | 每领域只留一个权威文件。铁律看手册，待办看待办表，版本看 canon，历史看 git log | 同一事实多副本，抄错抄旧 |
+| 前置三道闸 | 需求自洽、假设显性化、完成定义可验证。任一未过先提问，不开工 | 照做冲突需求，隐性假设返工，做完无法验收 |
+| 开工前必做 | 拉代码、备环境、读状态、查联动、读域指令，按固定顺序 | 先编码后 pull，漏查联动与域指令 |
+| 后置收口 | 结论、已执行、下一步三段式加需求-实现对照表。证据必须含命令与读数。未闭合项默认零 | 结论埋没，编造绿灯，把能当场修的拖到下一轮 |
+| 输出工具优先级 | 并列要点转列表或表格，步骤转流程，风险转高亮块 | 连续散文堆叠，读数与路径难核 |
+| 任务收口 | 疑点回写待办。完成项立即归档。提交顺序固定为 commit、git pull merge、push | 只提交不推送，漏写状态 |
+| 需求处理 | 默认先规划。唯一例外是给了动作、目标与位置的一句话小事 | 犹豫任务直接动手 |
+| 门禁与 CI 口径 | commit 门禁已停用。远端 CI 作为额外门禁。agent 仍按改动域自觉跑回归并报读数 | 把没人拦当成不用跑 |
+| 回复风格 | 约八成按 ASD-STE100。一句一想法，主动语态，禁分号 | 长句堆叠，模糊词导致难核 |
+
+[`docs/system/工程纪律手册.md`](docs/system/工程纪律手册.md) 的 AI 维护者专章给出 C0–C7 编辑清单。核心动作是开发前先核对[改动清单](docs/checklist/README.md)，单源事实只改真源，提交前跑文档守卫。
+
+## 三、基于 canon 的 SSOT 治理与文档防漂移
+
+事实链路只有一条。
+
+```text
+canon.d/<域>.yaml  →  canon.yaml（!include 装配壳）  →  gen_*.py / build_docs.py
+→  docs_dist/（产物，git 不跟踪）  →  validate_canon / docs_lint / check_ssot + pytest 守卫
+```
+
+| 机制 | 做法 | 防漂移效果 |
+|---|---|---|
+| 事实只写 canon | 易变值只在 `canon.d/*.yaml`。项目名只在 `canon.d/config.yaml` 的 `system.project_name` | 只有一处可写，其余只留指针 |
+| 生成物禁手改 | `canon-*.generated.*`、`docs/data/COLLECTION_FIELDS.md`、`docs_dist/` 由生成器覆盖。`server/database/schema.ts` 另由 `migration:run` 生成 | 手改没有持久性 |
+| 统一归口 | 改 canon 后只跑 `python tools/canon_orchestrator.py --all`。源到动作的映射与依赖排序收在单一编排器 | 消灭局部刷新遗漏 |
+| 文档编译 | `{{path}}` 值注入与 `GEN:BLOCK` 块注入。模板进 git，产物不进。产物横幅带源 sha | 读者一眼识别机器来源，可比对新鲜度 |
+| 文档守卫 | [`scripts/docs_lint.py`](scripts/docs_lint.py) 查死链、反引号路径、术语禁用词、版本断言、孤儿页与 gitignored 死指针。`--files` 可定向快检 | 把 AI 最易漏改的四类场景机器化 |
+| 标记同源 | [`docs/system/术语与版本.md`](docs/system/术语与版本.md) 的 `lint:version` 与 `lint:term` 被 docs_lint 直接读取 | 文档说法与校验规则同源，不会文档升版而守卫仍查旧版 |
+| 版本五轴解耦 | 体验版号、发布代次、设计版本、后台构建戳、内部包版本各有单源与机器闸。混改会同时废掉两条守卫 | 禁止用一个轴代打另一个轴 |
+| 守卫配置 SSOT | `canon.d/guards.yaml` 是豁免与阈值唯一入口。每个类别必须有 note。增删由指纹快照检测 | 放宽闸门必须显式留痕 |
+| 漂移自证 | `validate_canon.py` 用事实表扫描代码与文档，并做 fact self check。判据坏掉即 fail-closed | 防闸门恒不命中的假绿 |
+| 品牌单源 | 端上品牌位读配置，禁写第二份字面量。测试层由品牌残留守卫扫四层目录 | 旧品牌词回流即红 |
+| 度量反转 | 用漂移率、断链数与 lint 通过率衡量文档质量，不用字数与覆盖率 | 减少制造改不全的动机 |
+
+## 四、测试体系与自动化闸门
+
+唯一权威是 [`docs/testing/测试体系全貌.md`](docs/testing/测试体系全貌.md)。该文件禁止写死用例数，统计由命令动态取。
+
+| 运行器 | 被测对象 | 入口 |
+|---|---|---|
+| pytest | 机器强制规则守卫：架构、主题、组件、作用域、E2E 契约、结构治理 | `tests/*.py` |
+| node:test 与 Japa | 小程序逻辑 E2E 与 server 后端集成测试 | `tests/miniprogram/*.test.js`，`server/tests/*.spec.ts` |
+| Playwright | 后台主链路 UI 冒烟，需 `ADMIN_OPENID` 与已部署后端 | `tests/e2e/admin.spec.ts` |
+| Vitest | 前端组件与逻辑单测 | `admin-web/src/**/*.test.ts` |
+
+闸门与在册机制如下。
+
+- **守卫名册**：`canon.d/guards.roster.yaml` 由生成器产出。`tests/test_guard_liveness.py` 查名册全覆盖与死输入交代。
+- **测试在册**：`test.config.json` 登记四系统文件集合。`python scripts/sync_test_config.py --check` 查出未登记文件。新测试漏登记即回归面假绿。
+- **域定向回归**：`canon.d/test-domains.yaml` 定义触发与四件套命令。`bash scripts/run-domain-tests.sh --staged` 自动判域。改 hooks、部署、nginx、待办、bootstrap 必跑 `--domain process`。
+- **自觉回归**：commit 门禁已停用。远端 CI 已启用，仅作为额外门禁。改哪端跑哪端，报命令与 passed/failed。禁跳过，禁编造绿灯。根守卫可用两阶段配方加速。
+- **守卫的守卫**：扫描型守卫必须有必失败探针。喂违规样本不红即视为空壳。豁免清单带 note 与到期日。
+
+## 五、棘轮体系
+
+棘轮只准收紧。上限只减不增，基线只进不退。新增豁免必须写理由并更新快照。到期未重审即 fail-closed。
+
+| 棘轮 | 判据 | 工具与配置 |
+|---|---|---|
+| 覆盖欠账 | 五项欠账上限硬零。加功能必须同步补测，新增未覆盖即红 | [`canon.d/guards.yaml`](canon.d/guards.yaml) 的 `coverage.ratchet`。[`tools/coverage_ratchet.py`](tools/coverage_ratchet.py) 支持 `--snapshot`，到期日强制续审 |
+| node 侧 action 覆盖 | 已注册但未覆盖的 action 必须包含于基线，且基线不得残留已消失 action | `node_ratchet.baseline`。`tests/test_action_routes_guard.py` 的 ARCH-19，支持 `--snapshot` |
+| 覆盖去重 | 每 action 的权威契约恰一份。冗余副本上限零。跨轨双钉数不得上涨，下压未同步也判红 | [`canon.d/test-dedup.yaml`](canon.d/test-dedup.yaml)，[`tools/gen_dedup_matrix.py`](tools/gen_dedup_matrix.py) |
+| 跨轨扫描面下限 | 扫描器正则腐化导致账本静默变空即红。删一腿前必须做变异实验，确认另一腿会红 | `cross_track.floors`，`tests/test_dedup_family.py` |
+| 守卫指纹 | 豁免与稳定性清单增删必须更新 sha256 快照，并附理由 | `tests/test_guards_ratchet.py` |
+| 行号锚 | 规则注册表的测试落点锚基线。基线外新位点判红，基线内消失提示重钉 | `tools/snapshot_rules_anchor.py` |
+| 台账反向完备 | 未注册 action、店围栏豁免、写类 action 无权限点三类台账都做反向完备检查，防开洞 | `canon.d/guards.yaml` 各台账段 |
+| 设计裸值 | 十六进制色、rgba、字号与间距的裸值基线只降不升 | `tools/validate_design.py`，`canon.d/guards.yaml` |
+
+## 六、前端主题库与设计一致性
+
+设计体系分三层。契约事实源是 [`canon.d/design.yaml`](canon.d/design.yaml)。渲染事实源是 `miniprogram/styles/themes/*.wxss`。画布只是视觉投影。
+漂移优先级是 canon 大于 wxss 大于画布。交叉比对由 `tools/validate_design.py` 执行。
+
+| 机制 | 做法 |
+|---|---|
+| 主题单源 | `themeRegistry` 存视觉字段。`themeGroups` 是唯一分组轴。`defaultTheme` 必须三方一致。新增主题只改 canon |
+| 一次发射 | [`tools/gen_theme_code.py`](tools/gen_theme_code.py) 同时生成主题表、后端白名单块、测试期望与样式导入列表。缺生成块标记即 fail-loud |
+| 双值切换 | 手选值存本地与账户。生效值由系统深浅档映射得到。白名单校验，脏值回退默认。深浅变化运行期响应 |
+| 两端持久化 | 小程序走 `sy_theme` 与 `users.theme`。后台按 openid 存 `user_prefs`，切换时覆盖 CSS 变量与深色 class |
+| 变量契约 | 页面与组件只准 `var(--xxx)`。状态色从 canon 派生到生成物。业务层引用未定义 token 即幽灵 token |
+| 生成文档 | [`docs/design/DESIGN_CANON.md`](docs/design/DESIGN_CANON.md) 整篇由块渲染。组件演示页从 canon 分类与主题派生 |
+
+一致性由下列守卫拦截。
+
+- `tests/test_design_canon.py`：契约值一致、白名单双向、组件对账、对比度无新增失败、幽灵 token、版本声明，以及每类规则的注入自证。
+- `tests/test_themes.py` 与 `tests/test_theme_contrast.py`：主题齐全、变量契约、后端白名单、页面 class 绑定、文字对比度。
+- `tests/test_components.py` 与 `tests/test_design_debt.py`：组件清单对账与设计债基线。
+- `tools/ssot_route.py`：按 staged 文件派发守卫组合，避免全量重跑，也避免漏跑。
+
+## 七、改动联动清单
+
+[`docs/checklist/`](docs/checklist/) 的 8 份清单是联动规则的唯一来源。脚本不内置规则副本。
+每份清单写清触发模式、需同步修改项与失败表现。机器可读锚点可标注严重级别、匹配模式与适用条件。
+
+[`scripts/check_change_linkage.py`](scripts/check_change_linkage.py) 读取 staged 变更并逐条核对。
+
+- 严重级别分 BLOCK、WARN 与 INFO。无显式锚点时按关键词启发判断。
+- 专项机检查新增小程序页面是否登记 app.json。人工项恒列待办。
+- 阻断级缺失未补齐即退出码一，并打印待补项。确属误报可用 `--warn-only` 降级。
+- 改 Markdown 后跑 `python3 scripts/docs_lint.py --files <文件>` 与 `python3 scripts/check_change_linkage.py --staged`。
+
+## 八、其它护栏
+
+| 机制 | 做法 |
+|---|---|
+| 稳定性分层 | 冻结、受控、活跃、自由四层。事实在 `canon.d/stability.yaml`。判层必须实调 `stability_common.classify`，禁按文件名猜。冻结改动需 QA 审查、批准、`[FROZEN-APPROVED:<理由>]` 标记与全量回归。受控改动需 `[STABLE-CORE]`。门禁停用后标记降为人工纪律 |
+| 品牌清零 | 品牌字面量只在配置一处。品牌残留守卫扫测试四层目录，并带词表规模、扫描面与注入自证探针 |
+| 密钥隔离 | `canon.secrets.yaml` 不进 git。`scripts/secret_scan.py` 扫敏感键名与明文前缀，并覆盖 `.example` 文件。密钥脚本只导出到当前 shell，不写文件，也不进部署链 |
+| 方案与待办 | 待办只留活跃行，完成项立即归档。表格结构与状态由机器闸检查。审查报告按日期命名，落 `outputs/` |
+| 部署两端判定 | 小程序与后端各比对自身基线。仅变更端发布。上传即成为体验版。ECS 蓝绿由另一脚本负责 |
+| 并发锁 | 提交锁用两阶段短锁串行化 index 争用。部署锁用原子目录锁与超时抢占。ECS 侧另有独立锁 |
+| 提交与 Git | 用明确路径提交，禁裸全量暂存。远端前进用 merge，不用 rebase。push 后现查远端 tip |
+| 门禁现状 | commit 门禁已停用。远端 CI 已启用，入口是 `.github/workflows/ci.yml` 与 `scripts/ci.sh`。本地仍按域自觉回归。改 hooks、部署、nginx、待办、bootstrap 后必跑 `--domain process` |
+
+## 九、仓库结构
 
 | 目录 | 内容 | 技术 |
 |---|---|---|
 | `server/` | 后端 API。单入口 `POST /api`，报文 `{ action, data }` | AdonisJS + MySQL（Lucid），Node ≥24 |
-| `admin-web/` | 老板后台：月度审计、审批、任务、核验、角色、表单库、审计日志、备份与设置 | Vue 3 + Vite + TypeScript + Tailwind |
-| `miniprogram/` | 员工端：工作台、任务、审批、我的 | 微信小程序原生 TypeScript，自研组件 |
+| `admin-web/` | Web 管理端：审计、审批、任务、核验、角色、表单库、备份与设置 | Vue 3 + Vite + TypeScript + Tailwind |
+| `miniprogram/` | 小程序端：工作台、任务、审批、我的 | 微信小程序原生 TypeScript，自研组件 |
 | `packages/common/` | 三端共享类型与 canon 生成物 | 本地 `file:` 依赖 |
-| `canon.d/` | 单一事实源：配置键、数据契约、RBAC、设计令牌、部署与稳定性分层 | YAML |
-| `tools/` | canon 生成器、文档构建、代码扫描 | Python / Node |
-| `scripts/` | 部署、环境、测试与守卫脚本。清单见 [`scripts/README.md`](scripts/README.md) | Bash / Python / Node |
-| `tests/` | 根守卫（pytest）、小程序桥测试、E2E | pytest / node:test / Playwright |
+| `canon.d/` | 单一事实源：配置、契约、RBAC、设计、部署、守卫与稳定性分层 | YAML |
+| `tools/` | canon 生成器、文档编译、契约反查、棘轮工具 | Python / Node |
+| `scripts/` | 部署、环境、测试、联动与守卫脚本。清单见 [`scripts/README.md`](scripts/README.md) | Bash / Python / Node |
+| `tests/` | 根守卫、小程序桥测试、E2E | pytest / node:test / Playwright |
 | `docs/` | Docsify 文档站：方案、架构、数据、设计、运维、测试、清单 | Markdown |
 | `skills/feature-dev/` | 功能开发流水线（阶段 0–9） | Skill |
 
-## 快速开始
+三端同源只是参考实现。端上品牌位读 `canon.d/config.yaml`，禁写第二份字面量。
+
+## 十、怎么上手
 
 先备环境。脚本幂等，缺失才补。
 
 ```bash
 bash scripts/bootstrap-dev.sh
-```
-
-再起开发环境。同时启动 server 与 admin-web。
-
-```bash
 bash scripts/dev.sh
 ```
 
@@ -43,50 +181,48 @@ bash scripts/dev.sh
 cd miniprogram && npm install --install-links=true
 ```
 
-开发端口：server `127.0.0.1:3340`。端口单源在 `canon.d/deploy.yaml`。
+开发端口为 server `127.0.0.1:3340`。端口单源在 `canon.d/deploy.yaml`。
 
-## 验证
-
-| 改动域 | 命令 |
+| 改动域 | 本地验证命令 |
 |---|---|
 | server | `cd server && npm run test`，`npm run lint` |
 | admin-web | `npm run type-check`，`npm run test`，`npm run lint` |
 | miniprogram | `npm run typecheck`，`npm run lint` |
-| 根守卫（正则 / 架构 / 文档 / WXML） | `python -m pytest tests/ -q` |
+| 根守卫 | `python -m pytest tests/ -q` |
 | 域定向回归 | `bash scripts/run-domain-tests.sh --staged` |
-| 小程序逻辑 E2E | `bash scripts/run-miniprogram-tests.sh` |
+| 覆盖棘轮 | `python tools/coverage_ratchet.py` |
+| 去重与跨轨棘轮 | `python tools/gen_dedup_matrix.py` |
 | canon 生成物 | `python tools/canon_orchestrator.py --all` |
+| 本地 CI | `bash scripts/ci.sh`，`--static-only` 跳过需数据库步骤 |
 
-## 部署
+一键发布入口是 `bash scripts/deploy.sh`。线上目录、端口与版本单源在 `canon.d/deploy.yaml`。
+本仓当前没有线上实例，以上能力供新项目照用。
 
-一键发布，自动判定小程序与后端两端。
-
-```bash
-bash scripts/deploy.sh
-```
-
-ECS 侧蓝绿发布由 `scripts/deploy-ecs.sh` 负责。线上目录、端口与版本单源在 `canon.d/deploy.yaml`。
-小程序上传成功即成为体验版。没有「选为体验版」这一步。
-
-## 项目状态与规则入口
+## 十一、规则入口
 
 | 内容 | 位置 |
 |---|---|
 | AI 上下文入口：铁律、环境事实、对话协议 | [`AGENTS.md`](AGENTS.md) |
 | 当前待办与已知问题 | [`docs/system/待办.md`](docs/system/待办.md) |
 | 工程纪律手册 | [`docs/system/工程纪律手册.md`](docs/system/工程纪律手册.md) |
+| 术语与版本单源 | [`docs/system/术语与版本.md`](docs/system/术语与版本.md) |
 | 系统架构 | [`docs/architecture/系统架构.md`](docs/architecture/系统架构.md) |
-| 数据契约与集合字段 | [`docs/data/`](docs/data/) |
+| 稳定性分层治理 | [`docs/architecture/稳定性分层治理.md`](docs/architecture/稳定性分层治理.md) |
 | 设计体系 | [`docs/design/README.md`](docs/design/README.md) |
-| 产品需求 | [`docs/prd/README.md`](docs/prd/README.md) |
+| 测试体系 | [`docs/testing/README.md`](docs/testing/README.md) |
+| 改动联动清单 | [`docs/checklist/README.md`](docs/checklist/README.md) |
+| 本地 CI 入口 | [`scripts/ci.sh`](scripts/ci.sh) |
 | 功能开发流水线 | [`skills/feature-dev/SKILL.md`](skills/feature-dev/SKILL.md) |
 
 部署版本号与最近发布批只看 `canon.d/deploy.yaml`。变更历史只看 `git log`。
 
-## 铁律摘要
+## 十二、铁律摘要
 
 1. 任务完成即 commit 并 push。
 2. 改文件前先读文件。改规则先 docs 后代码。
-3. 生成物禁手改：`canon-*.generated.*`、`docs/data/COLLECTION_FIELDS.md`、`server/database/schema.ts`。改 `canon.d/` 后跑 `python tools/canon_orchestrator.py --all`。
+3. 生成物禁手改。改 `canon.d/` 后跑 `python tools/canon_orchestrator.py --all`。
 4. 临时产物只进 `scripts/tmp/`。该目录不得有被跟踪文件。
 5. 「已修复」必须在磁盘找到代码与测试。缺一不算。
+6. 代码与配置不写项目名，不写旧品牌词。
+7. 判层实调 `classify`，禁按文件名猜。
+8. 棘轮只准收紧。放宽上限必须附理由并更新快照。
